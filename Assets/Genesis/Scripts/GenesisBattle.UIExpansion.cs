@@ -30,7 +30,7 @@ namespace Genesis
         Image waveBannerBg;
         Text waveBannerText;
         float waveBannerTimer;
-        float waveBannerDuration = 2.4f;
+        float waveBannerDuration = 1.65f;
         Color waveBannerTint = Color.white;
 
         RectTransform achToastRt;
@@ -94,12 +94,15 @@ namespace Genesis
             var root = UiRect("DynamicAbilityBar", barParent, Vector2.zero, new Vector2(1080f, 1920f));
             abilityBarGo = root.gameObject;
 
-            // Compact Bio-Energy bar centered right on the mint bottom divider (y = -548), leaves Core Nucleus completely clear!
-            var energyTrack = UiBox("EnergyTrack", root, new Vector2(0f, -546f), new Vector2(360f, 30f), new Color(0.03f, 0.08f, 0.13f, 0.96f), false, true);
-            energyFillImg = UiBox("EnergyFill", energyTrack.transform, new Vector2(-170f, 0f), new Vector2(340f, 18f), bioEnergy, false, false);
+            // Compact Bio-Energy bar centered cleanly above the bottom divider (leaves Core Nucleus & divider line clear)
+            var energyTrack = UiBox("EnergyTrack", root, new Vector2(0f, -542f), new Vector2(360f, 34f), new Color(0.03f, 0.08f, 0.13f, 0.96f), false, true);
+            energyFillImg = UiBox("EnergyFill", energyTrack.transform, new Vector2(-170f, 0f), new Vector2(340f, 22f), bioEnergy, false, false);
             energyFillImg.rectTransform.pivot = new Vector2(0f, 0.5f);
             energyFillImg.rectTransform.anchoredPosition = new Vector2(-170f, 0f);
-            energyValueText = UiText("EnergyText", energyTrack.transform, "40 / 100", Vector2.zero, new Vector2(340f, 28f), 19, Color.white, TextAnchor.MiddleCenter, false);
+            energyValueText = UiText("EnergyText", energyTrack.transform, "40 / 100", Vector2.zero, new Vector2(340f, 30f), 19, Color.white, TextAnchor.MiddleCenter, true);
+            energyValueText.resizeTextForBestFit = true;
+            energyValueText.resizeTextMinSize = 15;
+            energyValueText.resizeTextMaxSize = 20;
 
             // 4 sleek ability buttons flanking the Core Nucleus (2 left, 2 right)
             float[] xs = { -454f, -334f, 334f, 454f };
@@ -412,7 +415,10 @@ namespace Genesis
                 }
 
                 // Header + Best wave
-                UiText("Name", card.transform, "0" + (i + 1) + "  ·  " + RegionName(i), new Vector2(118f, 126f), new Vector2(660f, 48f), 34, unlocked ? white : new Color(0.62f, 0.70f, 0.76f), TextAnchor.MiddleLeft, unlocked);
+                var bNameTxt = UiText("Name", card.transform, "0" + (i + 1) + "  ·  " + RegionName(i), new Vector2(68f, 126f), new Vector2(560f, 48f), 34, unlocked ? white : new Color(0.62f, 0.70f, 0.76f), TextAnchor.MiddleLeft, unlocked);
+                bNameTxt.resizeTextForBestFit = true;
+                bNameTxt.resizeTextMinSize = 22;
+                bNameTxt.resizeTextMaxSize = 34;
                 int bestW = GetBiomeBestWave(i);
                 int endBest = (save.endlessBestWaves != null && i < save.endlessBestWaves.Length) ? save.endlessBestWaves[i] : 0;
                 UiText("Best", card.transform, L("En iyi: D", "Best: W") + bestW + "   ·   ∞ D" + endBest, new Vector2(118f, 82f), new Vector2(660f, 32f), 22, gold, TextAnchor.MiddleLeft, false);
@@ -429,8 +435,10 @@ namespace Genesis
 
                 if (unlocked)
                 {
-                    UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 28f), new Vector2(660f, 52f), 21, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
-                    UiText("Hint", card.transform, L("İpucu: ", "Tip: ") + BiomeStrategyHint(i), new Vector2(118f, -24f), new Vector2(660f, 44f), 20, mint, TextAnchor.MiddleLeft, false);
+                    var enmTxt = UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 28f), new Vector2(660f, 52f), 21, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
+                    enmTxt.resizeTextForBestFit = true; enmTxt.resizeTextMinSize = 15; enmTxt.resizeTextMaxSize = 21;
+                    var tipTxt = UiText("Hint", card.transform, L("İpucu: ", "Tip: ") + BiomeStrategyHint(i), new Vector2(118f, -24f), new Vector2(660f, 48f), 20, mint, TextAnchor.MiddleLeft, false);
+                    tipTxt.resizeTextForBestFit = true; tipTxt.resizeTextMinSize = 15; tipTxt.resizeTextMaxSize = 20;
 
                     // Campaign play button
                     var playBtn = UiBox("Play_" + i, card.transform, new Vector2(-42f, -108f), new Vector2(360f, 76f),
@@ -440,7 +448,8 @@ namespace Genesis
                     pb.targetGraphic = playBtn;
                     pb.onClick.AddListener(() => { PlaySfx(SfxEvent.UiClick); endlessMode = false; PickRegion(biomeId); });
                     UiIconImg("PlayIcon", playBtn.transform, 1, new Vector2(-128f, 0f), 36f, gold);
-                    UiText("Lbl", playBtn.transform, L("Başla  (", "Play  (") + DifficultyName(difficulty) + ")", new Vector2(18f, 0f), new Vector2(280f, 56f), 24, Color.white, TextAnchor.MiddleCenter, true);
+                    var plLbl = UiText("Lbl", playBtn.transform, L("Başla  (", "Play  (") + DifficultyName(difficulty) + ")", new Vector2(18f, 0f), new Vector2(280f, 56f), 24, Color.white, TextAnchor.MiddleCenter, true);
+                    plLbl.resizeTextForBestFit = true; plLbl.resizeTextMinSize = 17; plLbl.resizeTextMaxSize = 24;
 
                     // Endless mode button
                     var endBtn = UiBox("Endless_" + i, card.transform, new Vector2(302f, -108f), new Vector2(290f, 76f),
@@ -450,7 +459,8 @@ namespace Genesis
                     eb.targetGraphic = endBtn;
                     eb.onClick.AddListener(() => { PlaySfx(SfxEvent.UiClick); StartEndless(biomeId); });
                     UiAbilityIconImg("InfIcon", endBtn.transform, 5, new Vector2(-98f, 0f), 38f, bioViolet);
-                    UiText("Lbl", endBtn.transform, L("Sonsuz Mod", "Endless"), new Vector2(20f, 0f), new Vector2(206f, 56f), 24, Color.white, TextAnchor.MiddleCenter, false);
+                    var endLbl = UiText("Lbl", endBtn.transform, L("Sonsuz Mod", "Endless"), new Vector2(20f, 0f), new Vector2(206f, 56f), 24, Color.white, TextAnchor.MiddleCenter, false);
+                    endLbl.resizeTextForBestFit = true; endLbl.resizeTextMinSize = 17; endLbl.resizeTextMaxSize = 24;
                 }
                 else
                 {
@@ -849,8 +859,9 @@ namespace Genesis
             // Header badge
             string modeTag = endlessMode ? L("  ·  SONSUZ MOD", "  ·  ENDLESS") : "  ·  " + DifficultyName(difficulty);
             UiText("Region", root, RegionName(region) + modeTag, new Vector2(0f, 842f), new Vector2(960f, 42f), 28, tone, TextAnchor.MiddleCenter, false);
-            UiText("Headline", root, won ? L("KOLONİ YAŞADI", "COLONY SURVIVED") : L("ÇEKİRDEK DÜŞTÜ", "CORE LOST"),
+            var headTxt = UiText("Headline", root, won ? L("KOLONİ YAŞADI", "COLONY SURVIVED") : L("ÇEKİRDEK DÜŞTÜ", "CORE LOST"),
                 new Vector2(0f, 772f), new Vector2(960f, 80f), 58, white, TextAnchor.MiddleCenter, true);
+            headTxt.resizeTextForBestFit = true; headTxt.resizeTextMinSize = 36; headTxt.resizeTextMaxSize = 58;
 
             // Personal record celebration pill
             endRecordBadgeRt = null;
@@ -879,9 +890,11 @@ namespace Genesis
                 ? (save.english ? species[mvpIdx].englishName : species[mvpIdx].turkishName)
                 : L("Yok", "None");
             UiText("MvpHdr", mvpCard.transform, L("MVP SAVUNMACI", "MVP DEFENDER"), new Vector2(114f, 68f), new Vector2(640f, 34f), 24, gold, TextAnchor.MiddleLeft, false);
-            UiText("MvpName", mvpCard.transform, mvpName, new Vector2(114f, 18f), new Vector2(640f, 52f), 42, white, TextAnchor.MiddleLeft, true);
-            UiText("MvpDmg", mvpCard.transform, L("Toplam hasar: ", "Damage dealt: ") + Mathf.RoundToInt(mvpDmg) + "   ·   " + L("Savaş hasarı: ", "Total DMG: ") + Mathf.RoundToInt(stats.totalDamage),
+            var mvpNameTxt = UiText("MvpName", mvpCard.transform, mvpName, new Vector2(114f, 18f), new Vector2(640f, 52f), 42, white, TextAnchor.MiddleLeft, true);
+            mvpNameTxt.resizeTextForBestFit = true; mvpNameTxt.resizeTextMinSize = 26; mvpNameTxt.resizeTextMaxSize = 42;
+            var mvpDmgTxt = UiText("MvpDmg", mvpCard.transform, L("Toplam hasar: ", "Damage dealt: ") + Mathf.RoundToInt(mvpDmg) + "   ·   " + L("Savaş hasarı: ", "Total DMG: ") + Mathf.RoundToInt(stats.totalDamage),
                 new Vector2(114f, -44f), new Vector2(640f, 38f), 24, mint, TextAnchor.MiddleLeft, false);
+            mvpDmgTxt.resizeTextForBestFit = true; mvpDmgTxt.resizeTextMinSize = 17; mvpDmgTxt.resizeTextMaxSize = 24;
 
             // 2x5 detailed stat grid
             var gridCard = UiBox("StatsGrid", root, new Vector2(0f, 128f), new Vector2(940f, 500f), bioSlate, false, true);
@@ -909,8 +922,10 @@ namespace Genesis
                 int row = i / 2;
                 float cx = col == 0 ? -224f : 224f;
                 float cy = 192f - row * 94f;
-                UiText("Lbl_" + i, gridCard.transform, cellsData[i].lbl, new Vector2(cx, cy + 16f), new Vector2(400f, 28f), 21, new Color(0.66f, 0.82f, 0.86f), TextAnchor.MiddleCenter, false);
-                UiText("Val_" + i, gridCard.transform, cellsData[i].val, new Vector2(cx, cy - 18f), new Vector2(400f, 38f), 29, cellsData[i].col, TextAnchor.MiddleCenter, false);
+                var gl = UiText("Lbl_" + i, gridCard.transform, cellsData[i].lbl, new Vector2(cx, cy + 16f), new Vector2(400f, 28f), 21, new Color(0.66f, 0.82f, 0.86f), TextAnchor.MiddleCenter, false);
+                gl.resizeTextForBestFit = true; gl.resizeTextMinSize = 15; gl.resizeTextMaxSize = 21;
+                var gv = UiText("Val_" + i, gridCard.transform, cellsData[i].val, new Vector2(cx, cy - 18f), new Vector2(400f, 38f), 29, cellsData[i].col, TextAnchor.MiddleCenter, false);
+                gv.resizeTextForBestFit = true; gv.resizeTextMinSize = 20; gv.resizeTextMaxSize = 29;
             }
 
             // Samples reward card
@@ -951,10 +966,19 @@ namespace Genesis
 
             if (!waveBannerRt)
             {
-                var bg = UiBox("DynamicWaveBanner", frame, new Vector2(0f, 520f), new Vector2(880f, 92f), new Color(0.04f, 0.14f, 0.22f, 0.92f), false, true);
+                var bg = UiBox("DynamicWaveBanner", frame, new Vector2(0f, 592f), new Vector2(760f, 74f), new Color(0.03f, 0.11f, 0.18f, 0.88f), false, true);
+                bg.raycastTarget = false;
+                var topLine = UiBox("TopAccent", bg.transform, new Vector2(0f, 35f), new Vector2(680f, 2.5f), new Color(0.37f, 0.95f, 0.82f, 0.72f), false, false);
+                topLine.raycastTarget = false;
+                var botLine = UiBox("BotAccent", bg.transform, new Vector2(0f, -35f), new Vector2(680f, 2.5f), new Color(0.37f, 0.95f, 0.82f, 0.72f), false, false);
+                botLine.raycastTarget = false;
                 waveBannerRt = bg.rectTransform;
                 waveBannerBg = bg;
-                waveBannerText = UiText("Text", bg.transform, "", Vector2.zero, new Vector2(840f, 72f), 40, Color.white, TextAnchor.MiddleCenter, true);
+                waveBannerText = UiText("Text", bg.transform, "", Vector2.zero, new Vector2(710f, 58f), 36, Color.white, TextAnchor.MiddleCenter, true);
+                waveBannerText.resizeTextForBestFit = true;
+                waveBannerText.resizeTextMinSize = 24;
+                waveBannerText.resizeTextMaxSize = 36;
+                waveBannerText.raycastTarget = false;
                 waveBannerRt.gameObject.SetActive(false);
             }
 
@@ -988,7 +1012,7 @@ namespace Genesis
             if (phase == Phase.Battle && panel == "")
                 SyncAbilityBar();
 
-            // Wave Banner animation
+            // Wave Banner animation (compact non-blocking ribbon)
             if (waveBannerRt && waveBannerTimer > 0f)
             {
                 waveBannerTimer -= Time.unscaledDeltaTime;
@@ -999,10 +1023,14 @@ namespace Genesis
                 else
                 {
                     float elapsed = waveBannerDuration - waveBannerTimer;
-                    float alpha = elapsed < 0.25f ? elapsed / 0.25f : waveBannerTimer < 0.45f ? waveBannerTimer / 0.45f : 1f;
-                    float scale = elapsed < 0.25f ? Mathf.Lerp(0.86f, 1.04f, elapsed / 0.25f) : 1f;
+                    float enterT = Mathf.Clamp01(elapsed / 0.22f);
+                    float exitT = Mathf.Clamp01(waveBannerTimer / 0.35f);
+                    float alpha = Mathf.Min(enterT, exitT);
+                    float slideY = Mathf.Lerp(632f, 592f, 1f - (1f - enterT) * (1f - enterT));
+                    float scale = elapsed < 0.22f ? Mathf.Lerp(0.92f, 1.02f, enterT) : 1f;
+                    waveBannerRt.anchoredPosition = new Vector2(0f, slideY);
                     waveBannerRt.localScale = Vector3.one * scale;
-                    if (waveBannerBg) waveBannerBg.color = new Color(0.04f, 0.14f, 0.22f, 0.90f * alpha);
+                    if (waveBannerBg) waveBannerBg.color = new Color(0.03f, 0.11f, 0.18f, 0.88f * alpha);
                     if (waveBannerText) waveBannerText.color = new Color(waveBannerTint.r, waveBannerTint.g, waveBannerTint.b, alpha);
                 }
             }

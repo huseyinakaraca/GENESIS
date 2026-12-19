@@ -22,13 +22,14 @@ namespace Genesis
             Recycle = 13,
             Victory = 14,
             Defeat = 15,
-            Achievement = 16
+            Achievement = 16,
+            Denied = 17
         }
 
         const int AudioSampleRate = 22050;
         const int SpeciesSfxCount = 6;
         const int BiomeAmbienceCount = 3;
-        const int EventSfxCount = 17;
+        const int EventSfxCount = 18;
 
         AudioClip[] biomeAmbienceClips;
         AudioClip[] speciesAttackClips;
@@ -88,6 +89,7 @@ namespace Genesis
             eventSfxClips[(int)SfxEvent.Victory]      = SynthVictory();
             eventSfxClips[(int)SfxEvent.Defeat]       = SynthDefeat();
             eventSfxClips[(int)SfxEvent.Achievement]  = SynthAchievementChime();
+            eventSfxClips[(int)SfxEvent.Denied]       = SynthDenied();
 
             ApplyBiomeAmbience(region);
         }
@@ -609,6 +611,21 @@ namespace Genesis
                 d[i] = sig;
             }
             return MakeClip("SFX_AchievementChime", d);
+        }
+
+        static AudioClip SynthDenied()
+        {
+            int n = (int)(AudioSampleRate * 0.18f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float hz = t < 0.085f ? 195f : 148f;
+                float local = t < 0.085f ? t : t - 0.085f;
+                float env = Mathf.Min(1f, local * 180f) * Mathf.Exp(-local * 26f);
+                d[i] = env * (Mathf.Sin(2f * Mathf.PI * hz * t) * 0.28f + Mathf.Sin(2f * Mathf.PI * hz * 1.48f * t) * 0.12f);
+            }
+            return MakeClip("SFX_Denied", d);
         }
 
         static class AudioMath

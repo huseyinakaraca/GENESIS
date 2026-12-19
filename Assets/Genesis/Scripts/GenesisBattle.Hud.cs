@@ -4,7 +4,9 @@ namespace Genesis {
  public sealed partial class GenesisBattle {
     int buying=-1,shield,detail=-1;
     Enemy boss;
-    float noticeUntil,hurtAt=-5,rewardAt=-5,lastBeat;
+    float noticeUntil,hurtAt=-5,rewardAt=-5,lastBeat,dnaWarnTimer;
+    readonly float[] cardWarn=new float[3];
+    readonly Vector2[] cardBasePos=new Vector2[3];
     Text[] costs=new Text[3];Image waveFill,hpFill,bossFill,ghost;
     Text toast,bossName;
     string note;
@@ -29,9 +31,20 @@ namespace Genesis {
     }
     void Notify(string text){note=text;noticeUntil=visualTime+2.2f;}
     Unit Partner(Unit a){foreach(var u in units)if(u!=null&&u!=a&&Vector2.Distance(a.go.transform.position,u.go.transform.position)<3.7f)return u;return null;}
+    void WarnInsufficientDna(int slotIndex=-1){
+        Notify(L("Yetersiz DNA","Insufficient DNA"));
+        PlaySfx(SfxEvent.Denied);
+        dnaWarnTimer=0.38f;
+        if(slotIndex>=0 && slotIndex<3) cardWarn[slotIndex]=0.38f;
+    }
     void Buy(int slot,int type){
         if(type<0||type>=species.Length||!species[type])return;
-        if(dna<species[type].cost){Notify(L("Yetersiz DNA","Insufficient DNA"));return;}
+        if(dna<species[type].cost){
+            int cardSlot=-1;
+            for(int i=0;i<3;i++)if(DeckSpeciesIndex(i)==type){cardSlot=i;break;}
+            WarnInsufficientDna(cardSlot);
+            return;
+        }
         if(slot<0||units[slot]!=null){Notify(L("Boş bir yuvaya bırak","Drop on a free niche"));return;}
         Place(slot,type);PlaySpawnVfx(Slots[slot]);
     }
@@ -49,6 +62,26 @@ namespace Genesis {
         }else if(toast.text!="")toast.text="";
         float r=Mathf.Clamp01((visualTime-rewardAt)*2.4f);
         resources.transform.localScale=Vector3.one*(1+.16f*Mathf.Sin(r*Mathf.PI));
+        if(dnaWarnTimer>0f){
+            dnaWarnTimer=Mathf.Max(0f,dnaWarnTimer-Time.unscaledDeltaTime);
+            float wt=Mathf.Clamp01(dnaWarnTimer/0.38f);
+            resources.color=Color.Lerp(gold,new Color(1f,.32f,.28f),wt);
+            resources.rectTransform.localScale*=1f+0.08f*Mathf.Sin(wt*Mathf.PI);
+        }else if(resources.color!=gold) resources.color=gold;
+        for(int i=0;i<3;i++){
+            if(cardWarn[i]>0f && cards[i]){
+                cardWarn[i]=Mathf.Max(0f,cardWarn[i]-Time.unscaledDeltaTime);
+                float wt=Mathf.Clamp01(cardWarn[i]/0.38f);
+                if(cardWarn[i]<=0f){
+                    cards[i].rectTransform.anchoredPosition=cardBasePos[i];
+                    ApplyCardAffordabilityVisual(i);
+                }else{
+                    float shake=Mathf.Sin(wt*Mathf.PI*5f)*10f*wt;
+                    cards[i].rectTransform.anchoredPosition=cardBasePos[i]+new Vector2(shake,0f);
+                    cards[i].color=Color.Lerp(new Color(0.24f,0.30f,0.36f,0.72f),new Color(0.85f,0.28f,0.26f,0.92f),wt);
+                }
+            }
+        }
         coreArt.color=Color.Lerp(new Color(1,.25f,.22f),Color.white,(visualTime-hurtAt)*3);
         Enemy activeMini=null;
         for(int i=0;i<enemies.Count;i++){if(enemies[i].alive && enemies[i].miniBoss){activeMini=enemies[i];break;}}
@@ -69,8 +102,19 @@ namespace Genesis {
         status.text=endlessMode?(L("DALGA  ","WAVE  ")+wave+" ∞"):(L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves);
         resources.text=dna>=Cap?dna+L(" DOLU"," FULL"):dna+" DNA";
         countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):(waveActive?L("Çekirdek  ","Core  ")+hp+(shield>0?"  +"+shield:""):L("Yeni dalga  ","Next wave  ")+Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer))+" s");
-        for(int i=0;i<3;i++)if(costs[i]){int sid=DeckSpeciesIndex(i);costs[i].color=species[sid]&&dna>=species[sid].cost?gold:new Color(1,.54f,.5f);}
+        for(int i=0;i<3;i++) ApplyCardAffordabilityVisual(i);
         Fill(hpFill,(float)hp/(coreHealth+GetUpgradeLevel(0)*2));
+    }
+    void ApplyCardAffordabilityVisual(int i){
+        if(i<0||i>=3||!cards[i])return;
+        int sid=DeckSpeciesIndex(i);
+        var sp=(sid>=0 && sid<species.Length)?species[sid]:null;
+        bool afford=sp && dna>=sp.cost;
+        if(costs[i]) costs[i].color=afford?gold:new Color(1f,.44f,.40f,1f);
+        if(titles[i]) titles[i].color=afford?white:new Color(.66f,.72f,.76f,.85f);
+        if(portraits[i]) portraits[i].color=afford?Color.white:new Color(.48f,.52f,.58f,.78f);
+        if(cardWarn[i]<=0f)
+            cards[i].color=buying==sid?Color.white:afford?new Color(.48f,.66f,.8f,1f):new Color(.24f,.30f,.36f,.72f);
     }
     readonly Text[] levels=new Text[8];
     readonly Image[] badges=new Image[8], cards=new Image[3], portraits=new Image[3];
@@ -81,11 +125,15 @@ namespace Genesis {
         Box(content,new Vector2(0,815),new Vector2(1080,290),ink);
         Picture(content,glyph[0],-448,854,82,82,gold);
         resources=Title("",854,46,gold,-272,272);
+        resources.resizeTextForBestFit=true;resources.resizeTextMinSize=26;resources.resizeTextMaxSize=46;
         status=Title("",854,40,white,106,398);
+        status.resizeTextForBestFit=true;status.resizeTextMinSize=24;status.resizeTextMaxSize=40;
         ActionKey("",5,420,850,160,138,()=>{phase=Phase.Paused;uiDirty=true;});
         countdown=Title("",736,31,mint,-330,386);
+        countdown.resizeTextForBestFit=true;countdown.resizeTextMinSize=20;countdown.resizeTextMaxSize=31;
         hpFill=Meter(167,736,605,19,mint);waveFill=Meter(0,673,1080,9,gold);
         bossName=Title(L("YIRTICI","PREDATOR"),555,31,gold,312,320);
+        bossName.resizeTextForBestFit=true;bossName.resizeTextMinSize=20;bossName.resizeTextMaxSize=31;
         bossFill=Meter(315,518,281,16,new Color(1,.4f,.37f));
         toast=Title("",610,34,gold);
         for(int i=0;i<units.Length;i++){
@@ -107,9 +155,11 @@ namespace Genesis {
             var a=cards[j]=ActionKey("",-1,x,-745,346,201,()=>{
                 int id=DeckSpeciesIndex(slotIndex);var cur=species[id];
                 if(selected>=0)Buy(selected,id);
-                else if(dna<cur.cost)Notify(L("Yetersiz DNA","Insufficient DNA"));
+                else if(dna<cur.cost)WarnInsufficientDna(slotIndex);
                 else{ buying=id;uiDirty=true;}
             },buying==initialId);
+            cardBasePos[j]=a.rectTransform.anchoredPosition;
+            cardWarn[j]=0f;
             a.GetComponent<TouchValve>().drag=(p,end)=>{
                 int id=DeckSpeciesIndex(slotIndex);
                 ghost.sprite=visuals?visuals.GetTowerTier(id,1):cells[Mathf.Clamp(id,0,cells.Length-1)];ghost.gameObject.SetActive(!end);
@@ -121,7 +171,9 @@ namespace Genesis {
             };
             portraits[j]=Icon(a.transform,j,new Vector2(0,47),104);portraits[j].sprite=visuals?visuals.GetTowerTier(initialId,1):cells[Mathf.Clamp(initialId,0,cells.Length-1)];
             titles[j]=Title(save.english?sp.englishName:sp.turkishName,-766,31,white,x,325);
-            costs[j]=Title(sp.cost+" DNA",-808,29,dna>=sp.cost?gold:new Color(1,.54f,.5f),x,310);
+            titles[j].resizeTextForBestFit=true;titles[j].resizeTextMinSize=19;titles[j].resizeTextMaxSize=31;
+            costs[j]=Title(sp.cost+" DNA",-808,29,dna>=sp.cost?gold:new Color(1,.44f,.40f),x,310);
+            costs[j].resizeTextForBestFit=true;costs[j].resizeTextMinSize=19;costs[j].resizeTextMaxSize=29;
         }
         ActionKey(L("Vazgeç","Cancel"),7,-227,-894,411,111,()=>{if(lesson!=Lesson.None)CompleteLesson();buying=mergeFrom=selected=recycleConfirmSlot=-1;uiDirty=true;});
         speedLine=ActionKey(fast?"2×":"1×",12,224,-894,366,111,()=>{fast=!fast;uiDirty=true;}).GetComponentInChildren<Text>(true);
@@ -150,7 +202,7 @@ namespace Genesis {
         Visible(mergeButton,u!=null);Visible(evolveButton,u!=null);
         for(int i=0;i<3;i++){
             Visible(cards[i],u==null);Visible(costs[i],u==null);Visible(titles[i],u==null);
-            cards[i].color=buying==DeckSpeciesIndex(i)?Color.white:new Color(.48f,.66f,.8f);
+            ApplyCardAffordabilityVisual(i);
         }
         SyncSelectedActionBar(u);
         SyncPriorityButton(u);

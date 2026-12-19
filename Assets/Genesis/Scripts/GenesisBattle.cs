@@ -142,7 +142,7 @@ namespace Genesis
             new Vector2(-3.05f,1.1f), new Vector2(3.05f,1.05f),
             new Vector2(-3.05f,-1.35f), new Vector2(3.05f,-1.4f),
             new Vector2(-2.2f,-3.3f), new Vector2(2.2f,-3.3f) };
-        class Unit { public SpriteRenderer crown; public int gene=-1; public GameObject organ; public float bloom=1,kick; public int type, second = -1, tier = 1; public TargetPriority priority; public float cooldown; public GameObject go; public SpriteRenderer art; }
+        class Unit { public SpriteRenderer crown; public int gene=-1; public GameObject organ; public float bloom=1,kick; public Vector2 aimDir=Vector2.up; public int type, second = -1, tier = 1; public TargetPriority priority; public float cooldown; public GameObject go; public SpriteRenderer art; }
         class Enemy { public Strain kind; public SpriteRenderer shell; public Color tint; public float size; public GameObject go; public SpriteRenderer art; public float hp, max, speed, distance, slowTime; public float poison,flash; public Transform bar; public bool boss; public bool alive; public bool miniBoss; public int miniVariant, miniUses; public float miniTimer, miniWarn, miniActive, miniShield, miniShieldMax; }
         class Effect { public float bend, spin, startScale, endScale, delay; public bool additive; public GameObject go; public SpriteRenderer art; public Vector2 from, to; public float time, duration; public bool shot; }
         Unit[] units, residents;
@@ -349,7 +349,7 @@ namespace Genesis
             if(charge && dna<species[type].cost) return;
             if(charge) { dna-=species[type].cost; stats.dnaSpent+=species[type].cost; }
             var u=residents[slot]; u.type=type;u.tier=1;u.second=u.gene=-1;u.priority=TargetPriority.First;
-            u.bloom=1;u.kick=u.cooldown=0;u.go.SetActive(true); units[slot]=u; UpdateUnit(u);
+            u.bloom=1;u.kick=u.cooldown=0;u.aimDir=Vector2.up;u.go.SetActive(true); units[slot]=u; UpdateUnit(u);
             RecordSpeciesPlaced(type);
             if(charge && lesson==Lesson.Place)lesson=Lesson.Inspect;selected=-1; buying=-1; Sound(); uiDirty=true;
         }
@@ -526,6 +526,8 @@ namespace Genesis
                     if(s.slow>0 && target.kind==Strain.Swift)damage*=1.35f;
                     bool pierce=UnitPiercesArmor(u);
                     Vector2 hit=target.go.transform.position;
+                    Vector2 aim=hit-(Vector2)u.go.transform.position;
+                    u.aimDir=aim.sqrMagnitude>0.0001f?aim.normalized:Vector2.up;
                     PlayAttackSfx(u.type);Tone(0);u.kick=.26f;AttackFx(u,hit,s.accent);
                     float hpBefore=target.hp;
                     Hit(target,damage,slow,pierce);

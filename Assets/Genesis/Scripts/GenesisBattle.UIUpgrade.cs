@@ -629,18 +629,24 @@ namespace Genesis
                 b.onClick.AddListener(() => { Sound(); detail = detailId; uiDirty = true; });
 
                 Sprite sp = visuals ? visuals.GetHybrid(h) : (h < 3 ? MixedArt(h) : null);
+                if (!unlocked)
+                    UiBox("Pod", card.transform, new Vector2(0f, 38f), new Vector2(158f, 158f), new Color(0.015f, 0.038f, 0.062f, 0.92f), false, true);
                 if (sp)
                 {
-                    var img = UiBox("Portrait", card.transform, new Vector2(0f, 38f), new Vector2(142f, 142f),
-                        unlocked ? Color.white : new Color(0.08f, 0.14f, 0.18f, 0.92f), false, false);
+                    var img = UiBox("Portrait", card.transform, new Vector2(0f, 38f), new Vector2(138f, 138f),
+                        unlocked ? Color.white : new Color(0.02f, 0.05f, 0.08f, 0.96f), false, false);
                     img.sprite = sp;
                     img.preserveAspect = true;
                 }
                 if (!unlocked)
-                    UiIconImg("Lock", card.transform, 13, new Vector2(108f, 84f), 46f, new Color(1f, 0.78f, 0.36f, 0.92f));
+                {
+                    var lockBadge = UiBox("LockBadge", card.transform, new Vector2(0f, 38f), new Vector2(64f, 64f), new Color(0.03f, 0.08f, 0.12f, 0.90f), false, true);
+                    UiIconImg("Lock", lockBadge.transform, 13, Vector2.zero, 38f, gold);
+                    UiText("LockedTag", card.transform, L("KİLİTLİ", "LOCKED"), new Vector2(0f, -24f), new Vector2(200f, 24f), 16, new Color(1f, 0.80f, 0.40f, 0.88f), TextAnchor.MiddleCenter, false);
+                }
 
                 string hName = unlocked ? HybridName(h) : "???";
-                UiText("Name", card.transform, hName, new Vector2(0f, -58f), new Vector2(286f, 40f), 27, unlocked ? white : new Color(0.68f, 0.76f, 0.80f), TextAnchor.MiddleCenter, unlocked);
+                UiText("Name", card.transform, hName, new Vector2(0f, -60f), new Vector2(286f, 38f), 27, unlocked ? white : new Color(0.68f, 0.76f, 0.80f), TextAnchor.MiddleCenter, unlocked);
                 string recipe = HybridRecipe(h);
                 var rText = UiText("Recipe", card.transform, recipe, new Vector2(0f, -98f), new Vector2(292f, 34f), 19, unlocked ? mint : gold, TextAnchor.MiddleCenter, false);
                 rText.resizeTextForBestFit = true;
@@ -725,15 +731,20 @@ namespace Genesis
                 var heroCard = UiBox("HeroFrame", root, new Vector2(0f, 406f), new Vector2(460f, 460f),
                     unlocked ? bioTeal : bioLocked, false, true);
                 Sprite hSp = visuals ? visuals.GetHybrid(h) : (h < 3 ? MixedArt(h) : null);
+                if (!unlocked)
+                    UiBox("Pod", heroCard.transform, Vector2.zero, new Vector2(390f, 390f), new Color(0.015f, 0.038f, 0.062f, 0.92f), false, true);
                 if (hSp)
                 {
-                    var img = UiBox("HybridSprite", heroCard.transform, Vector2.zero, new Vector2(360f, 360f),
-                        unlocked ? Color.white : new Color(0.08f, 0.14f, 0.18f, 0.92f), false, false);
+                    var img = UiBox("HybridSprite", heroCard.transform, Vector2.zero, new Vector2(348f, 348f),
+                        unlocked ? Color.white : new Color(0.02f, 0.05f, 0.08f, 0.96f), false, false);
                     img.sprite = hSp;
                     img.preserveAspect = true;
                 }
                 if (!unlocked)
-                    UiIconImg("Lock", heroCard.transform, 13, new Vector2(158f, 158f), 78f, gold);
+                {
+                    var lockBadge = UiBox("LockBadge", heroCard.transform, Vector2.zero, new Vector2(118f, 118f), new Color(0.03f, 0.08f, 0.12f, 0.92f), false, true);
+                    UiIconImg("Lock", lockBadge.transform, 13, Vector2.zero, 68f, gold);
+                }
 
                 var infoCard = UiBox("InfoCard", root, new Vector2(0f, -72f), new Vector2(940f, 340f), bioSlate, false, true);
                 UiText("Status", infoCard.transform, unlocked ? L("KEŞFEDİLDİ", "DISCOVERED") : L("KİLİTLİ", "LOCKED"),

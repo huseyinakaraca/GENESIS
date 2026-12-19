@@ -218,3 +218,23 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Masaüstündeki orijinal `GENESIS_Visuals` klasörü proje kökündeki `C:\Unity_HUB\GENESIS\GENESIS_Visuals` konumuna (`Assets/` dışına) güvenli şekilde taşındı.
 - **Doğrulama:** 78/78 orijinal dosya (`74` `.png` + `4` `.webp`, toplam `56.314.266` bayt) kopyalama sonrası dosya bazlı SHA-256 doğrulamasından (`78/78` eşleşme, `0` uyuşmazlık) geçirildikten sonra eski masaüstü klasörü kaldırıldı ve hedef tekrar doğrulandı.
 - **Unity ve Git:** `Assets/` altındaki aktif sprite, atlas, sahne ve prefab bağlantıları değiştirilmedi; eski masaüstü yolunu kullanan kod/script bulunmadı, `PROGRESS.md` güncellendi. Kaynak görsellerin yerel Git deposunu büyütmemesi için `.gitignore` dosyasına `GENESIS_Visuals/` eklendi ve `git check-ignore` / `git status` ile doğrulandı.
+
+
+## Kalite ve Kullanılabilirlik Güncellemesi
+- **Missing Script incelemesi:** Tüm `Assets/` prefabları, `Assets/Genesis/` altındaki `.unity`/`.prefab`/`.asset` YAML `m_Script` GUID'leri ve Edit/Play Mode'da yüklü tüm `GameObject` nesneleri tarandı (`0` eksik script bulundu). Bu oturumda Play Mode giriş/çıkışında Console **0 hata / 0 uyarı** verdi (`Editor.log`'da da kayıt yok). Önceki oturumda görülen 2 `Unknown Missing Script` mesajı yeniden üretilemedi; proje içi bir sahne/prefab/varlıktan kaynaklanmadığı doğrulandı (muhtemelen önceki domain reload/dinamik MCP `execute_code` sırasında oluşan geçici davranış kaynaklıdır).
+- **Savunma ve düşman animasyonları (`GenesisBattle.cs`, `GenesisBattle.Skin.cs`):**
+  - `Unit.aimDir` eklendi; saldırı öncesi kısa hazırlık (`prepT`: hafif ezilme ve geri çekilme), atışta hedefe ters yönde **geri tepme** (`0,13` birim, boşta tam `Slots[i]` konumuna dönüş) ve 6 sınıfa özel esneme/eğim eklendi.
+  - Düşman hasar tepkisi iyileştirildi: hızlı parlama (`#FFDCD1`), ezilme-uzama (`+16%/-14%`) ve mikro-titreşim (boss/mini-bossta yarı genlik). `KeepHealthBarHorizontal` korundu.
+- **Yetersiz DNA geri bildirimi (`GenesisBattle.Hud.cs`, `GenesisBattle.Audio.cs`):**
+  - DNA yetersizken canlı kartı, portre ve başlık soluklaştırılır; maliyet kırmızı vurgulanır.
+  - Satın alma girişiminde `WarnInsufficientDna` ile kısa yatay sarsıntı, kırmızı parlama, DNA sayacı uyarısı ve başlangıçta bir kez üretilen `SFX_Denied` sesi çalınır (`testing` modunda sessiz).
+- **Buton dokunmatik tepkisi (`TouchValve.cs`):** `IPointerExitHandler` eklendi (parmak dışarı kayarsa takılı kalmaz), basılmada `0,92`, bırakmada yumuşak `1,035 → 1,0` elastik dönüş ve durulduğunda `Update()` kapatma (sıfır boşta CPU/GC).
+- **Dalga başlangıç bildirimi (`GenesisBattle.UIExpansion.cs`):** Üstte `y=592`, `760×74` boyutlu, çift ince çizgili, `1,65 sn` süreli, `raycastTarget=false` (oynanışı engellemeyen), kaydırarak açılıp sönen ve `bestFit` destekli şerit bildirim.
+- **Koleksiyon kilit/siluet iyileştirmesi (`GenesisBattle.UIUpgrade.cs`):** Keşfedilmemiş melezlerde koyu biyo-pod zemin, belirgin koyu siluet, ortalı altın kilit madalyonu (`LockBadge`) ve `KİLİTLİ`/`LOCKED` etiketi (grid ve detay ekranında).
+- **Metin taşması/örtüşme düzeltmeleri (`GenesisBattle.Hud.cs`, `GenesisBattle.UIExpansion.cs`):** `EnergyTrack` `y=-542` ve `34 px` yüksekliğe alındı (`EnergyText` `bestFit`); savaş HUD (`resources`, `status`, `countdown`, `bossName`, kart başlık/maliyet), biyom seçimi ve sonuç ekranı başlık/istatistik alanlarına `resizeTextForBestFit` eklendi.
+- **Doğrulama (Play Mode, Console 0 hata / 0 uyarı):**
+  - `ValidateScreensReport()`: `15/15 screens, 409 nodes verified (3 board parity OK)`.
+  - `VerifyCombat()`: OK (`0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`).
+  - `VerifyBiomes()`: OK (Abisal/Volkanik/Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
+  - UX kontrolleri: `SFX_Denied`, `TouchValve_IPointerExit=True`, `WaveBanner active=True raycast=False bestFit=True`, `LowDNA cardA=0,72 portA=0,78`, `Recoil_disp=0,126`, `Collection_LockedBadge=True LockedTag=True`.
+  - Build Settings: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`). `C:\Unity_HUB\GENESIS\GENESIS_Visuals` ve 15 ekran / galeri korundu.

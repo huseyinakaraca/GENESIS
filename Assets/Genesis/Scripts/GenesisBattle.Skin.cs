@@ -85,11 +85,17 @@ namespace Genesis {
         Vector2 p1=Along(Mathf.Min(totalLength,e.distance+0.12f));
         float dx=p1.x-p0.x;
         if(Mathf.Abs(dx)>0.01f && !e.boss && !e.miniBoss) e.art.flipX=dx>0f;
-        e.go.transform.position=p0+new Vector2(.085f*Mathf.Sin(x+i),.035f*Mathf.Cos(x));
+        e.flash=Mathf.Max(0,e.flash-dt);
+        float hitT=Mathf.Clamp01(e.flash/0.14f);
+        float jitterAmp=(e.boss||e.miniBoss)?0.032f:0.068f;
+        Vector2 hitOffset=hitT>0f?new Vector2(Mathf.Sin(visualTime*92f+i)*jitterAmp*hitT,Mathf.Cos(visualTime*78f+i)*jitterAmp*0.55f*hitT):Vector2.zero;
+        e.go.transform.position=p0+new Vector2(.085f*Mathf.Sin(x+i),.035f*Mathf.Cos(x))+hitOffset;
         float k=(e.boss?1.85f*Mathf.Lerp(.42f,1f,Mathf.Min(1,e.distance*1.6f)):e.miniBoss?e.size*1.28f:e.size*1.12f)*(1+.055f*Mathf.Sin(x*1.2f));
-        e.go.transform.localScale=new Vector3(k,k*(1+.07f*Mathf.Cos(x*1.2f)),1);
+        float hitSx=1f+0.16f*hitT;
+        float hitSy=1f-0.14f*hitT;
+        e.go.transform.localScale=new Vector3(k*hitSx,k*(1+.07f*Mathf.Cos(x*1.2f))*hitSy,1);
         e.go.transform.localRotation=Quaternion.Euler(0,0,(e.boss||e.miniBoss)?Mathf.Sin(x*.6f)*5f:Mathf.Sin(x+i)*(e.kind==Strain.Swift?9f:4.5f));
-        e.flash=Mathf.Max(0,e.flash-dt);e.art.color=e.flash>0?new Color(1,.48f,.46f):e.slowTime>0?new Color(.52f,.95f,1):e.tint;
+        e.art.color=hitT>0f?Color.Lerp(e.tint,new Color(1f,.86f,.82f),hitT):e.slowTime>0?new Color(.52f,.95f,1):e.tint;
         float h=Mathf.Clamp01(e.hp/e.max);e.bar.localScale=new Vector3(h,1,1);e.bar.localPosition=new Vector3((h-1)*.5f,0,0);
         KeepHealthBarHorizontal(e);
     }
@@ -105,11 +111,25 @@ namespace Genesis {
         aura.localScale=Vector3.one*(3.5f+.52f*Mathf.Sin(z*2-.6f));
         for(int i=0;i<units.Length;i++){
             var u=units[i];if(u==null)continue;
-            u.kick=Mathf.Max(0,u.kick-Time.deltaTime);u.bloom=Mathf.Max(0,u.bloom-Time.deltaTime*1.8f);
-            float prep=u.cooldown>0 && u.cooldown<.18f?Mathf.Sin(u.cooldown*17)*.09f:0;float a=z*(1.65f+u.type*.7f)+i, pulse=Mathf.Sin(a),k=(1.4f+.17f*(u.tier-1))*(1-prep-u.bloom*u.bloom+.15f*Mathf.Sin(u.bloom*5)+u.kick*.55f);
-            float kick=u.kick*3.8f;
-            u.go.transform.localScale=new Vector3(k*(1+.044f*pulse+(u.type==0?.2f*kick:0)),k*(1+(u.type==2?-.09f:.042f)*pulse+(u.type==2?.23f*kick:0)),1);
-            u.go.transform.rotation=Quaternion.Euler(0,0,u.type==1?Mathf.Sin(z*1.4f+i)*4.5f+kick*18:pulse*(u.type==2?7:4));
+            u.kick=Mathf.Max(0,u.kick-Time.deltaTime*(fast?1.35f:1f));u.bloom=Mathf.Max(0,u.bloom-Time.deltaTime*1.8f);
+            bool anticipating=waveActive && enemies.Count>0 && u.cooldown>0f && u.cooldown<0.22f;
+            float prepT=anticipating?(1f-u.cooldown/0.22f):0f;
+            float kT=Mathf.Clamp01(u.kick/0.26f);
+            float recoil=Mathf.Sin(kT*Mathf.PI);
+            Vector2 dir=u.aimDir.sqrMagnitude>0.0001f?u.aimDir:Vector2.up;
+            u.go.transform.position=Slots[i]+(-dir*(0.13f*recoil+0.055f*prepT));
+            float a=z*(1.65f+u.type*.7f)+i, pulse=Mathf.Sin(a);
+            float baseScale=1.4f+.17f*(u.tier-1);
+            float bloomScale=1f-u.bloom*u.bloom+.15f*Mathf.Sin(u.bloom*5f);
+            float prepSquashX=1f+0.08f*prepT;
+            float prepSquashY=1f-0.09f*prepT;
+            float recStretch=u.type==4?0.22f:u.type==1?0.18f:u.type==2?0.17f:u.type==3?0.15f:0.14f;
+            float sx=baseScale*bloomScale*prepSquashX*(1f+.044f*pulse+(u.type==0?0.14f*recoil:-0.08f*recoil));
+            float sy=baseScale*bloomScale*prepSquashY*(1f+(u.type==2?-.07f:.042f)*pulse+recStretch*recoil);
+            u.go.transform.localScale=new Vector3(sx,sy,1f);
+            float aimTilt=recoil*(dir.x>=0f?-10f:10f)+prepT*(dir.x>=0f?4f:-4f);
+            float idleRot=u.type==1?Mathf.Sin(z*1.4f+i)*4.5f:u.type==5?Mathf.Sin(z*0.9f+i)*3f:pulse*(u.type==2?7f:4f);
+            u.go.transform.rotation=Quaternion.Euler(0,0,idleRot+aimTilt);
             if(u.crown && u.crown.gameObject.activeSelf){
                 u.crown.transform.localRotation=Quaternion.Euler(0,0,z*(18+u.tier*14)*(u.tier%2==0?-1:1));
                 var cc=u.crown.color;cc.a=(u.tier>=5?.72f:u.tier==4?.58f:u.tier==3?.50f:.38f)*(.82f+.18f*Mathf.Sin(z*(2.2f+u.tier*.5f)));u.crown.color=cc;
