@@ -31,6 +31,8 @@ namespace Genesis
                 ("geneView",       geneView,       false),
                 ("volcanic",       volcanic,       true),
                 ("crystal",        crystal,        true),
+                ("achievementsView", achievementsView, false),
+                ("encyclopediaView", encyclopediaView, false),
             };
 
             var issues = new List<string>();
@@ -115,7 +117,7 @@ namespace Genesis
             if (issues.Count > 0)
                 throw new InvalidOperationException("ValidateScreens failed (" + issues.Count + " issues): " + string.Join("; ", issues));
 
-            return "ValidateScreens OK: " + screens.Length + "/13 screens, " + checkedNodes + " nodes verified (3 board parity OK).";
+            return "ValidateScreens OK: " + screens.Length + "/15 screens, " + checkedNodes + " nodes verified (3 board parity OK).";
         }
     }
 }

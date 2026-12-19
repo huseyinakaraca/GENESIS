@@ -70,6 +70,7 @@ namespace Genesis {
         ActionKey(L("Ayarlar","Settings"),4,0,-688,465,119,()=>{panel="settings";uiDirty=true;});
         Title(L("En iyi dalga  ","Best wave  ")+save.best+"      /      "+save.samples+L(" örnek"," samples"),-838,31,gold);
         BuildMenuPolish();
+        BuildMainMenuExtraButtons();
     }
     static Sprite barPixel;
     Transform Health(Transform root){
@@ -90,6 +91,7 @@ namespace Genesis {
         e.go.transform.localRotation=Quaternion.Euler(0,0,(e.boss||e.miniBoss)?Mathf.Sin(x*.6f)*5f:Mathf.Sin(x+i)*(e.kind==Strain.Swift?9f:4.5f));
         e.flash=Mathf.Max(0,e.flash-dt);e.art.color=e.flash>0?new Color(1,.48f,.46f):e.slowTime>0?new Color(.52f,.95f,1):e.tint;
         float h=Mathf.Clamp01(e.hp/e.max);e.bar.localScale=new Vector3(h,1,1);e.bar.localPosition=new Vector3((h-1)*.5f,0,0);
+        KeepHealthBarHorizontal(e);
     }
     void AnimateSkin(){
         float z=visualTime;

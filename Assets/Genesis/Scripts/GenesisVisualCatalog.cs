@@ -46,6 +46,7 @@ namespace Genesis
 
         [Header("UI Icons & Frame")]
         public Sprite[] uiIcons = new Sprite[16];
+        public Sprite[] abilityIcons = new Sprite[8];
         public Sprite uiPanelFrame;
 
         [Header("VFX Sprites")]

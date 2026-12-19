@@ -117,16 +117,29 @@ namespace Genesis
         }
         void SubPanel(){
             Box(content,Vector2.zero,new Vector2(1080,1920),new Color(.006f,.048f,.086f,.86f));
+            if(panel=="achievements"){
+                Title(L("BAŞARIMLAR","ACHIEVEMENTS"),816,54,white);
+                Title(L("Koloni başarılarını takip et","Track your colony milestones"),750,26,mint);
+                BuildAchievementsUI();
+                return;
+            }
+            if(panel=="encyclopedia"){
+                Title(L("ANSİKLOPEDİ","ENCYCLOPEDIA"),816,54,white);
+                Title(L("Türler, melezler ve düşmanlar","Species, hybrids and threats"),750,26,mint);
+                BuildEncyclopediaUI();
+                return;
+            }
             if(panel=="settings"){
                 Title(L("Ayarlar","Settings"),665,70,white);
                 ActionKey(save.english?"English":"Türkçe",4,0,375,795,155,()=>{save.english=!save.english;Persist();uiDirty=true;});
-                ActionKey(L("Müzik","Music")+Toggle(!save.muteMusic),10,0,152,795,155,()=>{save.muteMusic=!save.muteMusic;if(save.muteMusic)ambience.Stop();else ambience.Play();Persist();uiDirty=true;});
+                ActionKey(L("Müzik","Music")+Toggle(!save.muteMusic),10,0,152,795,155,()=>{save.muteMusic=!save.muteMusic;SyncMusicMute();Persist();uiDirty=true;});
                 ActionKey(L("Efektler","Effects")+Toggle(save.sound),12,0,-71,795,155,()=>{save.sound=!save.sound;Persist();uiDirty=true;});
                 ActionKey(L("Titreşim","Vibration")+Toggle(save.haptic),13,0,-294,795,155,()=>{save.haptic=!save.haptic;Persist();uiDirty=true;});
             }else if(panel=="collection")Archive();else Tree();
             ActionKey(L("Geri","Back"),15,0,-825,498,126,()=>{if(detail>=0)detail=-1;else panel="";branch=-1;uiDirty=true;});
             if(panel=="settings")BuildModernSettings();
             else if(panel=="collection")BuildExpandedArchive();
+            else if(panel=="upgrade")BuildPermanentUpgradesUI();
         }
         string Toggle(bool v)=>v?L("  ·  Açık","  ·  On"):L("  ·  Kapalı","  ·  Off");
         int branch=-1;
@@ -161,7 +174,7 @@ namespace Genesis
                 var u=units[selected];
                 Title(u.gene>=0?Gene(u.gene):dna<evolutionCost?L("Yetersiz DNA","Insufficient DNA"):L("Seçim bu savaş boyunca kalır","Lasts for this battle"),-473,32,gold);
                 var evolve=ActionKey(L("Evrim","Evolve")+"  ·  "+evolutionCost+" DNA",3,0,-622,776,149,()=>{
-                    adaptations++;dna-=evolutionCost;ApplyGene(u,branch);PlayMutationVfx(Slots[selected]);Tone(2);branch=-1;panel="";uiDirty=true;
+                    adaptations++;dna-=evolutionCost;stats.dnaSpent+=evolutionCost;ApplyGene(u,branch);PlayMutationVfx(Slots[selected]);PlaySfx(SfxEvent.Evolve);Tone(2);branch=-1;panel="";CheckBattleAchievements();uiDirty=true;
                 },true);
                 evolve.gameObject.SetActive(u.gene<0 && dna>=evolutionCost && branch>=0);
             }else{

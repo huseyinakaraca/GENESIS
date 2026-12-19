@@ -248,6 +248,7 @@ MonoBehaviour:
   reserveLimit: 100
   apexHealth: 500
   pulsePeriod: 3.8
+  progressionConfig: {fileID: 0}
   deckPage: 0
   visuals: {fileID: 11400000, guid: 9b9172e61d0d7a3499c709a18429021f, type: 2}
   species:
@@ -279,6 +280,8 @@ MonoBehaviour:
   geneView: {fileID: 4917753844340386184, guid: db0f3980dbe36334ba75c81aa73ad841, type: 3}
   volcanic: {fileID: 3655519247631633272, guid: c411df6b0c460f141bc41e2a4a8a6ed0, type: 3}
   crystal: {fileID: 4657571151936321379, guid: 0a352c26b5dceb849b435ef1f5ecdee2, type: 3}
+  achievementsView: {fileID: 3940419827492171563, guid: 9d5dde1e5a0cff349ad358eac3f9d110, type: 3}
+  encyclopediaView: {fileID: 8594400089326510111, guid: 40ec5fe120eb14248b1a9800dbdec8c9, type: 3}
   ciliumArt: {fileID: 21300000, guid: 8c69ba6247b557f47b77be66e550212e, type: 3}
   sporeArt: {fileID: 21300000, guid: 1afe23a9fddfc19438f3386208a0db02, type: 3}
   vesperArt: {fileID: 21300000, guid: 301834597a1192b4588c71a24274c161, type: 3}

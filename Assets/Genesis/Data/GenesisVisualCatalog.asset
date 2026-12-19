@@ -98,6 +98,15 @@ MonoBehaviour:
   - {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
   - {fileID: -206904071, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
   - {fileID: -497952087, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  abilityIcons:
+  - {fileID: 362577569, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: -479961621, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: -966090124, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: -637917056, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: 547147983, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: -779300786, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: 1261806769, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  - {fileID: 1932814911, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
   uiPanelFrame: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
   vfxTesla: {fileID: 21300000, guid: 3d16e45ef62c1fe4dbffe02c9f190947, type: 3}
   vfxSpore: {fileID: 21300000, guid: b035821b881e4d147994cb1f596d64bd, type: 3}

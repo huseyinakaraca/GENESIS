@@ -808,13 +808,9 @@ namespace Genesis
                 }
             }
 
-            if (menuShimmerHost)
-            {
-                var bar = UiBox("PlayShimmer", overlay, menuShimmerHost.anchoredPosition, new Vector2(110f, menuShimmerHost.sizeDelta.y * 0.76f),
-                    new Color(0.82f, 1f, 0.96f, 0.14f), false, false);
-                menuShimmer = bar.rectTransform;
-                shimmerSeed = visualTime;
-            }
+            // Skip rectangular PlayShimmer bar so primary button text stays crisp and legible.
+            menuShimmer = null;
+            menuShimmerHost = null;
 
             // Crisp bio shadow/outline polish on existing menu texts
             foreach (var t in content.GetComponentsInChildren<Text>(true))

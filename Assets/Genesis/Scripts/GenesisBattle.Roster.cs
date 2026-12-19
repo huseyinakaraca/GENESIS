@@ -334,7 +334,9 @@ namespace Genesis
             recycleConfirmSlot = -1;
 
             Credit(refund);
+            stats.unitsRecycled++;
             PlayDissolveVfx(pos, false);
+            PlaySfx(SfxEvent.Recycle);
             Tone(1);
             Notify(L("Geri dönüştürüldü  +" + refund + " DNA", "Recycled  +" + refund + " DNA"));
             if (lesson != Lesson.None && rosterLessonStep == 4) CompleteLesson();

@@ -164,3 +164,51 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
   - **Performans:** İlk koşu `BuyTime=0,003 ms, BuyGC=0 B, Sim120 avg=0,011 ms, p95=0,015 ms, SimGC=0,0 B/tick, DrawCalls=16`; son görsel düzeltme sonrası **`BuyTime=0,005 ms, BuyGC=0 B, Sim120 avg=0,004 ms, p95=0,010 ms, SimGC=0,0 B/tick, DrawCalls=13`**.
   - **Play Mode ekran görüntüleri (`Captures/`, `Assets/Screenshots/` yok):** `01_MainMenu.png`, `02_Battle_Abyssal_NewTowers.png`, `03_Battle_Volcanic_MiniBoss.png`, `04_Battle_Crystal_Boss.png`, `05_Collection_6x6.png`, `06_Settings_Icons.png` (6 benzersiz hash, görsel olarak doğrulandı).
   - **Sınır:** Android cihaz ölçümü ve build testi kurulu Android modülü olmadığı için ertelendi. Düşman can çubuğu gövde sallanmasıyla hafif eğiliyor (kozmetik). SpriteAtlas sıkıştırılmış kaynak doku uyarıları mevcut `ASTC_6x6` kurulumundan gelir ve çalışma zamanı hatası değildir.
+
+
+## GENESIS Upgrade 2 — İlerleme, Yetenekler, Sonsuz Mod, Başarımlar, Ansiklopedi ve Ses
+- **Aktif biyolojik yetenekler (`GenesisBattle.Abilities.cs`, `GenesisBattle.Polish.cs`):**
+  - 4 yetenek + Biyo-Enerji çubuğu (`40/100` başlangıç): `BioPulse` (sürülere ×1,6 hasar, bosslarda %18 maks. can sınırı), `ChronoSpore` (kontrollü yavaşlatma, boss direnci, Vesper ile en güçlüsü uygulanır), `CoreShield` (global maks. 3 kalkan sınırı), `Overgrowth` (yığılmayan kısa süreli hasar/hız artışı). Duraklatma ve 2× hız uyumlu, havuzlanmış additive VFX.
+- **Biyom ilerlemesi, zorluklar, Sonsuz Mod ve kalıcı gelişim (`GenesisProgressionConfig.cs`, `GenesisBattle.Progression.cs`, `GenesisBattle.Endless.cs`, `Editor/GenesisProgressionAssetSetup.cs`):**
+  - Biyom kilit sırası (Abisal → Volkanik → Kristal); eski kayıtların erişimini kısıtlamamak için `legacyBiomeBypass` desteği (`v0/v1` `best >= 8` ise otomatik açık).
+  - 3 zorluk seviyesi (`Normal ×1,0`, `Zor ×1,5`, `Kâbus ×2,2`): mevcut 8 dalgalı Normal mod dengesi korundu.
+  - Ayrı **Sonsuz Mod (Endless)**: dinamik güçlenen dalgalar, ara mini-boss ve boss dalgaları, havuz/ekonomi üst sınırları (32/40/64), biyoma özel en iyi dalga/öldürme/süre rekorları.
+  - 6 kalıcı çekirdek gelişim dalı (`GenesisProgressionConfig.asset`, toplam 26 seviye, `coreLevel` aynalama, üst sınırlar).
+- **22 Başarım, hedef önceliği, savaş istatistikleri ve Biyo-Ansiklopedi (`GenesisBattle.StatsAndTargeting.cs`, `GenesisBattle.UIExpansion.cs`, `Editor/GenesisUpgrade2IconsAndScreens.cs`):**
+  - Tek seferlik ödül kontrollü 22 özgün başarım (kaydırılabilir liste, bildirim tostu, ana menü ödül noktası).
+  - Seçili canlı için 4 hedef önceliği (`İlk`, `Son`, `Güçlü`, `Yakın`) — yalnızca menzil içindeki düşmanları seçer, sıfır LINQ/allocation.
+  - `BattleStats`: toplam hasar, tür hasarları (MVP savunmacı), öldürmeler, mini/final boss, birleşme/melez, yetenek/geri dönüşüm, DNA, süre, hasarsız çekirdek ve kişisel rekor kutlaması.
+  - 6 sekmeli **Biyo-Ansiklopedi** (`Savunma 6`, `Melezler 6`, `Düşman 5`, `Mini-Boss 6`, `Bosslar 3`, `Yetenek 4`).
+  - Yeni düzenlenebilir ekran prefab/sayfaları (`Achievements`, `Encyclopedia`), 8 yeni ikon (`Genesis_AbilityIcons.png`) ve `GENESIS_VisualGallery` satırı. Orijinal 13 ekran ve Build Settings (`Assets/Genesis/Genesis.unity`, indeks 0) korundu.
+- **Ses ve görsel cila (`GenesisBattle.Audio.cs`, `GenesisBattle.Polish.cs`):**
+  - 3 biyoma özgü prosedürel ambiyans (Abisal, Volkanik, Kristal) ve 6 kule saldırısı + 15 olay ses efekti başlangıçta önceden üretilip tekrar kullanılır. *(Dürüstlük notu: İnternet/harici indirme yasak olduğu için tüm müzik/ambiyans/SFX tamamen prosedüreldir; profesyonel harici müzik dosyası eklenmedi.)*
+  - Düşman/boss can çubukları yatay kilitlendi (`KeepHealthBarHorizontal`), yenilgi için organik çekirdek çözünme VFX (`PlayDefeatDissolveVfx`) eklendi.
+- **Kayıt güvenliği (`SaveData` v2):** `v0 -> v2` ve `v1 -> v2` geriye dönük uyumlu göç, `legacyBiomeBypass`, `biomeClears`, `biomeBestWaves`, `endlessBest*`, `upgradeLevels[6]`, başarım/keşif maskeleri, bozuk/boş JSON koruması.
+- **Görsel inceleme ile yakalanıp düzeltilen UI hataları:**
+  - `GenesisBattle.UIUpgrade.cs`: `Biyom seç` butonunun metni üzerine binen `PlayShimmer` yarı saydam kutusu kaldırıldı.
+  - `GenesisBattle.UIExpansion.cs`: `BuildEnhancedEndUI` ve 4 alt panelin arka plan opaklığı `1,0` yapılarak eski prefab metin hayaletlenmesi giderildi; başarım tostu `Won/Lost` ekranlarında `y = 892` konumuna alındı.
+  - `GenesisBattle.UIExpansion.cs`: **`BuildAchievementsUI` ve `BuildEncyclopediaCard` içindeki `ScrollRect` satır/kart ankrajları `(0.5, 0.5)` yerine `(0.5, 1.0)` yapıldı** (22 başarım satırının görünüm dışına kayması ve Ansiklopedi'deki üst boşluk düzeltildi).
+- **Derleme düzeltmesi:** `GenesisBattle.Audio.cs` içinde `System.Math` gölgeleyen `static class Math` -> `static class AudioMath` olarak yeniden adlandırıldı.
+- **Doğrulama (16/16 Play Mode testi BAŞARILI):**
+  - `ValidateScreensReport()`: `15/15 screens, 409 nodes verified (3 board parity OK)`.
+  - `VerifySaveMigration()`: OK (`v0->v2`, `v1->v2`, `v2 round-trip`, `legacyBiomeBypass`, `coreLevel` mirror, empty/corrupt, clamp).
+  - `VerifyPortraits()`: OK (`30 pure Lv1-5, 6 hybrids, 6 Lv1 buy cards`).
+  - `VerifyHybrids()`: OK (`6/6 valid, 0x3F mask, 9 invalid pairs + pure/hybrid + mismatch rejected`).
+  - `VerifyRecycle()`: OK (30/30 tür/seviye `< %100`, 2-tap onay, yuva yeniden kullanımı, exploit engellendi).
+  - `VerifyTargeting144()`: OK (`144/144 biome×socket×species`).
+  - `VerifyMiniBosses()`: OK (6/6).
+  - `VerifyAbilities()`: OK (`4 abilities, Swarm ×1,6, boss %18 cap, ChronoSpore resist, pause freeze, shield cap=3, Overgrowth non-stacking`).
+  - `VerifyProgressionAndDifficulty()`: OK (kilitler + bypass, Normal `1,00f`, 6 gelişim sınırı, 22 başarım + çift ödül engeli).
+  - `VerifyEndless()`: OK (18 dalga, 3 mini-boss / 3 boss, sınırlar 32/40/64, ödül 31/65/101, rekor W16).
+  - `VerifyTargetPriority()`: OK (`First/Last/Strongest/Nearest` kesin menzil içi).
+  - `VerifyAspectRatiosReport()`: OK (`4/4` oran: `16:9`, `18:9`, `19.5:9`, `20:9`).
+  - `VerifyColony()`: `Lost wave=3 hp=0 Lost wave=8 hp=0 atlas=7` (eski evrimsiz strateji AGENTS.md ile uyumlu).
+  - `VerifyCombat()`: OK (`0 Lost W3 hp 0 | 1 Lost W8 hp 0 boss 54 | 2/3 Won W8 hp 14`).
+  - `VerifyBiomes()`: OK (Abisal/Volkanik/Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
+  - **Performans (`MeasurePerf`):** `BuyTime=0,003 ms`, `BuyGC=0 B`, `Sim120 avg=0,012 ms`, `p95=0,013 ms`, `SimGC=0,0 B/tick`, `DrawCalls=19`.
+  - **Galeri:** `GENESIS_VisualGallery.unity` -> `SpriteRenderers=152, missingSprites=0, missingScripts=0 | abilityIcons=8/8`.
+  - **Ekran görüntüleri (`Captures/`, 1080×1920, görsel doğrulandı):** `07_MainMenu_Upgraded.png`, `08_Battle_Abilities.png`, `09_Biomes_Progression.png`, `10_Difficulty_Select.png`, `11_Endless_Mode.png`, `12_Core_Upgrades.png`, `13_Achievements.png`, `14_Encyclopedia.png`, `15_Results_Stats.png`.
+- **Kalan / bilinen konular:**
+  - Android Build Support kurulu değil; gerçek Android cihaz build ve performans testi ertelendi.
+  - Console'da 0 derleme/script hatası veya uyarısı; Play Mode'da 2 adet `The referenced script (Unknown) on this Behaviour is missing!` mesajı gözlendi.
+  - Mevcut müzik/SFX prosedüreldir; yayın öncesi profesyonel ses dosyaları eklenebilir.

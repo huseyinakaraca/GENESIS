@@ -64,30 +64,48 @@ namespace Genesis
 
         public string VerifySaveMigration()
         {
-            // Legacy v0 save without version or expansion fields
+            // Legacy v0 save without version or expansion fields (best=7 -> NO legacyBiomeBypass)
             var v0 = LoadAndMigrateJson("{\"hybrids\":5,\"muteMusic\":true,\"haptic\":true,\"english\":true,\"samples\":42,\"best\":7,\"coreLevel\":3,\"sound\":false}", out bool m0);
             Check(m0 && v0.version == CurrentSaveVersion, "v0 migrate flag/version");
+            Check(!v0.legacyBiomeBypass, "v0 best<8 must not set legacyBiomeBypass");
             Check(v0.hybrids == 5 && v0.muteMusic && v0.haptic && v0.english && v0.samples == 42 && v0.best == 7 && v0.coreLevel == 3 && !v0.sound, "v0 fields preserved");
+            Check(v0.upgradeLevels != null && v0.upgradeLevels.Length == 6 && v0.upgradeLevels[0] == 3, "v0 coreLevel->upgradeLevels[0]");
+            Check(v0.biomeClears.Length == 3 && v0.biomeBestWaves.Length == 3 && v0.endlessBestWaves.Length == 3 && v0.endlessBestKills.Length == 3 && v0.endlessBestTime.Length == 3, "v0 arrays allocated");
             Check(v0.unlockedSpeciesMask == StarterSpeciesMask && v0.extraHybridIds != null, "v0 expansion defaults");
 
-            // Already v1 save (round-trip preserves expansion fields without re-migrating)
-            string v1Json = UnityEngine.JsonUtility.ToJson(new SaveData { version = CurrentSaveVersion, hybrids = 7, samples = 88, best = 8, coreLevel = 5, sound = true, unlockedSpeciesMask = 0x3F, extraHybridIds = new[] { "BioShield" } });
-            var v1 = LoadAndMigrateJson(v1Json, out bool m1);
-            Check(!m1 && v1.version == CurrentSaveVersion && v1.unlockedSpeciesMask == 0x3F && v1.extraHybridIds.Length == 1 && v1.extraHybridIds[0] == "BioShield", "v1 round-trip");
+            // Legacy v0/v1 save with best >= 8 -> MUST set legacyBiomeBypass = true!
+            var v1Legacy = LoadAndMigrateJson("{\"version\":1,\"hybrids\":7,\"samples\":88,\"best\":8,\"coreLevel\":5,\"sound\":true,\"unlockedSpeciesMask\":63,\"extraHybridIds\":[\"BioShield\"]}", out bool m1L);
+            Check(m1L && v1Legacy.version == CurrentSaveVersion && v1Legacy.legacyBiomeBypass, "v1 best>=8 must migrate to v2 with legacyBiomeBypass");
+            Check(v1Legacy.upgradeLevels[0] == 5 && v1Legacy.coreLevel == 5 && v1Legacy.unlockedSpeciesMask == 0x3F && v1Legacy.extraHybridIds.Length == 1 && v1Legacy.extraHybridIds[0] == "BioShield", "v1 fields preserved");
+
+            // Already v2 save (round-trip preserves all fields without re-migrating)
+            var v2Src = new SaveData {
+                version = CurrentSaveVersion, hybrids = 0x3F, samples = 120, best = 8, coreLevel = 4, sound = true,
+                unlockedSpeciesMask = 0x3F, extraHybridIds = new[] { "BioShield" }, legacyBiomeBypass = true,
+                biomeClears = new[] { 1, 3, 7 }, biomeBestWaves = new[] { 8, 8, 8 },
+                endlessBestWaves = new[] { 12, 9, 0 }, endlessBestKills = new[] { 140, 95, 0 }, endlessBestTime = new[] { 310f, 210f, 0f },
+                upgradeLevels = new[] { 4, 2, 1, 3, 2, 1 }, achievementUnlockedMask = 0x1F, achievementClaimedMask = 0x07,
+                discoveredEnemiesMask = 0x1F, discoveredBossesMask = 0x3F, totalWins = 5, totalKills = 260, totalMerges = 24, totalEvolutions = 6, totalRecycles = 11, totalAbilitiesUsed = 18, lifetimeSpeciesUsedMask = 0x3F, nightmareClearsMask = 4
+            };
+            string v2Json = UnityEngine.JsonUtility.ToJson(v2Src);
+            var v2 = LoadAndMigrateJson(v2Json, out bool m2);
+            Check(!m2 && v2.version == CurrentSaveVersion && v2.biomeClears[2] == 7 && v2.endlessBestWaves[0] == 12 && v2.upgradeLevels[3] == 3 && v2.coreLevel == 4 && v2.achievementClaimedMask == 0x07 && v2.totalWins == 5, "v2 round-trip");
 
             // Empty / malformed saves
             var empty = LoadAndMigrateJson("", out _);
             var brace = LoadAndMigrateJson("{}", out _);
             var bad = LoadAndMigrateJson("{corrupt", out _);
-            Check(empty.version == CurrentSaveVersion && empty.sound && empty.samples == 0 && empty.coreLevel == 0, "empty defaults");
-            Check(brace.version == CurrentSaveVersion && brace.sound && brace.unlockedSpeciesMask == StarterSpeciesMask, "brace defaults");
-            Check(bad.version == CurrentSaveVersion && bad.sound && bad.samples == 0, "corrupt defaults");
+            Check(empty.version == CurrentSaveVersion && empty.sound && empty.samples == 0 && empty.coreLevel == 0 && empty.upgradeLevels.Length == 6, "empty defaults");
+            Check(brace.version == CurrentSaveVersion && brace.sound && brace.unlockedSpeciesMask == StarterSpeciesMask && brace.biomeClears.Length == 3, "brace defaults");
+            Check(bad.version == CurrentSaveVersion && bad.sound && bad.samples == 0 && bad.endlessBestWaves.Length == 3, "corrupt defaults");
 
-            // Out-of-range clamp (6-bit hybrid mask 0x3F)
-            var clamped = LoadAndMigrateJson("{\"version\":0,\"hybrids\":255,\"samples\":-10,\"best\":-3,\"coreLevel\":99}", out _);
+            // Out-of-range clamp (6-bit hybrid mask 0x3F, upgrade level caps)
+            var clamped = LoadAndMigrateJson("{\"version\":0,\"hybrids\":255,\"samples\":-10,\"best\":-3,\"coreLevel\":99,\"upgradeLevels\":[9,9,9,9,9,9],\"totalWins\":-5,\"totalKills\":-9}", out _);
             Check(clamped.hybrids == HybridMaskAll && clamped.samples == 0 && clamped.best == 0 && clamped.coreLevel == 5, "clamped ranges");
+            Check(clamped.upgradeLevels[0] == 5 && clamped.upgradeLevels[1] == 5 && clamped.upgradeLevels[2] == 3 && clamped.upgradeLevels[3] == 5 && clamped.upgradeLevels[4] == 5 && clamped.upgradeLevels[5] == 3, "upgrade caps clamped");
+            Check(clamped.totalWins == 0 && clamped.totalKills == 0, "negative counters clamped");
             Check(StarterSpeciesMask == 0x3F && HybridMaskAll == 0x3F, "6-bit masks");
-            return "VerifySaveMigration OK (v0->v1, 6-bit hybrids 0x3F, 6 species 0x3F, empty/corrupt, clamp)";
+            return "VerifySaveMigration OK (v0->v2, v1->v2, v2 round-trip, legacyBiomeBypass, coreLevel mirror, empty/corrupt, clamp)";
         }
 
         public string VerifyPortraits()
@@ -325,6 +343,180 @@ namespace Genesis
                 return "VerifyMiniBosses OK " + sb;
             }
             finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyAbilities()
+        {
+            var original = save; var origDiff = difficulty; testing = true;
+            save = new SaveData { sound = false }; difficulty = Difficulty.Normal;
+            try
+            {
+                StartBattle();
+                Check(Math.Abs(abilityEnergy - 40f) < 0.01f, "start energy 40");
+                // Pause freeze: dt==0 changes neither energy nor CD
+                abilityCooldowns[0] = 5f;
+                float e0 = abilityEnergy;
+                TickAbilities(0f);
+                Check(abilityCooldowns[0] == 5f && abilityEnergy == e0, "pause freeze dt=0");
+                // 2x speed ticks faster
+                TickAbilities(1f);
+                Check(Math.Abs(abilityCooldowns[0] - 4f) < 0.01f && abilityEnergy > e0, "tick energy & cd");
+
+                // BioPulse: Swarm x1.6 and Boss single-cast capped <= 18% maxHP
+                ResetAbilities(); abilityEnergy = 100f; wave = 8;
+                foreach (var old in enemies) { old.go.SetActive(false); pool.Push(old); }
+                enemies.Clear();
+                var sw = CreateEnemy(); sw.kind = Strain.Swarm; sw.boss = false; sw.max = sw.hp = 500f; sw.alive = true; sw.go.transform.position = UnityEngine.Vector2.zero; sw.go.SetActive(true); enemies.Add(sw);
+                var b = CreateEnemy(); b.kind = Strain.Apex; b.boss = true; b.max = b.hp = 500f; b.alive = true; b.go.transform.position = new UnityEngine.Vector2(0.5f, 0f); b.go.SetActive(true); enemies.Add(b);
+                Check(BeginOrCastAbility(0) && targetingAbility == 0, "BioPulse arms targeting");
+                Check(CastAbilityAt(0, UnityEngine.Vector2.zero), "BioPulse casts");
+                float swarmDmg = 500f - sw.hp;
+                float bossDmg = 500f - b.hp;
+                float expectedBase = 42f + 8 * 6f;
+                Check(Math.Abs(swarmDmg - expectedBase * 1.6f) < 0.5f, "BioPulse swarm x1.6 got " + swarmDmg);
+                Check(bossDmg <= b.max * 0.18f + 0.01f, "BioPulse boss cap <= 18% got " + bossDmg);
+                Check(abilityEnergy < 100f && abilityCooldowns[0] > 0f, "BioPulse spent energy & started CD");
+                Check(!CanCastAbility(0), "BioPulse blocked during CD");
+
+                // ChronoSpore: boss resistance x0.45 & non-stacking Mathf.Max
+                abilityEnergy = 100f; abilityCooldowns[1] = 0f;
+                sw.slowTime = 0f; b.slowTime = 0f;
+                Check(CastAbilityAt(1, UnityEngine.Vector2.zero), "ChronoSpore casts");
+                Check(Math.Abs(sw.slowTime - 3.6f) < 0.05f, "ChronoSpore normal slow 3.6s");
+                Check(Math.Abs(b.slowTime - 3.6f * 0.45f) < 0.05f, "ChronoSpore boss resist x0.45");
+                abilityEnergy = 100f; abilityCooldowns[1] = 0f; sw.slowTime = 5.0f;
+                CastAbilityAt(1, UnityEngine.Vector2.zero);
+                Check(sw.slowTime >= 5.0f && sw.slowTime < 5.1f, "ChronoSpore non-stacking max");
+
+                // CoreShield: capped <= MaxCoreShield (3)
+                shield = 2; abilityEnergy = 100f; abilityCooldowns[2] = 0f;
+                Check(BeginOrCastAbility(2) && shield == MaxCoreShield, "CoreShield capped at 3");
+                abilityEnergy = 100f; abilityCooldowns[2] = 0f;
+                Check(!BeginOrCastAbility(2), "CoreShield blocked when already full");
+
+                // Overgrowth: non-stacking x1.35 speed / x1.25 dmg
+                abilityEnergy = 100f; abilityCooldowns[3] = 0f;
+                Check(BeginOrCastAbility(3) && Math.Abs(OvergrowthSpeedScale() - 1.35f) < 0.01f && Math.Abs(OvergrowthDamageScale() - 1.25f) < 0.01f, "Overgrowth scales");
+                overgrowthTimer = 6.5f; abilityEnergy = 100f; abilityCooldowns[3] = 0f;
+                CastAbilityAt(3, UnityEngine.Vector2.zero);
+                Check(overgrowthTimer >= 6.5f && overgrowthTimer < 6.6f, "Overgrowth non-stacking");
+
+                // Clean temp enemies
+                UnityEngine.Object.Destroy(sw.go); UnityEngine.Object.Destroy(b.go); enemies.Clear();
+                return "VerifyAbilities OK (4 abilities, cost/CD, Swarm x1.6, boss 18% cap, ChronoSpore resist, pause freeze, shield cap=3, Overgrowth non-stacking)";
+            }
+            finally { difficulty = origDiff; save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyProgressionAndDifficulty()
+        {
+            var original = save; var origDiff = difficulty; testing = true;
+            save = new SaveData { sound = false, samples = 2000 };
+            try
+            {
+                // Biome unlocks: fresh save unlocks only 0
+                Check(IsBiomeUnlocked(0) && !IsBiomeUnlocked(1) && !IsBiomeUnlocked(2), "fresh biome locks");
+                RecordBiomeVictory(0, Difficulty.Normal, 8);
+                Check(IsBiomeUnlocked(1) && !IsBiomeUnlocked(2), "clear 0 unlocks 1");
+                RecordBiomeVictory(1, Difficulty.Hard, 8);
+                Check(IsBiomeUnlocked(2), "clear 1 unlocks 2");
+                // Legacy bypass unlocks all without retroactive lock
+                save = new SaveData { sound = false, samples = 2000, legacyBiomeBypass = true };
+                Check(IsBiomeUnlocked(0) && IsBiomeUnlocked(1) && IsBiomeUnlocked(2), "legacyBiomeBypass unlocks all");
+
+                // Difficulty scales (Normal MUST be exact 1.00f)
+                difficulty = Difficulty.Normal;
+                Check(DifficultyHpScale() == 1f && DifficultySpeedScale() == 1f && DifficultyMiniBossScale() == 1f && DifficultyShockPeriodScale() == 1f && DifficultyRewardScale() == 1f, "Normal exact 1.00f");
+                difficulty = Difficulty.Hard;
+                Check(DifficultyHpScale() > 1f && DifficultySpeedScale() > 1f && DifficultyMiniBossScale() > 1f && DifficultyShockPeriodScale() < 1f && DifficultyRewardScale() > 1f, "Hard scaling");
+                difficulty = Difficulty.Nightmare;
+                Check(DifficultyHpScale() > 1.3f && DifficultyRewardScale() > 2f, "Nightmare scaling");
+
+                // 6 permanent upgrade branches & caps + coreLevel mirror
+                for (int b = 0; b < 6; b++)
+                {
+                    int cap = UpgradeMaxLevel(b);
+                    for (int k = 0; k < cap; k++) Check(BuyUpgrade(b), "buy upgrade " + b + " step " + k);
+                    Check(GetUpgradeLevel(b) == cap && !BuyUpgrade(b), "upgrade cap enforced " + b);
+                }
+                Check(save.coreLevel == UpgradeMaxLevel(0) && save.upgradeLevels[0] == save.coreLevel, "coreLevel mirror");
+                Check(StartingShieldBonus() <= MaxCoreShield, "shield upgrade capped");
+
+                // 22 achievements + anti-double-claim
+                Check(AchievementCount() == 22, "22 achievements");
+                save.totalWins = 1;
+                int unlockedCount = CheckBattleAchievements();
+                Check(unlockedCount >= 1 && IsAchievementUnlocked(0), "FirstDefense unlocked");
+                int smpBefore = save.samples;
+                int rew = AchievementReward(0);
+                Check(ClaimAchievement(0) && save.samples == smpBefore + rew, "claim once grants reward");
+                Check(!ClaimAchievement(0) && save.samples == smpBefore + rew, "double claim blocked");
+                return $"VerifyProgressionAndDifficulty OK (biome locks + bypass, Normal 1.00f/Hard/Nightmare, 6 upgrades capped, 22 ach + anti-double-claim)";
+            }
+            finally { difficulty = origDiff; save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyEndless()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            try
+            {
+                StartEndless(0);
+                Check(endlessMode, "endlessMode active");
+                int miniCount = 0, bossCount = 0;
+                for (int w = 1; w <= 18; w++)
+                {
+                    int cnt = EndlessWaveEnemyCount(w);
+                    Check(cnt >= 8 && cnt <= 48, "endless wave count bounds");
+                    Check(EndlessHpScale(w) >= 1f && EndlessSpeedScale(w) >= 1f && EndlessSpeedScale(w) <= 1.65f, "endless scaling bounds");
+                    if (ShouldSpawnEndlessMiniBoss(w, cnt - 1, cnt, out int v)) { miniCount++; Check(v == 0 || v == 1, "mb variant"); Check(w % 3 == 0 && w % 6 != 0, "mb cadence"); }
+                    if (ShouldSpawnEndlessBoss(w, cnt - 1, cnt)) { bossCount++; Check(w % 6 == 0, "boss cadence"); }
+                }
+                Check(miniCount == 3 && bossCount == 3, $"cadence expected 3 mini/3 boss in 18 waves, got {miniCount}/{bossCount}");
+                int r1 = ComputeEndlessSampleReward(10, 80);
+                int r2 = ComputeEndlessSampleReward(50, 999);
+                int rHuge = ComputeEndlessSampleReward(999, 99999);
+                Check(r1 > 0 && r2 >= r1 && rHuge <= MaxEndlessSampleReward, "reward diminishing & capped");
+                RecordEndlessResult(0, 16, 210, 420f);
+                Check(save.endlessBestWaves[0] == 16 && save.endlessBestKills[0] == 210 && stats.isNewBestEndless, "endless record saved");
+                // Verify pool & VFX caps
+                Check(MaxEndlessActiveEnemies == 32 && MaxEndlessPoolSize == 40 && MaxEndlessVfxPool == 64, "pool caps defined");
+                return $"VerifyEndless OK (18 waves, {miniCount} mini-bosses / {bossCount} bosses, caps 32/40/64, reward={r1}/{r2}/{rHuge}, record W16)";
+            }
+            finally { endlessMode = false; save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyTargetPriority()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            try
+            {
+                StartBattle();
+                Place(1, 0, false);
+                var u = units[1];
+                UnityEngine.Vector2 upos = u.go.transform.position;
+                float r = Radius(u);
+                foreach (var old in enemies) { old.go.SetActive(false); pool.Push(old); }
+                enemies.Clear();
+
+                Enemy eFirst = CreateEnemy(); eFirst.kind = Strain.Normal; eFirst.alive = true; eFirst.distance = 8f; eFirst.hp = eFirst.max = 20f; eFirst.go.transform.position = upos + new UnityEngine.Vector2(r * 0.85f, 0f); eFirst.go.SetActive(true);
+                Enemy eLast  = CreateEnemy(); eLast.kind  = Strain.Normal; eLast.alive  = true; eLast.distance  = 2f; eLast.hp  = eLast.max  = 40f; eLast.go.transform.position  = upos + new UnityEngine.Vector2(r * 0.6f, 0f);  eLast.go.SetActive(true);
+                Enemy eStrong= CreateEnemy(); eStrong.kind= Strain.Heavy;  eStrong.alive= true; eStrong.distance= 5f; eStrong.hp= eStrong.max= 120f;eStrong.go.transform.position= upos + new UnityEngine.Vector2(r * 0.75f, 0f); eStrong.go.SetActive(true);
+                Enemy eNear  = CreateEnemy(); eNear.kind  = Strain.Normal; eNear.alive  = true; eNear.distance  = 4f; eNear.hp  = eNear.max  = 30f; eNear.go.transform.position  = upos + new UnityEngine.Vector2(r * 0.2f, 0f);  eNear.go.SetActive(true);
+                Enemy eOut   = CreateEnemy(); eOut.kind   = Strain.Heavy;  eOut.alive   = true; eOut.distance   = 99f;eOut.hp   = eOut.max   = 999f;eOut.go.transform.position   = upos + new UnityEngine.Vector2(r + 0.5f, 0f); eOut.go.SetActive(true);
+                enemies.Add(eFirst); enemies.Add(eLast); enemies.Add(eStrong); enemies.Add(eNear); enemies.Add(eOut);
+
+                u.priority = TargetPriority.First;     Check(SelectTargetForUnit(u) == eFirst, "First");
+                u.priority = TargetPriority.Last;      Check(SelectTargetForUnit(u) == eLast, "Last");
+                u.priority = TargetPriority.Strongest; Check(SelectTargetForUnit(u) == eStrong, "Strongest");
+                u.priority = TargetPriority.Nearest;   Check(SelectTargetForUnit(u) == eNear, "Nearest");
+                CycleUnitPriority(1); Check(u.priority == TargetPriority.First, "Cycle wraps to First");
+
+                foreach (var x in enemies) UnityEngine.Object.Destroy(x.go);
+                enemies.Clear();
+                return "VerifyTargetPriority OK (First/Last/Strongest/Nearest strictly inside range, outside ignored)";
+            }
+            finally { save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string MeasurePerf()

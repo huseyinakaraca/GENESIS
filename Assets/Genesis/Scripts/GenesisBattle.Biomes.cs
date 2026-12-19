@@ -66,6 +66,7 @@ namespace Genesis {
             BuildPath();ShapeCurrent();
         }
         ApplyAtmosphereBiome(region);
+        ApplyBiomeAmbience(region);
         StartBattle();
     }
     void ShapeCurrent(){
@@ -134,6 +135,7 @@ namespace Genesis {
             Title(Trait(i),y-127,32,white);
         }
         ActionKey(L("Geri","Back"),15,0,-790,485,126,()=>{panel="";uiDirty=true;});
+        BuildBiomeProgressionUI();
     }
     void EndUI(){
         bool won=phase==Phase.Won;
@@ -147,10 +149,11 @@ namespace Genesis {
         Title(L("Dalga  ","Wave  ")+wave+" / "+TotalWaves+"     ·     "+L("Çekirdek  ","Core  ")+Mathf.Max(0,hp),125,36,tone);
         Title(L("Elenen","Defeated"),-24,31,mint,-330,305);Title(L("Birleşme","Merges"),-24,31,mint,0,305);Title(L("Evrim","Evolutions"),-24,31,mint,330,305);
         Title(kills.ToString(),-102,52,white,-330,305);Title(merges.ToString(),-102,52,white,0,305);Title(adaptations.ToString(),-102,52,white,330,305);
-        reward=earned/4+(won?15:0);lastReward=-1;rewardStart=visualTime;
+        reward=endlessMode?ComputeEndlessSampleReward(wave,stats.enemiesKilled):Mathf.RoundToInt((earned/4+(won?15:0))*DifficultyRewardScale());lastReward=-1;rewardStart=visualTime;
         rewardText=Title("+"+reward+L(" örnek"," samples"),-284,52,gold);
-        ActionKey(L("Tekrar başla","Restart"),1,0,-526,745,167,StartBattle,true);
-        ActionKey(L("Ana menü","Main menu"),15,0,-748,605,130,()=>{phase=Phase.Menu;uiDirty=true;});
+        ActionKey(L("Tekrar başla","Restart"),1,0,-526,745,167,()=> { if(endlessMode) StartEndless(region); else StartBattle(); },true);
+        ActionKey(L("Ana menü","Main menu"),15,0,-748,605,130,()=>{endlessMode=false;phase=Phase.Menu;uiDirty=true;});
+        BuildEnhancedEndUI(won);
     }
     void AnimateResults(){
         if(phase==Phase.Battle && panel==""){

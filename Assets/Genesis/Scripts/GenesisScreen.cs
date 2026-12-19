@@ -21,6 +21,7 @@ namespace Genesis
 
         [SerializeField] GenesisScreen biomePicker, victory, defeat, dossier, pauseView, geneView;
         [SerializeField] GenesisScreen volcanic, crystal;
+        [SerializeField] GenesisScreen achievementsView, encyclopediaView;
         [Header("Optional art overrides • empty uses original atlas")]
         public Sprite ciliumArt, sporeArt, vesperArt, enemyArt, bossArt;
         public Sprite abyssBackground, volcanicBackground, crystalBackground;
@@ -60,6 +61,7 @@ namespace Genesis
             hero=null;binding=null;cursor=0;
             var source=fight?battleView:panel=="collection"?(detail<0?collectionView:dossier):
                 panel=="biomes"?biomePicker:panel=="genes"?geneView:
+                panel=="achievements"?achievementsView:panel=="encyclopedia"?encyclopediaView:
                 phase==Phase.Won?victory:phase==Phase.Lost?defeat:phase==Phase.Paused?pauseView:
                 panel=="settings"?settingsView:panel=="upgrade"?evolutionView:
                 phase==Phase.Menu && panel==""?menuView:null;

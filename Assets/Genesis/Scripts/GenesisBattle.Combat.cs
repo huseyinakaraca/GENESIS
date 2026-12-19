@@ -23,6 +23,7 @@ namespace Genesis
         int Cap=>Mathf.Max(reserveLimit,startingDna);
         void Credit(int value){
             earned+=value;
+            stats.dnaEarned+=value;
             dna=Mathf.Min(Cap,dna+value);
         }
         int Reward(Enemy e){
@@ -37,7 +38,7 @@ namespace Genesis
         }
         static int Hybrid(Unit u)=>UnitHybridId(u);
         static bool Compatible(Unit a, Unit b)=>CompatibleUnits(a,b);
-        float Radius(Unit u)=>species[u.type].range+(region==2?.4f:0)+.11f*(u.tier-1);
+        float Radius(Unit u)=>species[u.type].range+(region==2?.4f:0)+.11f*(u.tier-1)+AdaptationRangeBonus();
         float Strike(Unit u){
             float damage=species[u.type].damage*power[u.tier];
             if(u.second>=0)damage+=species[u.second].damage*.35f*power[u.tier]/power[2];
@@ -92,7 +93,7 @@ namespace Genesis
                 case Strain.Heavy:
                     e.max*=2.15f;e.speed*=.7f;e.size=1.14f;e.tint=new Color(.87f,.55f,1);break;
                 case Strain.Apex:
-                    e.speed=.98f;e.max=apexHealth;pulse=pulsePeriod;
+                    e.speed=.98f;e.max=apexHealth;pulse=pulsePeriod*DifficultyShockPeriodScale();
                     e.shell.sprite=cells[1];e.shell.color=new Color(1,.52f,.73f);e.shell.transform.localScale=Vector3.one*1.38f;break;
             }
             e.hp=e.max;
@@ -103,8 +104,8 @@ namespace Genesis
             e.shell.transform.localRotation=Quaternion.Euler(0,0,e.distance*55);
             e.shell.color=pulse<=1?gold:new Color(1,.52f,.73f);
             if(pulse>0)return;
-            pulse=pulsePeriod;pulseHits++;
-            if(shield>0)shield--;else hp=Mathf.Max(0,hp-2);
+            pulse=pulsePeriod*DifficultyShockPeriodScale();pulseHits++;
+            if(shield>0){shield--;PlaySfx(SfxEvent.ShieldBreak);}else{hp=Mathf.Max(0,hp-2);stats.tookCoreDamage=true;}
             hurtAt=visualTime;Tone(3);
             PlayBossShockVfx(e.go.transform.position,core.transform.position);UpdateHUD();
         }

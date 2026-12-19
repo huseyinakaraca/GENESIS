@@ -66,11 +66,11 @@ namespace Genesis {
     }
     void UpdateHUD(){
         if(!status || !hpFill || !status.gameObject.activeInHierarchy)return;
-        status.text=L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves;
+        status.text=endlessMode?(L("DALGA  ","WAVE  ")+wave+" ∞"):(L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves);
         resources.text=dna>=Cap?dna+L(" DOLU"," FULL"):dna+" DNA";
         countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):(waveActive?L("Çekirdek  ","Core  ")+hp+(shield>0?"  +"+shield:""):L("Yeni dalga  ","Next wave  ")+Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer))+" s");
         for(int i=0;i<3;i++)if(costs[i]){int sid=DeckSpeciesIndex(i);costs[i].color=species[sid]&&dna>=species[sid].cost?gold:new Color(1,.54f,.5f);}
-        Fill(hpFill,(float)hp/(coreHealth+save.coreLevel*2));
+        Fill(hpFill,(float)hp/(coreHealth+GetUpgradeLevel(0)*2));
     }
     readonly Text[] levels=new Text[8];
     readonly Image[] badges=new Image[8], cards=new Image[3], portraits=new Image[3];
@@ -128,6 +128,8 @@ namespace Genesis {
         ghost=Picture(content,cells[0],0,0,157,157,Color.white);ghost.gameObject.SetActive(false);
         BuildDeckSwitcher(content);
         BuildRecycleButton(content);
+        BuildAbilityBar(content);
+        BuildPriorityButton(content);
         SyncBattle();
     }
     static void Visible(Component c,bool v){if(c.gameObject.activeSelf!=v)c.gameObject.SetActive(v);}
@@ -151,6 +153,8 @@ namespace Genesis {
             cards[i].color=buying==DeckSpeciesIndex(i)?Color.white:new Color(.48f,.66f,.8f);
         }
         SyncSelectedActionBar(u);
+        SyncPriorityButton(u);
+        SyncAbilityBar();
         UpdateHUD();
     }
  }

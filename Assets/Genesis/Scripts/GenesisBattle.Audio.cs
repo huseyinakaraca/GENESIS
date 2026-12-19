@@ -1,0 +1,624 @@
+using UnityEngine;
+
+namespace Genesis
+{
+    public sealed partial class GenesisBattle
+    {
+        public enum SfxEvent
+        {
+            UiClick = 0,
+            Attack = 1,
+            Kill = 2,
+            Evolve = 3,
+            Fusion = 4,
+            ShieldForm = 5,
+            ShieldBreak = 6,
+            MiniBossWarn = 7,
+            BossRoar = 8,
+            BioPulse = 9,
+            ChronoSpore = 10,
+            CoreShield = 11,
+            Overgrowth = 12,
+            Recycle = 13,
+            Victory = 14,
+            Defeat = 15,
+            Achievement = 16
+        }
+
+        const int AudioSampleRate = 22050;
+        const int SpeciesSfxCount = 6;
+        const int BiomeAmbienceCount = 3;
+        const int EventSfxCount = 17;
+
+        AudioClip[] biomeAmbienceClips;
+        AudioClip[] speciesAttackClips;
+        AudioClip[] eventSfxClips;
+        float[] lastSpeciesSfxAt;
+        float[] lastEventSfxAt;
+        AudioSource sfxSource;
+        int currentAmbienceBiome = -1;
+        bool upgrade2AudioBuilt;
+
+        public void BuildUpgrade2Audio()
+        {
+            if (upgrade2AudioBuilt) return;
+            upgrade2AudioBuilt = true;
+
+            if (!sfxSource)
+            {
+                sfxSource = audioSource ? audioSource : gameObject.AddComponent<AudioSource>();
+                sfxSource.playOnAwake = false;
+            }
+
+            lastSpeciesSfxAt = new float[SpeciesSfxCount];
+            lastEventSfxAt = new float[EventSfxCount];
+            for (int i = 0; i < lastSpeciesSfxAt.Length; i++) lastSpeciesSfxAt[i] = -10f;
+            for (int i = 0; i < lastEventSfxAt.Length; i++) lastEventSfxAt[i] = -10f;
+
+            biomeAmbienceClips = new AudioClip[BiomeAmbienceCount];
+            biomeAmbienceClips[0] = SynthAbyssalAmbience();
+            biomeAmbienceClips[1] = SynthVolcanicAmbience();
+            biomeAmbienceClips[2] = SynthCrystalAmbience();
+
+            // 6 distinct species attack tones
+            speciesAttackClips = new AudioClip[SpeciesSfxCount];
+            speciesAttackClips[0] = SynthAttackTesla();     // Silyum
+            speciesAttackClips[1] = SynthAttackSpore();     // Spor Zırhı
+            speciesAttackClips[2] = SynthAttackFrost();     // Vesper
+            speciesAttackClips[3] = SynthAttackVenom();     // Venom
+            speciesAttackClips[4] = SynthAttackBurst();     // Burst
+            speciesAttackClips[5] = SynthAttackGuardian();  // Guardian
+
+            // Event SFX bank (total procedural clips: 3 ambience + 6 attack + 15 event = 24, covering all 18 required SFX + Kill)
+            eventSfxClips = new AudioClip[EventSfxCount];
+            eventSfxClips[(int)SfxEvent.UiClick]      = SynthUiClick();
+            eventSfxClips[(int)SfxEvent.Attack]       = speciesAttackClips[0];
+            eventSfxClips[(int)SfxEvent.Kill]         = SynthKillTick();
+            eventSfxClips[(int)SfxEvent.Evolve]       = SynthEvolution();
+            eventSfxClips[(int)SfxEvent.Fusion]       = SynthHybridFusion();
+            eventSfxClips[(int)SfxEvent.ShieldForm]   = SynthShieldForm();
+            eventSfxClips[(int)SfxEvent.ShieldBreak]  = SynthShieldBreak();
+            eventSfxClips[(int)SfxEvent.MiniBossWarn] = SynthMiniBossWarn();
+            eventSfxClips[(int)SfxEvent.BossRoar]     = SynthFinalBossRoar();
+            eventSfxClips[(int)SfxEvent.BioPulse]     = SynthAbilityBioPulse();
+            eventSfxClips[(int)SfxEvent.ChronoSpore]  = SynthAbilityChronoSpore();
+            eventSfxClips[(int)SfxEvent.CoreShield]   = SynthAbilityCoreShield();
+            eventSfxClips[(int)SfxEvent.Overgrowth]   = SynthAbilityOvergrowth();
+            eventSfxClips[(int)SfxEvent.Recycle]      = SynthRecycleDissolve();
+            eventSfxClips[(int)SfxEvent.Victory]      = SynthVictory();
+            eventSfxClips[(int)SfxEvent.Defeat]       = SynthDefeat();
+            eventSfxClips[(int)SfxEvent.Achievement]  = SynthAchievementChime();
+
+            ApplyBiomeAmbience(region);
+        }
+
+        public void ApplyBiomeAmbience(int biomeRegion)
+        {
+            if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
+            if (!ambience || biomeAmbienceClips == null) return;
+
+            int idx = Mathf.Clamp(biomeRegion, 0, BiomeAmbienceCount - 1);
+            var targetClip = biomeAmbienceClips[idx];
+            if (!targetClip) return;
+
+            if (currentAmbienceBiome != idx || ambience.clip != targetClip)
+            {
+                currentAmbienceBiome = idx;
+                ambience.clip = targetClip;
+                ambience.loop = true;
+            }
+            ambience.volume = idx == 1 ? 0.30f : idx == 2 ? 0.32f : 0.34f;
+
+            if (save != null && !save.muteMusic)
+            {
+                if (!ambience.isPlaying) ambience.Play();
+            }
+            else if (ambience.isPlaying)
+            {
+                ambience.Stop();
+            }
+        }
+
+        public void SyncMusicMute()
+        {
+            if (!ambience || save == null) return;
+            if (save.muteMusic)
+            {
+                if (ambience.isPlaying) ambience.Stop();
+            }
+            else
+            {
+                if (!ambience.isPlaying && ambience.clip) ambience.Play();
+            }
+        }
+
+        public void PlayAttackSfx(int speciesType)
+        {
+            if (testing || save == null || !save.sound) return;
+            if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
+            if (!sfxSource || speciesAttackClips == null) return;
+
+            int idx = Mathf.Clamp(speciesType, 0, SpeciesSfxCount - 1);
+            if (visualTime - lastSpeciesSfxAt[idx] < 0.085f) return;
+            lastSpeciesSfxAt[idx] = visualTime;
+
+            var clip = speciesAttackClips[idx];
+            if (clip) sfxSource.PlayOneShot(clip, idx == 4 ? 0.24f : 0.19f);
+        }
+
+        public void PlaySfx(SfxEvent ev)
+        {
+            if (testing || save == null || !save.sound) return;
+            if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
+            if (!sfxSource || eventSfxClips == null) return;
+
+            int idx = (int)ev;
+            if (idx < 0 || idx >= EventSfxCount) return;
+
+            float minGap = ev == SfxEvent.Kill ? 0.06f
+                : ev == SfxEvent.Attack ? 0.085f
+                : ev == SfxEvent.UiClick ? 0.045f
+                : ev == SfxEvent.ShieldForm || ev == SfxEvent.ShieldBreak ? 0.12f
+                : 0.10f;
+
+            if (visualTime - lastEventSfxAt[idx] < minGap) return;
+            lastEventSfxAt[idx] = visualTime;
+
+            var clip = eventSfxClips[idx];
+            if (!clip) return;
+
+            float vol;
+            switch (ev)
+            {
+                case SfxEvent.UiClick: vol = 0.34f; break;
+                case SfxEvent.Attack: vol = 0.19f; break;
+                case SfxEvent.Kill: vol = 0.24f; break;
+                case SfxEvent.Victory:
+                case SfxEvent.Defeat:
+                case SfxEvent.BossRoar: vol = 0.72f; break;
+                case SfxEvent.Achievement:
+                case SfxEvent.Fusion:
+                case SfxEvent.Evolve: vol = 0.62f; break;
+                case SfxEvent.MiniBossWarn: vol = 0.58f; break;
+                default: vol = 0.52f; break;
+            }
+            sfxSource.PlayOneShot(clip, vol);
+        }
+
+        // ---- Procedural Clip Builders (Seamless loops + crisp SFX, zero allocations at runtime) ----
+
+        static AudioClip MakeClip(string name, float[] samples)
+        {
+            float peak = 0f;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                float a = Mathf.Abs(samples[i]);
+                if (a > peak) peak = a;
+            }
+            if (peak > 0.96f)
+            {
+                float scale = 0.92f / peak;
+                for (int i = 0; i < samples.Length; i++) samples[i] *= scale;
+            }
+            var clip = AudioClip.Create(name, samples.Length, 1, AudioSampleRate, false);
+            clip.SetData(samples, 0);
+            return clip;
+        }
+
+        static float PseudoNoise(int index)
+        {
+            unchecked
+            {
+                uint n = (uint)(index * 747796405 + 2891336453u);
+                n = ((n >> (int)((n >> 28) + 4)) ^ n) * 277803737u;
+                n = (n >> 22) ^ n;
+                return (n & 0xFFFF) / 32767.5f - 1f;
+            }
+        }
+
+        // Biome 0: Deep soft underwater organic pad (6s seamless loop)
+        static AudioClip SynthAbyssalAmbience()
+        {
+            const int len = AudioSampleRate * 6;
+            var d = new float[len];
+            float lp = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float swell = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * t / 6f);
+                float sub = Mathf.Sin(2f * Mathf.PI * 55f * t + 0.4f * Mathf.Sin(2f * Mathf.PI * t / 3f));
+                float fifth = Mathf.Sin(2f * Mathf.PI * 82.5f * t) * 0.45f;
+                float pad = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 165f * t) * 0.14f;
+                float bubbleMod = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t * 0.5f);
+                lp += (PseudoNoise(i) * 0.08f - lp) * 0.015f;
+                d[i] = (sub * 0.10f + fifth * 0.08f + pad * 0.07f + lp * 0.28f * bubbleMod) * swell;
+            }
+            return MakeClip("Ambience_Abyssal", d);
+        }
+
+        // Biome 1: Low warm pulsing volcanic rumble (6s seamless loop)
+        static AudioClip SynthVolcanicAmbience()
+        {
+            const int len = AudioSampleRate * 6;
+            var d = new float[len];
+            float lp = 0f;
+            for (int i = 0; i < len; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float pulse = 0.58f + 0.42f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 2f), 1.8f);
+                float rumble = Mathf.Sin(2f * Mathf.PI * 46f * t) * 0.14f + Mathf.Sin(2f * Mathf.PI * 69f * t) * 0.08f;
+                float warmth = Mathf.Sin(2f * Mathf.PI * 92f * t + 0.6f * Mathf.Sin(2f * Mathf.PI * t / 1.5f)) * 0.05f;
+                lp += (PseudoNoise(i) * 0.14f - lp) * 0.012f;
+                d[i] = (rumble + warmth + lp * 0.42f) * pulse;
+            }
+            return MakeClip("Ambience_Volcanic", d);
+        }
+
+        // Biome 2: Gentle resonant harmonic crystal chimes (6s seamless loop)
+        static AudioClip SynthCrystalAmbience()
+        {
+            const int len = AudioSampleRate * 6;
+            var d = new float[len];
+            float[] notes = { 523.25f, 659.25f, 783.99f, 987.77f, 659.25f, 587.33f };
+            for (int i = 0; i < len; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                int step = Mathf.Min(notes.Length - 1, (int)t);
+                float u = t - step;
+                float f = notes[step];
+                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / 0.06f)) * Mathf.Exp(-u * 2.1f);
+                if (u >= 0.06f) env = Mathf.Exp(-(u - 0.06f) * 2.1f);
+                float chime = (Mathf.Sin(2f * Mathf.PI * f * u) + 0.35f * Mathf.Sin(2f * Mathf.PI * f * 2f * u)) * env * 0.11f;
+                float pad = (Mathf.Sin(2f * Mathf.PI * 261.63f * t) * 0.032f + Mathf.Sin(2f * Mathf.PI * 392f * t) * 0.022f)
+                    * (0.7f + 0.3f * Mathf.Cos(2f * Mathf.PI * t / 6f));
+                d[i] = chime + pad;
+            }
+            return MakeClip("Ambience_Crystal", d);
+        }
+
+        static AudioClip SynthAttackTesla()
+        {
+            int n = (int)(AudioSampleRate * 0.11f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = Mathf.Lerp(1180f, 340f, t / 0.11f);
+                float env = Mathf.Min(1f, t * 240f) * Mathf.Exp(-t * 34f);
+                float buzz = Mathf.Sin(2f * Mathf.PI * f * t) + 0.4f * Mathf.Sign(Mathf.Sin(2f * Mathf.PI * f * 0.5f * t));
+                d[i] = buzz * env * 0.20f;
+            }
+            return MakeClip("SFX_Atk_Tesla", d);
+        }
+
+        static AudioClip SynthAttackSpore()
+        {
+            int n = (int)(AudioSampleRate * 0.14f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = 220f + 180f * Mathf.Exp(-t * 28f);
+                float env = Mathf.Min(1f, t * 180f) * Mathf.Exp(-t * 24f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.25f * PseudoNoise(i) * Mathf.Exp(-t * 50f)) * env * 0.26f;
+            }
+            return MakeClip("SFX_Atk_Spore", d);
+        }
+
+        static AudioClip SynthAttackFrost()
+        {
+            int n = (int)(AudioSampleRate * 0.18f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 220f) * Mathf.Exp(-t * 20f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * 1046.5f * t) + 0.45f * Mathf.Sin(2f * Mathf.PI * 1568f * t)) * env * 0.16f;
+            }
+            return MakeClip("SFX_Atk_Frost", d);
+        }
+
+        static AudioClip SynthAttackVenom()
+        {
+            int n = (int)(AudioSampleRate * 0.16f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 160f) * Mathf.Exp(-t * 22f);
+                float f = 310f + 90f * Mathf.Sin(2f * Mathf.PI * 26f * t);
+                lp += (PseudoNoise(i) - lp) * 0.18f;
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.65f + lp * 0.4f) * env * 0.22f;
+            }
+            return MakeClip("SFX_Atk_Venom", d);
+        }
+
+        static AudioClip SynthAttackBurst()
+        {
+            int n = (int)(AudioSampleRate * 0.20f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = Mathf.Lerp(210f, 58f, Mathf.Pow(t / 0.20f, 0.55f));
+                float env = Mathf.Min(1f, t * 300f) * Mathf.Exp(-t * 18f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.35f * PseudoNoise(i) * Mathf.Exp(-t * 36f)) * env * 0.30f;
+            }
+            return MakeClip("SFX_Atk_Burst", d);
+        }
+
+        static AudioClip SynthAttackGuardian()
+        {
+            int n = (int)(AudioSampleRate * 0.22f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 140f) * Mathf.Exp(-t * 14f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * 261.63f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * 392f * t)) * env * 0.20f;
+            }
+            return MakeClip("SFX_Atk_Guardian", d);
+        }
+
+        static AudioClip SynthUiClick()
+        {
+            int n = (int)(AudioSampleRate * 0.06f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 350f) * Mathf.Exp(-t * 58f);
+                d[i] = Mathf.Sin(2f * Mathf.PI * (780f + 420f * t * 10f) * t) * env * 0.22f;
+            }
+            return MakeClip("SFX_UiClick", d);
+        }
+
+        static AudioClip SynthKillTick()
+        {
+            int n = (int)(AudioSampleRate * 0.14f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 220f) * Mathf.Exp(-t * 25f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * (640f + 900f * t) * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * 1280f * t)) * env * 0.20f;
+            }
+            return MakeClip("SFX_Kill", d);
+        }
+
+        static AudioClip SynthEvolution()
+        {
+            int n = (int)(AudioSampleRate * 0.65f);
+            var d = new float[n];
+            float[] arp = { 329.63f, 440f, 554.37f, 659.25f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 25f) * Mathf.Exp(-t * 3.8f);
+                float sig = 0f;
+                for (int k = 0; k < arp.Length; k++)
+                {
+                    float dt = t - k * 0.08f;
+                    if (dt > 0f) sig += Mathf.Sin(2f * Mathf.PI * arp[k] * dt) * Mathf.Exp(-dt * 4.5f) * 0.22f;
+                }
+                d[i] = sig * (0.4f + 0.6f * env);
+            }
+            return MakeClip("SFX_Evolution", d);
+        }
+
+        static AudioClip SynthHybridFusion()
+        {
+            int n = (int)(AudioSampleRate * 0.78f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float sweep = Mathf.Lerp(240f, 880f, t / 0.78f);
+                float swell = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.78f));
+                float shimmer = Mathf.Sin(2f * Mathf.PI * 659.25f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 987.77f * t) * 0.18f;
+                d[i] = (Mathf.Sin(2f * Mathf.PI * sweep * t) * 0.24f + shimmer * Mathf.Pow(t / 0.78f, 0.8f)) * swell;
+            }
+            return MakeClip("SFX_HybridFusion", d);
+        }
+
+        static AudioClip SynthShieldForm()
+        {
+            int n = (int)(AudioSampleRate * 0.42f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 40f) * Mathf.Exp(-t * 6.5f);
+                float f = Mathf.Lerp(280f, 560f, Mathf.Clamp01(t / 0.22f));
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.4f * Mathf.Sin(2f * Mathf.PI * f * 1.5f * t)) * env * 0.24f;
+            }
+            return MakeClip("SFX_ShieldForm", d);
+        }
+
+        static AudioClip SynthShieldBreak()
+        {
+            int n = (int)(AudioSampleRate * 0.42f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 180f) * Mathf.Exp(-t * 9.5f);
+                float shards = Mathf.Sin(2f * Mathf.PI * 1420f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 1980f * t) * 0.2f + PseudoNoise(i) * 0.55f * Mathf.Exp(-t * 16f);
+                d[i] = shards * env * 0.28f;
+            }
+            return MakeClip("SFX_ShieldBreak", d);
+        }
+
+        static AudioClip SynthMiniBossWarn()
+        {
+            int n = (int)(AudioSampleRate * 0.72f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float gate = t < 0.28f ? 1f : (t > 0.36f ? 1f : 0f);
+                float f = t < 0.32f ? 220f : 277.18f;
+                float env = Mathf.Min(1f, t * 40f) * Mathf.Exp(-t * 2.4f) * gate;
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * f * 2f * t)) * env * 0.28f;
+            }
+            return MakeClip("SFX_MiniBossWarn", d);
+        }
+
+        static AudioClip SynthFinalBossRoar()
+        {
+            int n = (int)(AudioSampleRate * 1.15f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 14f) * Mathf.Exp(-t * 2.1f);
+                float f = Mathf.Lerp(120f, 48f, t / 1.15f) + 6f * Mathf.Sin(2f * Mathf.PI * 14f * t);
+                lp += (PseudoNoise(i) - lp) * 0.08f;
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.6f + AudioMath.TanhSafe(Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) * 1.8f) * 0.25f + lp * 0.55f) * env * 0.38f;
+            }
+            return MakeClip("SFX_FinalBossRoar", d);
+        }
+
+        static AudioClip SynthAbilityBioPulse()
+        {
+            int n = (int)(AudioSampleRate * 0.58f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 140f) * Mathf.Exp(-t * 6f);
+                float f = Mathf.Lerp(520f, 92f, Mathf.Pow(t / 0.58f, 0.5f));
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.35f * Mathf.Sin(2f * Mathf.PI * f * 2f * t) + 0.18f * PseudoNoise(i) * Mathf.Exp(-t * 14f)) * env * 0.34f;
+            }
+            return MakeClip("SFX_Ability_BioPulse", d);
+        }
+
+        static AudioClip SynthAbilityChronoSpore()
+        {
+            int n = (int)(AudioSampleRate * 0.64f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 40f) * Mathf.Exp(-t * 4.2f);
+                float f = Mathf.Lerp(960f, 320f, t / 0.64f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.45f * Mathf.Sin(2f * Mathf.PI * f * 1.498f * t)) * env * 0.24f;
+            }
+            return MakeClip("SFX_Ability_ChronoSpore", d);
+        }
+
+        static AudioClip SynthAbilityCoreShield()
+        {
+            int n = (int)(AudioSampleRate * 0.56f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 30f) * Mathf.Exp(-t * 4.8f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * 392f * t) * 0.35f + Mathf.Sin(2f * Mathf.PI * 523.25f * t) * 0.32f + Mathf.Sin(2f * Mathf.PI * 783.99f * t) * 0.25f) * env * 0.28f;
+            }
+            return MakeClip("SFX_Ability_CoreShield", d);
+        }
+
+        static AudioClip SynthAbilityOvergrowth()
+        {
+            int n = (int)(AudioSampleRate * 0.68f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 24f) * Mathf.Exp(-t * 3.6f);
+                float f = Mathf.Lerp(260f, 740f, t / 0.68f);
+                float vib = 1f + 0.03f * Mathf.Sin(2f * Mathf.PI * 12f * t);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * vib * t) + 0.32f * Mathf.Sin(2f * Mathf.PI * f * 1.5f * t)) * env * 0.28f;
+            }
+            return MakeClip("SFX_Ability_Overgrowth", d);
+        }
+
+        static AudioClip SynthRecycleDissolve()
+        {
+            int n = (int)(AudioSampleRate * 0.38f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 90f) * Mathf.Exp(-t * 7.5f);
+                float f = Mathf.Lerp(660f, 220f, t / 0.38f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.5f + PseudoNoise(i) * 0.28f * Mathf.Exp(-t * 10f)) * env * 0.26f;
+            }
+            return MakeClip("SFX_RecycleDissolve", d);
+        }
+
+        static AudioClip SynthVictory()
+        {
+            int n = (int)(AudioSampleRate * 1.25f);
+            var d = new float[n];
+            float[] notes = { 523.25f, 659.25f, 783.99f, 1046.5f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float sig = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float dt = t - k * 0.14f;
+                    if (dt > 0f)
+                        sig += (Mathf.Sin(2f * Mathf.PI * notes[k] * dt) + 0.28f * Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * dt)) * Mathf.Exp(-dt * 2.8f) * 0.24f;
+                }
+                d[i] = sig;
+            }
+            return MakeClip("SFX_Victory", d);
+        }
+
+        static AudioClip SynthDefeat()
+        {
+            int n = (int)(AudioSampleRate * 1.10f);
+            var d = new float[n];
+            float[] notes = { 293.66f, 246.94f, 196.00f, 146.83f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float sig = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float dt = t - k * 0.20f;
+                    if (dt > 0f)
+                        sig += Mathf.Sin(2f * Mathf.PI * notes[k] * dt) * Mathf.Exp(-dt * 3.0f) * 0.25f;
+                }
+                d[i] = sig;
+            }
+            return MakeClip("SFX_Defeat", d);
+        }
+
+        static AudioClip SynthAchievementChime()
+        {
+            int n = (int)(AudioSampleRate * 0.78f);
+            var d = new float[n];
+            float[] notes = { 783.99f, 987.77f, 1318.51f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float sig = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float dt = t - k * 0.09f;
+                    if (dt > 0f)
+                        sig += (Mathf.Sin(2f * Mathf.PI * notes[k] * dt) + 0.35f * Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * dt)) * Mathf.Exp(-dt * 4.8f) * 0.24f;
+                }
+                d[i] = sig;
+            }
+            return MakeClip("SFX_AchievementChime", d);
+        }
+
+        static class AudioMath
+        {
+            public static float TanhSafe(float x)
+            {
+                float c = Mathf.Clamp(x, -4f, 4f);
+                float e = Mathf.Exp(2f * c);
+                return (e - 1f) / (e + 1f);
+            }
+        }
+    }
+}
