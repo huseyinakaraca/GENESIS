@@ -30,6 +30,7 @@ namespace Genesis {
     void Notify(string text){note=text;noticeUntil=visualTime+2.2f;}
     Unit Partner(Unit a){foreach(var u in units)if(u!=null&&u!=a&&Vector2.Distance(a.go.transform.position,u.go.transform.position)<3.7f)return u;return null;}
     void Buy(int slot,int type){
+        if(type<0||type>=species.Length||!species[type])return;
         if(dna<species[type].cost){Notify(L("Yetersiz DNA","Insufficient DNA"));return;}
         if(slot<0||units[slot]!=null){Notify(L("Boş bir yuvaya bırak","Drop on a free niche"));return;}
         Place(slot,type);PlaySpawnVfx(Slots[slot]);
@@ -49,9 +50,18 @@ namespace Genesis {
         float r=Mathf.Clamp01((visualTime-rewardAt)*2.4f);
         resources.transform.localScale=Vector3.one*(1+.16f*Mathf.Sin(r*Mathf.PI));
         coreArt.color=Color.Lerp(new Color(1,.25f,.22f),Color.white,(visualTime-hurtAt)*3);
-        bool show=boss!=null && boss.alive && wave==TotalWaves;
+        Enemy activeMini=null;
+        for(int i=0;i<enemies.Count;i++){if(enemies[i].alive && enemies[i].miniBoss){activeMini=enemies[i];break;}}
+        bool showFinal=boss!=null && boss.alive && wave==TotalWaves;
+        bool show=showFinal || activeMini!=null;
         if(bossName.gameObject.activeSelf!=show){bossName.gameObject.SetActive(show);bossFill.transform.parent.gameObject.SetActive(show);}
-        if(show){Fill(bossFill,boss.hp/boss.max);bossFill.color=pulse<=1?gold:new Color(1,.4f,.37f);}
+        if(showFinal){
+            bossName.text=L("YIRTICI","PREDATOR");
+            Fill(bossFill,boss.hp/boss.max);bossFill.color=pulse<=1?gold:new Color(1,.4f,.37f);
+        }else if(activeMini!=null){
+            bossName.text=MiniBossName(region,activeMini.miniVariant);
+            Fill(bossFill,activeMini.hp/activeMini.max);bossFill.color=activeMini.miniWarn>0?gold:MiniBossTone(region);
+        }
         Fill(waveFill,waveActive?(float)(spawned-enemies.Count)/Mathf.Max(1,waveCount):wave==0?0:1);
     }
     void UpdateHUD(){
@@ -59,7 +69,7 @@ namespace Genesis {
         status.text=L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves;
         resources.text=dna>=Cap?dna+L(" DOLU"," FULL"):dna+" DNA";
         countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):(waveActive?L("Çekirdek  ","Core  ")+hp+(shield>0?"  +"+shield:""):L("Yeni dalga  ","Next wave  ")+Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer))+" s");
-        for(int i=0;i<3;i++)if(costs[i])costs[i].color=dna>=species[i].cost?gold:new Color(1,.54f,.5f);
+        for(int i=0;i<3;i++)if(costs[i]){int sid=DeckSpeciesIndex(i);costs[i].color=species[sid]&&dna>=species[sid].cost?gold:new Color(1,.54f,.5f);}
         Fill(hpFill,(float)hp/(coreHealth+save.coreLevel*2));
     }
     readonly Text[] levels=new Text[8];
@@ -93,27 +103,31 @@ namespace Genesis {
             });
             evolveButton=ActionKey(L("Evrim","Evolve"),3,238,-730,447,141,()=>{panel="genes";uiDirty=true;},true);
         for(int j=0;j<3;j++){
-            int id=j;var sp=species[j];float x=-350+350*j;
+            int slotIndex=j;int initialId=DeckSpeciesIndex(j);var sp=species[initialId];float x=-350+350*j;
             var a=cards[j]=ActionKey("",-1,x,-745,346,201,()=>{
+                int id=DeckSpeciesIndex(slotIndex);var cur=species[id];
                 if(selected>=0)Buy(selected,id);
-                else if(dna<sp.cost)Notify(L("Yetersiz DNA","Insufficient DNA"));
+                else if(dna<cur.cost)Notify(L("Yetersiz DNA","Insufficient DNA"));
                 else{ buying=id;uiDirty=true;}
-            },buying==id);
+            },buying==initialId);
             a.GetComponent<TouchValve>().drag=(p,end)=>{
-                ghost.sprite=visuals?visuals.GetTowerTier(id,1):cells[id];ghost.gameObject.SetActive(!end);
+                int id=DeckSpeciesIndex(slotIndex);
+                ghost.sprite=visuals?visuals.GetTowerTier(id,1):cells[Mathf.Clamp(id,0,cells.Length-1)];ghost.gameObject.SetActive(!end);
                 ghost.rectTransform.anchoredPosition=(p-cam.pixelRect.center)/scaler.scaleFactor;
                 if(!end)return;
                 Vector2 w=cam.ScreenToWorldPoint(p);int slot=-1;
                 for(int k=0;k<Slots.Length;k++)if(Vector2.Distance(w,Slots[k])<.86f)slot=k;
                 Buy(slot,id);
             };
-            portraits[j]=Icon(a.transform,j,new Vector2(0,47),104);portraits[j].sprite=visuals?visuals.GetTowerTier(j,1):cells[j];
+            portraits[j]=Icon(a.transform,j,new Vector2(0,47),104);portraits[j].sprite=visuals?visuals.GetTowerTier(initialId,1):cells[Mathf.Clamp(initialId,0,cells.Length-1)];
             titles[j]=Title(save.english?sp.englishName:sp.turkishName,-766,31,white,x,325);
             costs[j]=Title(sp.cost+" DNA",-808,29,dna>=sp.cost?gold:new Color(1,.54f,.5f),x,310);
         }
-        ActionKey(L("Vazgeç","Cancel"),7,-227,-894,411,111,()=>{if(lesson!=Lesson.None)CompleteLesson();buying=mergeFrom=selected=-1;uiDirty=true;});
+        ActionKey(L("Vazgeç","Cancel"),7,-227,-894,411,111,()=>{if(lesson!=Lesson.None)CompleteLesson();buying=mergeFrom=selected=recycleConfirmSlot=-1;uiDirty=true;});
         speedLine=ActionKey(fast?"2×":"1×",12,224,-894,366,111,()=>{fast=!fast;uiDirty=true;}).GetComponentInChildren<Text>(true);
         ghost=Picture(content,cells[0],0,0,157,157,Color.white);ghost.gameObject.SetActive(false);
+        BuildDeckSwitcher(content);
+        BuildRecycleButton(content);
         SyncBattle();
     }
     static void Visible(Component c,bool v){if(c.gameObject.activeSelf!=v)c.gameObject.SetActive(v);}
@@ -121,8 +135,7 @@ namespace Genesis {
         var u=selected<0?null:units[selected];
         string hint=mergeFrom>=0?L("Aynı seviyede ikinci canlıyı seç","Choose an equal-tier partner"):u!=null?Inspect(u):buying>=0?L("Boş yuvaya dokun","Tap a free niche"):selected>=0?L("Bu yuva için canlı seç","Choose a cell for this niche"):L("Kartı boş yuvaya sürükle veya dokun","Drag a card to a niche or tap it");
 
-        if(lesson==Lesson.Place)hint=buying>=0?L("1/2  Boş bir yuvaya dokun","1/2  Tap a free niche"):L("1/2  Bir kartı boş yuvaya sürükle","1/2  Drag a card to a free niche");
-        if(lesson==Lesson.Inspect)hint=L("2/2  Canlıya dokun ve menzilini gör","2/2  Tap a defender to see its range");
+        if(lesson!=Lesson.None)hint=LessonHint();
         reach.gameObject.SetActive(u!=null);
         if(u!=null){reach.transform.position=Slots[selected];reach.transform.localScale=Vector3.one*Radius(u);}
         hintLine.resizeTextForBestFit=true;hintLine.resizeTextMinSize=23;hintLine.resizeTextMaxSize=33;
@@ -135,8 +148,9 @@ namespace Genesis {
         Visible(mergeButton,u!=null);Visible(evolveButton,u!=null);
         for(int i=0;i<3;i++){
             Visible(cards[i],u==null);Visible(costs[i],u==null);Visible(titles[i],u==null);
-            cards[i].color=buying==i?Color.white:new Color(.48f,.66f,.8f);
+            cards[i].color=buying==DeckSpeciesIndex(i)?Color.white:new Color(.48f,.66f,.8f);
         }
+        SyncSelectedActionBar(u);
         UpdateHUD();
     }
  }

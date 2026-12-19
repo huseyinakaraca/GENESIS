@@ -14,5 +14,14 @@ namespace Genesis
         public float splash;
         public int atlasIndex;
         public Color accent = Color.cyan;
+
+        [Header("Extended Species Traits (default 0 preserves legacy species)")]
+        public float poisonDps;
+        public float poisonDuration;
+        public float bonusVsHeavy;   // multiplier when > 0, e.g. 1.45f vs Armored/Heavy/MiniBoss/Boss
+        public float bonusVsSwarm;   // multiplier when > 0, e.g. 1.55f vs Swarm
+        public int waveShield;       // shields granted per wave (globally capped)
+        public float allyDamageAura; // e.g. 0.18f = +18% to nearby allies (non-stacking max)
+        public float auraRadius;     // e.g. 3.5f
     }
 }

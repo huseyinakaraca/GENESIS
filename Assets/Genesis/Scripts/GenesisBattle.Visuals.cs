@@ -37,11 +37,29 @@ namespace Genesis
             vfxAddMat = visuals.vfxAdditiveMaterial ? visuals.vfxAdditiveMaterial : null;
         }
 
+        static readonly Color[] ClassAccentHues =
+        {
+            new Color(0.38f, 0.88f, 1.00f), // 0: Silyum (Tesla)
+            new Color(0.86f, 0.98f, 0.35f), // 1: Spor Zırhı (Spore)
+            new Color(0.55f, 0.92f, 1.00f), // 2: Vesper (Frost)
+            new Color(0.52f, 1.00f, 0.32f), // 3: Venom
+            new Color(1.00f, 0.46f, 0.24f), // 4: Burst
+            new Color(0.42f, 0.96f, 0.78f), // 5: Guardian
+        };
+
+        Color ClassHue(int type) => ClassAccentHues[Mathf.Clamp(type, 0, ClassAccentHues.Length - 1)];
+
         Sprite UnitVisualSprite(Unit u)
         {
             if (u.second >= 0)
             {
-                var hybrid = MixedArt(Hybrid(u));
+                int hid = UnitHybridId(u);
+                if (visuals && hid >= 0)
+                {
+                    var catHybrid = visuals.GetHybrid(hid);
+                    if (catHybrid) return catHybrid;
+                }
+                var hybrid = MixedArt(hid);
                 if (hybrid) return hybrid;
             }
             if (visuals)
@@ -49,11 +67,23 @@ namespace Genesis
                 var tiered = visuals.GetTowerTier(u.type, u.tier);
                 if (tiered) return tiered;
             }
-            return cells[species[u.type].atlasIndex];
+            int ai = Mathf.Clamp(species[u.type].atlasIndex, 0, cells.Length - 1);
+            return cells[ai];
         }
 
         Sprite EnemyVisualSprite(Enemy e)
         {
+            if (e.miniBoss)
+            {
+                if (visuals)
+                {
+                    var mb = visuals.GetMiniBoss(region, e.miniVariant);
+                    if (mb) return mb;
+                    var fb = visuals.GetBoss(region);
+                    if (fb) return fb;
+                }
+                return bossArt ? bossArt : cells[3];
+            }
             if (e.boss)
             {
                 if (visuals)
@@ -74,44 +104,52 @@ namespace Genesis
 
         void DecorateTierVisual(Unit u)
         {
-            bool show = u.tier > 1 || (visuals && u.second >= 0);
+            bool isHybrid = u.second >= 0;
+            bool show = u.tier > 1 || (visuals && (isHybrid || u.type >= 0));
             u.crown.gameObject.SetActive(show);
             if (!show) return;
 
-            // Assign distinct per-tier biological energy halo behind defender so Lv1-5 stand out clearly
-            Color baseHue = hues[Mathf.Clamp(u.tier, 0, hues.Length - 1)];
-            if (u.tier == 2)
+            Color classHue = ClassHue(u.type);
+            if (isHybrid)
+                classHue = Color.Lerp(classHue, ClassHue(u.second), 0.5f);
+
+            // Distinct per-tier biological energy halo across all 6 classes (AnimateSkin drives harmonic spin & pulse)
+            if (u.tier == 1)
             {
-                u.crown.sprite = membrane;
-                u.crown.color = new Color(0.45f, 0.98f, 0.92f, 0.42f);
-                u.crown.transform.localScale = Vector3.one * 1.18f;
+                u.crown.sprite = isHybrid && visuals && visuals.vfxFusion ? visuals.vfxFusion : glow;
+                u.crown.color = new Color(classHue.r, classHue.g, classHue.b, isHybrid ? 0.44f : 0.18f);
+                u.crown.transform.localScale = Vector3.one * (isHybrid ? 1.24f : 1.06f);
+            }
+            else if (u.tier == 2)
+            {
+                u.crown.sprite = isHybrid && visuals && visuals.vfxFusion ? visuals.vfxFusion : membrane;
+                Color c = Color.Lerp(new Color(0.45f, 0.98f, 0.92f), classHue, 0.45f);
+                u.crown.color = new Color(c.r, c.g, c.b, 0.44f);
+                u.crown.transform.localScale = Vector3.one * 1.20f;
             }
             else if (u.tier == 3)
             {
                 u.crown.sprite = visuals && visuals.vfxSpawn ? visuals.vfxSpawn : membrane;
-                u.crown.color = new Color(0.84f, 0.56f, 1f, 0.55f);
-                u.crown.transform.localScale = Vector3.one * 1.30f;
+                Color c = Color.Lerp(new Color(0.84f, 0.56f, 1f), classHue, 0.40f);
+                u.crown.color = new Color(c.r, c.g, c.b, 0.56f);
+                u.crown.transform.localScale = Vector3.one * 1.34f;
             }
             else if (u.tier == 4)
             {
                 u.crown.sprite = visuals && visuals.vfxMutation ? visuals.vfxMutation : membrane;
-                u.crown.color = new Color(0.48f, 1f, 0.58f, 0.62f);
-                u.crown.transform.localScale = Vector3.one * 1.44f;
-            }
-            else if (u.tier >= 5)
-            {
-                u.crown.sprite = visuals && visuals.vfxApexEvolution ? visuals.vfxApexEvolution : glow;
-                u.crown.color = new Color(1f, 0.80f, 0.30f, 0.78f);
-                u.crown.transform.localScale = Vector3.one * 1.62f;
+                Color c = Color.Lerp(new Color(0.48f, 1f, 0.58f), classHue, 0.35f);
+                u.crown.color = new Color(c.r, c.g, c.b, 0.66f);
+                u.crown.transform.localScale = Vector3.one * 1.48f;
             }
             else
             {
-                u.crown.sprite = glow;
-                u.crown.color = new Color(baseHue.r, baseHue.g, baseHue.b, 0.42f);
-                u.crown.transform.localScale = Vector3.one * 1.25f;
+                u.crown.sprite = visuals && visuals.vfxApexEvolution ? visuals.vfxApexEvolution : glow;
+                Color c = Color.Lerp(new Color(1f, 0.80f, 0.30f), classHue, 0.22f);
+                u.crown.color = new Color(c.r, c.g, c.b, 0.84f);
+                u.crown.transform.localScale = Vector3.one * 1.66f;
             }
 
-            if (vfxAddMat && u.tier >= 3)
+            if (vfxAddMat && (u.tier >= 3 || isHybrid))
                 u.crown.sharedMaterial = vfxAddMat;
             else if (defaultSpriteMat)
                 u.crown.sharedMaterial = defaultSpriteMat;
@@ -148,6 +186,8 @@ namespace Genesis
             Vector2 start = origin + fwd * 0.22f;
             float angle = Mathf.Atan2(fwd.y, fwd.x) * Mathf.Rad2Deg;
             float span = Mathf.Max(0.2f, (end - start).magnitude);
+            int hid = unit.second >= 0 ? UnitHybridId(unit) : -1;
+            float impactDelay = unit.type == 0 ? 0f : 0.09f;
 
             if (unit.type == 0 && visuals && visuals.vfxTesla)
             {
@@ -185,6 +225,50 @@ namespace Genesis
                 wave.go.transform.rotation = Quaternion.Euler(0, 0, angle);
                 if (vfxAddMat) wave.art.sharedMaterial = vfxAddMat;
                 SpawnVfx(visuals.vfxFrost, end, new Color(0.72f, 0.95f, 1f, 0.85f), 0.28f, 1.15f, 0.28f, -110f, true, 0.10f);
+                impactDelay = 0.10f;
+            }
+            else if (unit.type == 3 && visuals && visuals.vfxVenom)
+            {
+                // Venom: toxic globule projectile + splash & DoT aura ring
+                var glob = Rent(start, new Color(0.62f, 1f, 0.34f, 1f), 0.44f, true, 0.12f);
+                glob.art.sprite = visuals.vfxVenom;
+                glob.to = end;
+                glob.bend = -0.07f;
+                glob.startScale = 0.42f;
+                glob.endScale = 0.68f;
+                glob.spin = 160f;
+                if (vfxAddMat) glob.art.sharedMaterial = vfxAddMat;
+                SpawnVfx(visuals.vfxVenom, end, new Color(0.58f, 1f, 0.30f, 0.92f), 0.28f, 1.25f, 0.34f, 85f, true, 0.10f);
+                SpawnVfx(visuals.vfxDissolve ? visuals.vfxDissolve : visuals.vfxVenom, end, new Color(0.45f, 0.95f, 0.28f, 0.55f), 0.22f, 1.05f, 0.44f, -60f, true, 0.14f);
+                impactDelay = 0.10f;
+            }
+            else if (unit.type == 4 && visuals && visuals.vfxBurst)
+            {
+                // Burst: heavy magma orb + wide AoE explosion
+                var shell = Rent(start, new Color(1f, 0.54f, 0.22f, 1f), 0.52f, true, 0.14f);
+                shell.art.sprite = visuals.vfxBurst;
+                shell.to = end;
+                shell.bend = 0.12f;
+                shell.startScale = 0.46f;
+                shell.endScale = 0.78f;
+                shell.spin = 180f;
+                if (vfxAddMat) shell.art.sharedMaterial = vfxAddMat;
+                SpawnVfx(visuals.vfxBurst, end, new Color(1f, 0.48f, 0.18f, 0.96f), 0.38f, 2.25f, 0.36f, 115f, true, 0.12f);
+                SpawnVfx(visuals.vfxSpawn ? visuals.vfxSpawn : visuals.vfxBurst, end, new Color(1f, 0.80f, 0.32f, 0.78f), 0.30f, 1.85f, 0.30f, -95f, true, 0.13f);
+                impactDelay = 0.12f;
+            }
+            else if (unit.type == 5 && visuals && visuals.vfxGuardian)
+            {
+                // Guardian: bio-shield pulse around defender + gentle mint dart to target
+                SpawnVfx(visuals.vfxGuardian, origin, new Color(0.46f, 1f, 0.84f, 0.65f), 0.72f, 1.48f, 0.34f, 35f, true, 0f);
+                var shieldDart = Rent(start, new Color(0.55f, 1f, 0.88f, 0.95f), 0.38f, true, 0.11f);
+                shieldDart.art.sprite = visuals.vfxGuardian;
+                shieldDart.to = end;
+                shieldDart.startScale = 0.36f;
+                shieldDart.endScale = 0.60f;
+                if (vfxAddMat) shieldDart.art.sharedMaterial = vfxAddMat;
+                SpawnVfx(visuals.vfxGuardian, end, new Color(0.52f, 1f, 0.84f, 0.80f), 0.25f, 0.98f, 0.26f, -55f, true, 0.09f);
+                impactDelay = 0.09f;
             }
             else
             {
@@ -192,8 +276,51 @@ namespace Genesis
                 return;
             }
 
-            if (visuals && visuals.vfxVenom && (unit.gene == 3 || (unit.second >= 0 && Hybrid(unit) == 0)))
-                SpawnVfx(visuals.vfxVenom, end, new Color(0.78f, 1f, 0.38f, 0.85f), 0.20f, 0.95f, 0.30f, 75f, true, unit.type == 0 ? 0f : 0.09f);
+            // Hybrid-specific signature overlays (0..5)
+            if (visuals)
+            {
+                if (hid == 0 && visuals.vfxVenom)
+                {
+                    SpawnVfx(visuals.vfxVenom, end, new Color(0.78f, 1f, 0.38f, 0.85f), 0.20f, 0.95f, 0.30f, 75f, true, impactDelay);
+                }
+                else if (hid == 1 && visuals.vfxFrost)
+                {
+                    SpawnVfx(visuals.vfxFrost, end, new Color(0.58f, 0.96f, 1f, 0.72f), 0.18f, 0.82f, 0.22f, -150f, true, impactDelay);
+                }
+                else if (hid == 2 && visuals.vfxBurst)
+                {
+                    SpawnVfx(visuals.vfxBurst, end, new Color(1f, 0.68f, 0.28f, 0.82f), 0.22f, 1.05f, 0.24f, 130f, true, impactDelay);
+                }
+                else if (hid == 3)
+                {
+                    // BioShield: poison-shield dual pulse
+                    if (visuals.vfxVenom)
+                        SpawnVfx(visuals.vfxVenom, end, new Color(0.56f, 1f, 0.42f, 0.88f), 0.24f, 1.15f, 0.34f, 80f, true, impactDelay);
+                    if (visuals.vfxGuardian)
+                        SpawnVfx(visuals.vfxGuardian, origin, new Color(0.42f, 1f, 0.78f, 0.72f), 0.85f, 1.68f, 0.42f, -35f, true, 0f);
+                }
+                else if (hid == 4)
+                {
+                    // FrostBomb: frost-burst explosive AoE
+                    if (visuals.vfxFrost)
+                        SpawnVfx(visuals.vfxFrost, end, new Color(0.68f, 0.94f, 1f, 0.92f), 0.34f, 2.05f, 0.38f, -125f, true, impactDelay);
+                    if (visuals.vfxBurst)
+                        SpawnVfx(visuals.vfxBurst, end, new Color(0.75f, 0.92f, 1f, 0.85f), 0.32f, 1.85f, 0.32f, 95f, true, impactDelay + 0.02f);
+                }
+                else if (hid == 5)
+                {
+                    // LifeSeed: golden-green harmonic pulse
+                    var lifeSp = visuals.vfxEvolution ? visuals.vfxEvolution : visuals.vfxGuardian;
+                    if (lifeSp)
+                        SpawnVfx(lifeSp, origin, new Color(0.84f, 1f, 0.46f, 0.78f), 0.75f, 1.90f, 0.46f, 55f, true, 0f);
+                    if (visuals.vfxGuardian)
+                        SpawnVfx(visuals.vfxGuardian, end, new Color(0.95f, 0.96f, 0.48f, 0.76f), 0.24f, 1.05f, 0.28f, -45f, true, impactDelay);
+                }
+                else if (unit.gene == 3 && visuals.vfxVenom)
+                {
+                    SpawnVfx(visuals.vfxVenom, end, new Color(0.78f, 1f, 0.38f, 0.85f), 0.20f, 0.95f, 0.30f, 75f, true, impactDelay);
+                }
+            }
         }
 
         void PlayMergeVfx(Vector2 p, Color c, bool isHybrid, int newTier)
@@ -253,6 +380,64 @@ namespace Genesis
         {
             if (visuals && visuals.vfxGuardian)
                 SpawnVfx(visuals.vfxGuardian, p, new Color(0.55f, 1f, 0.86f, 0.88f), 1.4f, 2.85f, 0.72f, 0f, true);
+        }
+
+        void PlayRecycleVfx(Vector2 p)
+        {
+            if (visuals && visuals.vfxDissolve)
+                SpawnVfx(visuals.vfxDissolve, p, new Color(0.56f, 1f, 0.78f, 0.92f), 1.35f, 0.25f, 0.46f, -195f, true);
+            else
+                Burst(p, mint, 1.3f);
+            if (visuals && visuals.vfxSpawn)
+                SpawnVfx(visuals.vfxSpawn, p, new Color(1f, 0.84f, 0.36f, 0.85f), 0.30f, 1.55f, 0.40f, 145f, true, 0.06f);
+        }
+
+        void PlayBossSpawnVfx(Vector2 p, bool isFinal)
+        {
+            Color mainTone = isFinal ? new Color(1f, 0.36f, 0.22f, 1f)
+                : region == 1 ? new Color(1f, 0.56f, 0.22f, 0.96f)
+                : region == 2 ? new Color(0.74f, 0.52f, 1f, 0.96f)
+                : new Color(0.32f, 0.95f, 1f, 0.96f);
+
+            if (visuals && visuals.vfxBurst)
+                SpawnVfx(visuals.vfxBurst, p, mainTone, isFinal ? 0.65f : 0.45f, isFinal ? 3.85f : 2.55f, isFinal ? 0.72f : 0.52f, 95f, true);
+            else
+                Burst(p, mainTone, isFinal ? 3.4f : 2.2f);
+
+            if (visuals && visuals.vfxMutation)
+                SpawnVfx(visuals.vfxMutation, p, isFinal ? new Color(1f, 0.82f, 0.36f, 0.95f) : Color.Lerp(mainTone, Color.white, 0.35f),
+                    isFinal ? 0.50f : 0.35f, isFinal ? 3.10f : 2.05f, isFinal ? 0.80f : 0.58f, -120f, true, 0.06f);
+            else if (visuals && visuals.vfxSpawn)
+                SpawnVfx(visuals.vfxSpawn, p, mainTone, 0.35f, isFinal ? 2.8f : 1.9f, 0.58f, -110f, true, 0.05f);
+        }
+
+        void PlayVictoryVfx(Vector2 p)
+        {
+            if (!visuals) { Flourish(p, gold, true); Burst(p, gold, 3.2f); return; }
+            if (visuals.vfxApexEvolution)
+                SpawnVfx(visuals.vfxApexEvolution, p, new Color(1f, 0.88f, 0.38f, 1f), 0.55f, 4.20f, 1.05f, 48f, true);
+            if (visuals.vfxEvolution)
+                SpawnVfx(visuals.vfxEvolution, p, new Color(0.66f, 1f, 0.82f, 0.92f), 0.40f, 3.10f, 0.82f, -85f, true, 0.12f);
+            if (visuals.vfxBurst)
+                SpawnVfx(visuals.vfxBurst, p, new Color(1f, 0.78f, 0.28f, 0.90f), 0.45f, 3.45f, 0.70f, 115f, true, 0.24f);
+            if (visuals.vfxFusion)
+                SpawnVfx(visuals.vfxFusion, p, new Color(1f, 0.96f, 0.72f, 0.88f), 0.60f, 4.60f, 0.95f, -55f, true, 0.34f);
+        }
+
+        void PlayMiniBossTelegraphVfx(Vector2 p, Color c, bool shatter)
+        {
+            if (!visuals) { Burst(p, c, shatter ? 2.0f : 1.3f); return; }
+            if (shatter)
+            {
+                if (visuals.vfxFrost)
+                    SpawnVfx(visuals.vfxFrost, p, new Color(0.84f, 0.68f, 1f, 1f), 0.40f, 2.25f, 0.44f, 190f, true);
+                if (visuals.vfxBurst)
+                    SpawnVfx(visuals.vfxBurst, p, Color.Lerp(c, Color.white, 0.45f), 0.32f, 1.85f, 0.36f, -140f, true, 0.04f);
+            }
+            else if (visuals.vfxSpawn)
+            {
+                SpawnVfx(visuals.vfxSpawn, p, c, 0.35f, 1.75f, 0.42f, 110f, true);
+            }
         }
     }
 }

@@ -248,11 +248,15 @@ MonoBehaviour:
   reserveLimit: 100
   apexHealth: 500
   pulsePeriod: 3.8
+  deckPage: 0
   visuals: {fileID: 11400000, guid: 9b9172e61d0d7a3499c709a18429021f, type: 2}
   species:
   - {fileID: 11400000, guid: 528f592c227538446980ead300d97507, type: 2}
   - {fileID: 11400000, guid: e4855b60e3258fa40b661b7620069197, type: 2}
   - {fileID: 11400000, guid: 84c7a296be871454497ea18dc7349f11, type: 2}
+  - {fileID: 11400000, guid: 9a84aa30eaad78f4c9c624d028562cc0, type: 2}
+  - {fileID: 11400000, guid: 2d5083acecda78f42a656b78dfe810e1, type: 2}
+  - {fileID: 11400000, guid: b5cf5c93b2e6b6944b2c08c5412f78e3, type: 2}
   TotalWaves: 8
   startingDna: 65
   coreHealth: 20

@@ -130,3 +130,37 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
   - `VerifyCombat()`: **OK** (`0 Lost W3 hp 0 | 1 Lost W8 hp 0 boss 54 | 2/3 Won W8 hp 14`).
   - `VerifyBiomes()`: **OK** (Abisal/Volkanik/Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
   - 3 biyomdan gerçek Play Mode ekran görüntüsü alındı ve görsel olarak doğrulandı (geçici görüntüler temizlendi). Build Settings yalnızca `Genesis.unity` (`buildIndex 0`). Console: **0 hata, 0 script uyarısı**.
+
+
+## GENESIS Genişleme — 6 Tür, 6 Melez, Mini-Bosslar, Yaşayan Biyomlar ve UI İkon Atlası
+- **3 yeni savunma türü ve 3 yeni melez (`GenesisBattle.Roster.cs`, `GenesisSpecies.cs`, `Editor/GenesisSpeciesSetup.cs`):**
+  - `Venom` (35 DNA, Zehir DoT 9/sn × 3 sn, zırhlı/mini-boss/boss +45% hasar), `Burst` (40 DNA, geniş AoE patlama 1,55, sürülere +55% hasar), `Guardian` (30 DNA, dalga başına +1 kalkan [maks. 3 global sınır], yakına +18% yığılmayan hasar aurası).
+  - 6 melez tarifi (eski bitler 0..2 korundu, `HybridMaskAll = 0x3F`): `Mira` (1+2), `Lümen` (0+2), `Aster` (0+1), `BioShield` (3+5), `FrostBomb` (2+4, 1,65 alan + 1,8 sn yavaşlatma), `LifeSeed` (1+5, +25% aura + dalga +6 DNA). Tanımsız çiftler, saf+melez ve uyumsuz melez birleşmeleri reddedilir.
+  - 2 dokunuşlu Geri Dönüşüm (`RecycleRefund` = taban yatırımın %65'i, kesin `< %100`), yuva yeniden kullanımı ve genişletilmiş 5 adımlı öğretici yardımcısı (`LessonHint`).
+  - 15 yeni kule PNG (`Venom/Burst/Guardian` Lv1–5) ve 3 yeni melez PNG GUID korunarak `GalleryOnly/` → `Art/Runtime/` altına taşındı (`ASTC_6x6`, `PPU=max(w,h)`), `Genesis_Creatures.spriteatlasv2` yeniden paketlendi ve `Genesis.unity` içine `species[0..5]` bağlandı.
+- **UI/UX & prosedürel ikon atlası (`GenesisBattle.UIUpgrade.cs`, `Editor/GenesisIconAtlasBuilder.cs`):**
+  - `Assets/Genesis/Art/Runtime/UI/Genesis_Icons.png` (512×512, 4×4, 16 vektör tarzı biyo-bilimkurgu ikon) ve `Genesis_PanelFrame.png` (256×256, 9-slice organik çerçeve, border=48) sıfır dış indirme ile üretildi ve `GenesisVisualCatalog.asset`'e bağlandı.
+  - Mevcut 13 prefab ve 403 `binding.nodes` sırası bozulmadan: `BuildDeckSwitcher` (`1/2 Temel` ↔ `2/2 Yeni`), `BuildRecycleButton` (ikon 15, amber 2. dokunuş nabzı), `PrepareEnhancedRange` (tam 1,0 birim yarıçaplı yarı saydam dolgu + parlak halka), `BuildModernSettings` (ikon 4/8/9/10/11, tam opak arka plan), `BuildExpandedArchive` (6×6 ızgara, kilit ikonu, tarifler, detay, tam opak arka plan) ve `BuildMenuPolish`.
+- **Mini-Bosslar, yaşayan biyomlar & VFX (`GenesisBattle.MiniBoss.cs`, `GenesisBattle.Atmosphere.cs`, `GenesisBattle.Visuals.cs`, `GenesisVisualCatalog.cs`, `Editor/GenesisMiniBossAssetSetup.cs`):**
+  - Dalga 4 & 6 mini-bossları (`Abisal Hidra`/`Medusa` Current Surge, `Zırhlı Kor`/`Magma Hükümdarı` Thermal Carapace, `Kristal Muhafız`/`Kristal Elit` Crystal Aegis maks. 2 kullanım + kırılma VFX). 6 mini-boss PNG GUID korunarak `Art/Runtime/Bosses/` altına taşındı.
+  - Sıfır-GC biyom atmosferi (`BuildAtmosphere`/`ApplyAtmosphereBiome`/`AnimateAtmosphere`: 18 parçacık + 2 sürüklenme perdesi).
+  - Tüm 6 kule ve 6 melez saldırı VFX rotaları, `PlayRecycleVfx`, `PlayBossSpawnVfx`, `PlayVictoryVfx` ve okunaklı düşman can çubuğu (`barPixel`).
+- **Kayıt sürümü & hata düzeltmeleri:**
+  - `SaveData` `v0->v1` göçü korundu; `hybrids` maskesi ve `StarterSpeciesMask` `0x3F` (6 bit / 6 tür) yapıldı.
+  - `GenesisBattle.UIUpgrade.cs` içindeki eksik `var recycleBtn` düzeltildi; `Genesis.unity` `species[3..5]` bağlantısı (Menu 1 HTTP zaman aşımı nedeniyle eksik kalmıştı) tamamlanıp kaydedildi.
+  - Ekran görüntüsü incelemesiyle bulunan iki görsel kusur giderildi: `DynamicArchive`/`DynamicSettings` arka plan opaklığı `0,96/0,97 → 1,0` (eski metin gölgesi sıfırlandı) ve düşman `Vitality`/`Life` can çubuğu keskin opak `barPixel` ile yenilendi.
+- **Doğrulama (Play Mode, Windows Editor, Console 0 hata / 0 uyarı):**
+  - `ValidateScreensReport()`: **`13/13 screens, 403 nodes verified (3 board parity OK)`**.
+  - `GENESIS_VisualGallery.unity`: `SpriteRenderers=144, missingSprites=0, missingScripts=0`.
+  - `VerifySaveMigration()`: OK (`v0->v1`, `hybrids=0x3F`, `StarterSpeciesMask=0x3F`, empty/corrupt, clamp).
+  - `VerifyPortraits()`: OK (`30 pure Lv1-5, 6 hybrids, 6 Lv1 buy cards`).
+  - `VerifyHybrids()`: OK (`6/6 valid, 0x3F mask, 9 invalid pairs + pure/hybrid + mismatch rejected`).
+  - `VerifyRecycle()`: OK (30/30 tür/seviye `< %100`, 2-tap onay, yuva yeniden kullanımı, exploit engellendi).
+  - `VerifyTargeting144()`: OK (`144/144 biome×socket×species` tam menzil çemberi & iç/dış kontrol).
+  - `VerifyMiniBosses()`: OK (3 biyom × W4/W6 = 6/6 spawn/uyarı/yetenek/ölüm + Kristal Aegis 2 kullanım sınırı).
+  - `VerifyColony()`: `Lost wave=3 hp=0 Lost wave=8 hp=0 atlas=7` (eski evrimsiz strateji AGENTS.md ile uyumlu).
+  - `VerifyCombat()`: OK (`0 Lost W3 hp 0 | 1 Lost W8 hp 0 boss 54 | 2/3 Won W8 hp 14`).
+  - `VerifyBiomes()`: OK (Abisal/Volkanik/Kristal üçü de **`Won W8 kills 104 hp 14 boss 0`**).
+  - **Performans:** İlk koşu `BuyTime=0,003 ms, BuyGC=0 B, Sim120 avg=0,011 ms, p95=0,015 ms, SimGC=0,0 B/tick, DrawCalls=16`; son görsel düzeltme sonrası **`BuyTime=0,005 ms, BuyGC=0 B, Sim120 avg=0,004 ms, p95=0,010 ms, SimGC=0,0 B/tick, DrawCalls=13`**.
+  - **Play Mode ekran görüntüleri (`Captures/`, `Assets/Screenshots/` yok):** `01_MainMenu.png`, `02_Battle_Abyssal_NewTowers.png`, `03_Battle_Volcanic_MiniBoss.png`, `04_Battle_Crystal_Boss.png`, `05_Collection_6x6.png`, `06_Settings_Icons.png` (6 benzersiz hash, görsel olarak doğrulandı).
+  - **Sınır:** Android cihaz ölçümü ve build testi kurulu Android modülü olmadığı için ertelendi. Düşman can çubuğu gövde sallanmasıyla hafif eğiliyor (kozmetik). SpriteAtlas sıkıştırılmış kaynak doku uyarıları mevcut `ASTC_6x6` kurulumundan gelir ve çalışma zamanı hatası değildir.

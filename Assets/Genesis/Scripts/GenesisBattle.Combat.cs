@@ -26,6 +26,7 @@ namespace Genesis
             dna=Mathf.Min(Cap,dna+value);
         }
         int Reward(Enemy e){
+            if(e.miniBoss)return dnaPerKill+6;
             switch(e.kind){
                 case Strain.Swarm:return 1;
                 case Strain.Heavy:return dnaPerKill+1;
@@ -34,12 +35,8 @@ namespace Genesis
                 default:return Mathf.Max(1,dnaPerKill-1);
             }
         }
-        static int Hybrid(Unit u)=>u.second<0?-1:3-u.type-u.second;
-        static bool Compatible(Unit a, Unit b){
-            if(a.tier!=b.tier || a.tier>=MaxTier)return false;
-            if(a.gene>=0 && b.gene>=0 && a.gene!=b.gene)return false;
-            return Hybrid(a)==Hybrid(b);
-        }
+        static int Hybrid(Unit u)=>UnitHybridId(u);
+        static bool Compatible(Unit a, Unit b)=>CompatibleUnits(a,b);
         float Radius(Unit u)=>species[u.type].range+(region==2?.4f:0)+.11f*(u.tier-1);
         float Strike(Unit u){
             float damage=species[u.type].damage*power[u.tier];
@@ -64,7 +61,7 @@ namespace Genesis
             go.SetActive(false);
         }
         string Inspect(Unit u){
-            string name=u.second<0?SpeciesTitle(u):NameAt(3+Hybrid(u));
+            string name=u.second<0?SpeciesTitle(u):HybridName(UnitHybridId(u));
             return name+" · "+L("Sv. ","Lv. ")+u.tier+"   "+L("Hasar ","Hit ")+Strike(u).ToString("0.#")+
                 "   "+L("Menzil ","Range ")+Radius(u).ToString("0.##")+"   "+(u.gene<0?L("Evrimsiz","Base"):Gene(u.gene));
         }

@@ -26,7 +26,7 @@ namespace Genesis {
         if(vesperArt)cells[2]=vesperArt;
         if(enemyArt)cells[3]=enemyArt;
     }
-    Sprite MixedArt(int i)=>i==0?miraArt:i==1?lumenArt:asterArt;
+    Sprite MixedArt(int i)=>visuals?visuals.GetHybrid(i):(i==0?miraArt:i==1?lumenArt:i==2?asterArt:null);
     GenesisScreen Board(int index)=>index==1?volcanic:index==2?crystal:originalBoard;
     Sprite Landscape(int index)=>index==1?volcanicBackground:index==2?crystalBackground:abyssBackground;
     string RegionName(int index)=>index==0?L("Abisal Akıntı","Abyssal Current"):index==1?L("Volkanik Yarık","Volcanic Rift"):L("Kristal Koloni","Crystal Colony");
@@ -65,6 +65,7 @@ namespace Genesis {
             aura.position=new Vector3(end.x,end.y,-1);
             BuildPath();ShapeCurrent();
         }
+        ApplyAtmosphereBiome(region);
         StartBattle();
     }
     void ShapeCurrent(){

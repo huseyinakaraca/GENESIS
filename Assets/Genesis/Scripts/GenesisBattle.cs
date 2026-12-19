@@ -12,7 +12,7 @@ namespace Genesis
     public sealed partial class GenesisBattle : MonoBehaviour
     {
         const int CurrentSaveVersion = 1;
-        const int StarterSpeciesMask = 0x7;
+        const int StarterSpeciesMask = 0x3F;
         [Serializable] public class SaveData
         {
             public int version;
@@ -50,7 +50,7 @@ namespace Genesis
             data.samples = Mathf.Max(0, data.samples);
             data.best = Mathf.Max(0, data.best);
             data.coreLevel = Mathf.Clamp(data.coreLevel, 0, 5);
-            data.hybrids &= 0x7;
+            data.hybrids &= HybridMaskAll;
             if (data.unlockedSpeciesMask == 0) { data.unlockedSpeciesMask = StarterSpeciesMask; migrated = true; }
             if (data.extraHybridIds == null) { data.extraHybridIds = Array.Empty<string>(); migrated = true; }
             data.version = CurrentSaveVersion;
@@ -80,7 +80,7 @@ namespace Genesis
             new Vector2(-3.05f,-1.35f), new Vector2(3.05f,-1.4f),
             new Vector2(-2.2f,-3.3f), new Vector2(2.2f,-3.3f) };
         class Unit { public SpriteRenderer crown; public int gene=-1; public GameObject organ; public float bloom=1,kick; public int type, second = -1, tier = 1; public float cooldown; public GameObject go; public SpriteRenderer art; }
-        class Enemy { public Strain kind; public SpriteRenderer shell; public Color tint; public float size; public GameObject go; public SpriteRenderer art; public float hp, max, speed, distance, slowTime; public float poison,flash; public Transform bar; public bool boss; public bool alive; }
+        class Enemy { public Strain kind; public SpriteRenderer shell; public Color tint; public float size; public GameObject go; public SpriteRenderer art; public float hp, max, speed, distance, slowTime; public float poison,flash; public Transform bar; public bool boss; public bool alive; public bool miniBoss; public int miniVariant, miniUses; public float miniTimer, miniWarn, miniActive, miniShield, miniShieldMax; }
         class Effect { public float bend, spin, startScale, endScale, delay; public bool additive; public GameObject go; public SpriteRenderer art; public Vector2 from, to; public float time, duration; public bool shot; }
         Unit[] units, residents;
         readonly List<Enemy> enemies = new List<Enemy>();
@@ -182,9 +182,9 @@ namespace Genesis
             for(int i=0;i<samples.Length;i++) { float t=i/22050f; samples[i]=Mathf.Sin(2*Mathf.PI*(640*t+900*t*t))*Mathf.Exp(-t*42)*.18f; }
             ping=AudioClip.Create("Nucleus chime",samples.Length,1,22050,false); ping.SetData(samples,0);
             BuildAmbience();MakeSounds();
-            BuildPlankton();
+            BuildPlankton();BuildAtmosphere();
             for(int j=0;j<40;j++)Rent(Vector2.zero,Color.clear,0,false,.01f); for(int i=0;i<14;i++){var e=CreateEnemy();e.go.SetActive(false);pool.Push(e);}
-            EnsureEventSystem(); PrepareRange();BuildUI(); WarmViews(); phase=Phase.Menu; RefreshUI(); uiDirty=false;
+            EnsureEventSystem(); PrepareRange();PrepareEnhancedRange();BuildUI(); WarmViews(); phase=Phase.Menu; RefreshUI(); uiDirty=false;
         }
         int sw,sh; Rect safe;
         void FitScreen()
@@ -250,13 +250,16 @@ namespace Genesis
             kills=merges=adaptations=0;rewardText=null;
             foreach(var u in units) if(u!=null) ReleaseUnit(u);
             Array.Clear(units,0,units.Length);
-            foreach(var e in enemies) { e.go.SetActive(false); pool.Push(e); }
+            foreach(var e in enemies) { ResetMiniBossState(e); ClearEnemyPoison(e); e.go.SetActive(false); pool.Push(e); }
             enemies.Clear();
+            ClearAllEnemyPoison();
             foreach(var f in effects) Release(f); effects.Clear();
-            dna=startingDna; hp=coreHealth+save.coreLevel*2; wave=0; earned=0; selected=mergeFrom=-1;
+            dna=startingDna; hp=coreHealth+save.coreLevel*2; wave=0; earned=0; selected=mergeFrom=recycleConfirmSlot=-1;
             bossKilled=false;pulseHits=0;
+            ResetLessonFlow();
             lesson=!testing && save.best==0 && PlayerPrefs.GetInt(TutorialKey,0)==0?Lesson.Place:Lesson.None;
             shield=0;boss=null; buying=-1;noticeUntil=0;fast=false; waveActive=false; nextWaveTimer=firstWaveDelay; phase=Phase.Battle; uiDirty=true;
+            ApplyAtmosphereBiome(region);
             Place(0,0,false); dna=startingDna; selected=-1;
         }
         void BuildAmbience()
@@ -300,15 +303,21 @@ namespace Genesis
         {
             if(mergeFrom<0 || target==mergeFrom || units[target]==null || units[mergeFrom]==null) return;
             var a=units[mergeFrom]; var b=units[target];
-            if(!Compatible(a,b)){Notify(L("Aynı seviye ve uyumlu tür gerekli","Match tier and compatible species"));return;}
+            if(!CompatibleUnits(a,b)){Notify(L("Aynı seviye ve uyumlu tür gerekli","Match tier and compatible species"));return;}
             if(b.gene<0 && a.gene>=0)ApplyGene(b,a.gene);
-            merges++;bool becameHybrid=b.second<0 && a.type!=b.type;b.tier++; if(becameHybrid){
+            merges++;
+            int newHybrid=b.second<0 && a.type!=b.type ? ResolveHybrid(b.type,a.type) : -1;
+            bool becameHybrid=newHybrid>=0;
+            b.tier++;
+            if(becameHybrid){
                 b.second=a.type;
-                save.hybrids|=1<<(3-a.type-b.type); Persist();
-                var sym=Art("Symbiont",cells[a.type],Vector2.zero,2,b.go.transform);sym.transform.localPosition=new Vector3(.26f,.12f,0);sym.transform.localScale=Vector3.one*.62f;if(MixedArt(Hybrid(b)))sym.SetActive(false);
+                MarkHybridDiscovered(newHybrid);
+                var symSprite=visuals?visuals.GetTowerTier(a.type,1):cells[Mathf.Clamp(a.type,0,cells.Length-1)];
+                var sym=Art("Symbiont",symSprite,Vector2.zero,2,b.go.transform);sym.transform.localPosition=new Vector3(.26f,.12f,0);sym.transform.localScale=Vector3.one*.62f;if(MixedArt(newHybrid))sym.SetActive(false);
             }Tone(2);
             PlayMergeVfx(Slots[target],species[b.type].accent,becameHybrid,b.tier);
-            b.bloom=1;ReleaseUnit(a); units[mergeFrom]=null; mergeFrom=-1; selected=target;
+            if(lesson!=Lesson.None && rosterLessonStep==2)AdvanceLessonStep(3);
+            b.bloom=1;ReleaseUnit(a); units[mergeFrom]=null; mergeFrom=-1; recycleConfirmSlot=-1; selected=target;
             UpdateUnit(b); Sound(); uiDirty=true;
         }
         Enemy CreateEnemy(){
@@ -324,19 +333,26 @@ namespace Genesis
             else {
                 e=CreateEnemy();
             }
+            ResetMiniBossState(e);
+            ClearEnemyPoison(e);
             ConfigureEnemy(e);
-            var customEnemy=EnemyVisualSprite(e);
-            e.art.sprite=customEnemy;
-            bool usingCustom=visuals && ((e.boss && visuals.GetBoss(region)) || (!e.boss && hasCustomEnemyArt));
-            if(usingCustom){
-                e.tint=Color.white;
-                if(e.boss)e.shell.gameObject.SetActive(false);
-            }else if(e.boss && bossArt){e.shell.gameObject.SetActive(false);}
-            if(region==1 && !e.boss)e.speed*=1.15f;
-            if(region==2 && e.kind==Strain.Armored)e.hp=e.max*=1.3f;
+            bool spawnMini=ShouldSpawnMiniBoss(wave,spawned,waveCount,out int mbVar);
+            if(spawnMini){
+                ConfigureMiniBoss(e,mbVar);
+            }else{
+                var customEnemy=EnemyVisualSprite(e);
+                e.art.sprite=customEnemy;
+                bool usingCustom=visuals && ((e.boss && visuals.GetBoss(region)) || (!e.boss && hasCustomEnemyArt));
+                if(usingCustom){
+                    e.tint=Color.white;
+                    if(e.boss)e.shell.gameObject.SetActive(false);
+                }else if(e.boss && bossArt){e.shell.gameObject.SetActive(false);}
+                if(region==1 && !e.boss)e.speed*=1.15f;
+                if(region==2 && e.kind==Strain.Armored)e.hp=e.max*=1.3f;
+            }
             e.distance=0; e.slowTime=0; e.alive=true; e.go.SetActive(true);
-            e.go.transform.position=Route[0]; e.go.transform.localScale=Vector3.one*(e.boss?1.2f:.68f);
-            e.poison=0;if(e.boss){boss=e;Burst(Route[0],new Color(1,.26f,.16f),3.6f);Notify(L("Büyük yırtıcı","Apex predator"));} e.flash=0;e.art.color=e.tint; enemies.Add(e); spawned++;
+            e.go.transform.position=Route[0]; e.go.transform.localScale=Vector3.one*(e.boss?1.2f:e.miniBoss?1.05f:.68f);
+            e.poison=0;if(e.boss){boss=e;PlayBossSpawnVfx(Route[0],true);Notify(L("Büyük yırtıcı","Apex predator"));} e.flash=0;e.art.color=e.tint; enemies.Add(e); spawned++;
         }
         Vector2 Along(float d)
         {
@@ -350,12 +366,13 @@ namespace Genesis
         {
             if(!e.alive) return;
             if(!pierce && e.kind==Strain.Armored)damage*=.55f;
+            damage=ModifyMiniBossDamage(e,damage,pierce);
             if(e.boss)slow*=.45f;
             e.flash=.14f; e.hp-=damage; e.slowTime=Mathf.Max(e.slowTime,slow);
             e.art.color=Color.Lerp(new Color(.45f,.36f,.43f),Color.white,Mathf.Clamp01(e.hp/e.max));
             if(e.hp<=0) {
-                e.alive=false;kills++;if(e.boss){bossKilled=true;e.hp=0;}Credit(Reward(e));rewardAt=visualTime;Tone(1);
-                PlayDissolveVfx(e.go.transform.position,e.boss); UpdateHUD();
+                e.alive=false;ClearEnemyPoison(e);kills++;if(e.boss){bossKilled=true;e.hp=0;}Credit(Reward(e));rewardAt=visualTime;Tone(1);
+                PlayDissolveVfx(e.go.transform.position,e.boss||e.miniBoss); UpdateHUD();
             }
         }
         void Update()
@@ -378,7 +395,7 @@ namespace Genesis
             }
             float fxDt = phase==Phase.Battle && panel=="" ? Time.deltaTime*(fast?2:1) : phase==Phase.Paused ? 0f : Time.unscaledDeltaTime;
             AdvanceEffects(fxDt);
-            if(uiDirty) { RefreshUI(); uiDirty=false; } TickHud();
+            if(uiDirty) { RefreshUI(); uiDirty=false; } TickHud(); TickUIUpgrade();
         }
         void Simulate(float dt){
                 if(!waveActive) {
@@ -393,14 +410,15 @@ namespace Genesis
                 for(int i=enemies.Count-1;i>=0;i--) {
                     var e=enemies[i];
                     if(e.alive) {
-                        if(e.poison>0){e.poison-=dt;Hit(e,6*dt,0,true);if(!e.alive){e.go.SetActive(false);pool.Push(e);enemies.RemoveAt(i);continue;}}
-                        e.distance+=e.speed*dt*(e.slowTime>0?.55f:1); e.slowTime-=dt;
+                        if(e.poison>0){e.poison-=dt;Hit(e,EnemyPoisonDps(e)*dt,0,true);if(!e.alive){ClearEnemyPoison(e);e.go.SetActive(false);pool.Push(e);enemies.RemoveAt(i);continue;}}
+                        e.distance+=e.speed*MiniBossSpeedMultiplier(e)*dt*(e.slowTime>0?.55f:1); e.slowTime-=dt;
                         MoveCell(e,i,dt);
                         
-                        if(e.distance>=totalLength) { if(e.boss)hp=0;else if(shield>0)shield--;else hp-=e.kind==Strain.Heavy?2:1; hurtAt=visualTime;Tone(3); e.alive=false; UpdateHUD(); Burst(Route[Route.Length-1],Color.red,1.6f); }
+                        if(e.distance>=totalLength) { if(e.boss)hp=0;else if(shield>0)shield--;else hp-=e.kind==Strain.Heavy?2:1; hurtAt=visualTime;Tone(3); e.alive=false; ClearEnemyPoison(e); UpdateHUD(); Burst(Route[Route.Length-1],Color.red,1.6f); }
                         else if(e.boss)BossAttack(e,dt);
+                        else if(e.miniBoss)UpdateMiniBoss(e,dt);
                     }
-                    if(!e.alive) { e.go.SetActive(false); pool.Push(e); enemies.RemoveAt(i); }
+                    if(!e.alive) { ClearEnemyPoison(e); e.go.SetActive(false); pool.Push(e); enemies.RemoveAt(i); }
                 }
                 foreach(var u in units) if(u!=null) {
                     u.cooldown=Mathf.Max(0,u.cooldown-dt*(u.gene==4?1.5f:1));
@@ -409,29 +427,22 @@ namespace Genesis
                     foreach(var e in enemies) if(e.alive && Vector2.Distance(u.go.transform.position,e.go.transform.position)<=Radius(u) && (target==null || e.distance>target.distance)) target=e;
                     if(target==null) continue;
                     u.cooldown=Interval(u);
-                    float damage=Strike(u);
-                    float slow=s.slow>0?1.8f:0;
-                    if(u.second>=0) { if(species[u.second].slow>0) slow=1.8f; }
-                    if(u.second>=0){
-                        int hybrid=3-u.type-u.second;
-                        if(hybrid==0)target.poison=1.2f;
-                        
-                        if(hybrid==2 && target.hp<target.max*.5f)damage*=1.55f;
-                    }
-                    if(u.gene==3)target.poison=2;
+                    float damage=Strike(u)*ComputeUnitDamageBonus(u,target);
+                    float slow=0f;
+                    ApplySpeciesOnHit(u,target,ref slow);
                     if(s.slow>0 && target.kind==Strain.Swift)damage*=1.35f;
+                    bool pierce=UnitPiercesArmor(u);
                     Vector2 hit=target.go.transform.position;
                     Tone(0);u.kick=.26f;AttackFx(u,hit,s.accent);
-                    Hit(target,damage,slow,s.splash>0);
-                    float splash=s.splash;
-                    if(u.second>=0) splash=Mathf.Max(splash,species[u.second].splash*.7f);
-                    if(splash>0) foreach(var e in enemies) if(e!=target && e.alive && Vector2.Distance(e.go.transform.position,hit)<splash) Hit(e,damage*.6f,slow,s.splash>0);
+                    Hit(target,damage,slow,pierce);
+                    float splash=UnitSplashRadius(u);
+                    if(splash>0) foreach(var e in enemies) if(e!=target && e.alive && Vector2.Distance(e.go.transform.position,hit)<splash) Hit(e,damage*.6f,slow,pierce);
                 }
                 if(hp<=0) Finish(false);
                 else if(waveActive && spawned==waveCount && enemies.TrueForAll(e=>!e.alive)) {
                     waveActive=false;
                     if(wave==TotalWaves)Finish(bossKilled);
-                    else {Notify(L("Dalga tamamlandı","Wave cleared"));Tone(2);int bonus=waveIncome;bool gainedShield=false;foreach(var cell in units)if(cell!=null){if(cell.gene==2)bonus+=10;if(cell.gene==1){shield++;gainedShield=true;}}if(gainedShield)PlayShieldVfx(core.transform.position);Credit(bonus); nextWaveTimer=waveBreak; UpdateHUD(); }
+                    else {Notify(L("Dalga tamamlandı","Wave cleared"));Tone(2);int bonus=waveIncome;bool gainedShield=false;foreach(var cell in units)if(cell!=null){if(cell.gene==2)bonus+=10;bonus+=UnitWaveDna(cell);int ws=(cell.gene==1?1:0)+UnitWaveShield(cell);if(ws>0 && AddCappedShield(ws)>0)gainedShield=true;}if(gainedShield)PlayShieldVfx(core.transform.position);Credit(bonus); nextWaveTimer=waveBreak; UpdateHUD(); }
                 }
                 saveTimer+=Time.unscaledDeltaTime;
                 if(!waveActive && saveTimer>.25f) { saveTimer=0; UpdateHUD(); }
@@ -506,6 +517,7 @@ namespace Genesis
         {
             if(phase!=Phase.Battle || (won && !bossKilled))return;
             Tone(won?2:3);phase=won?Phase.Won:Phase.Lost; save.best=Mathf.Max(save.best,wave);
+            if(won && core) PlayVictoryVfx(core.transform.position);
             save.samples+=earned/4+(won?15:0); Persist(); uiDirty=true;
         }
         bool testing;
@@ -531,6 +543,7 @@ namespace Genesis
             if(buying>=0){Buy(i,buying);return;}
             if(mergeFrom>=0){if(units[i]==null||i==mergeFrom)Notify(L("Başka bir dolu yuva seç","Select a different occupied niche"));else Merge(i);return;}
             if(lesson==Lesson.Inspect && units[i]!=null)CompleteLesson();
+            if(selected!=i)recycleConfirmSlot=-1;
             selected=i; mergeFrom=-1; uiDirty=true; Sound();
         }
     }

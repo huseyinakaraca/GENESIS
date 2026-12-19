@@ -51,9 +51,54 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 3fcdf85808067994590f6b82c9964000, type: 3}
   - {fileID: 21300000, guid: 8bbd470774c68ab45a4f23b1fd736ac2, type: 3}
   - {fileID: 21300000, guid: 4f4e5d5228d9ec74cabe70dbebafcdfb, type: 3}
+  venomTiers:
+  - {fileID: 21300000, guid: b0abf69b353cdbd4d8fe6c14be6742e4, type: 3}
+  - {fileID: 21300000, guid: 32c222206371b5b43a9238b7829402c6, type: 3}
+  - {fileID: 21300000, guid: c35e6c6448a60ab498196569cfa75ad8, type: 3}
+  - {fileID: 21300000, guid: c9e633f8c43e97f4495e2bd6f8e22f7e, type: 3}
+  - {fileID: 21300000, guid: eadc09564b2f252488ac5a4da860d23f, type: 3}
+  burstTiers:
+  - {fileID: 21300000, guid: 702d3f2c1cf82174a8f7156b788c455c, type: 3}
+  - {fileID: 21300000, guid: fa6d21787b9934c4a8a4c38ddbc08a1f, type: 3}
+  - {fileID: 21300000, guid: b1125900237cf9947a610a7475e31130, type: 3}
+  - {fileID: 21300000, guid: f5458bafba28ce14fa3a2a9161a5272e, type: 3}
+  - {fileID: 21300000, guid: 2bc05cc0b3e498c4d907652ba7738eb0, type: 3}
+  guardianTiers:
+  - {fileID: 21300000, guid: f5390ece675016a4daea3760d4d7feac, type: 3}
+  - {fileID: 21300000, guid: 92b4e99c038a2b74c9f3c4ae7318a181, type: 3}
+  - {fileID: 21300000, guid: 9889f0dd472f5694b908349b43f08ba8, type: 3}
+  - {fileID: 21300000, guid: 4a5964388ddb1674fb8e9286a1bcc6ab, type: 3}
+  - {fileID: 21300000, guid: 82bed748c00383440854895c0f4dfeff, type: 3}
   hybridMira: {fileID: 21300000, guid: c4072719eab7a254dbe576426ee3c390, type: 3}
   hybridLumen: {fileID: 21300000, guid: baf36fd3cd94fc3478539ead99f1c523, type: 3}
   hybridAster: {fileID: 21300000, guid: dedc6e337b8113e4890d2f67434392ab, type: 3}
+  hybridBioShield: {fileID: 21300000, guid: ee03d5ef5884f004aa7caa1d5cf844eb, type: 3}
+  hybridFrostBomb: {fileID: 21300000, guid: 9a90c8139af2d464da4d1a8aa1580cd7, type: 3}
+  hybridLifeSeed: {fileID: 21300000, guid: 594073f930df5754aabad5439e7caade, type: 3}
+  abyssMini1: {fileID: 21300000, guid: 91a36eec51e88cd4885f6489fc437e54, type: 3}
+  abyssMini2: {fileID: 21300000, guid: 7b7565c68a9d8924fa0dfec26931a0d2, type: 3}
+  volcanicMini1: {fileID: 21300000, guid: a906876bfbcd59442a858394d481b48f, type: 3}
+  volcanicMini2: {fileID: 21300000, guid: b86c123025f55a643887e798a559ecf9, type: 3}
+  crystalMini1: {fileID: 21300000, guid: 6107acf20e21d6d45ba3fd9b4a1d13d5, type: 3}
+  crystalMini2: {fileID: 21300000, guid: 96b9e393299aeb649a272326f2647e5c, type: 3}
+  uiIcons:
+  - {fileID: 1253944000, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 300980551, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 1290487732, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -1007666254, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -90810442, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -1935605096, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -1359316659, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 539014945, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 516059628, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -190574386, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -377315303, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 2142847801, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 49203050, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -206904071, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  - {fileID: -497952087, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+  uiPanelFrame: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
   vfxTesla: {fileID: 21300000, guid: 3d16e45ef62c1fe4dbffe02c9f190947, type: 3}
   vfxSpore: {fileID: 21300000, guid: b035821b881e4d147994cb1f596d64bd, type: 3}
   vfxFrost: {fileID: 21300000, guid: 278baf1d9ae0ea046ab5369742a49982, type: 3}

@@ -69,10 +69,13 @@ namespace Genesis {
         ActionKey(L("Evrim","Evolution"),3,244,-523,466,134,()=>{panel="upgrade";uiDirty=true;});
         ActionKey(L("Ayarlar","Settings"),4,0,-688,465,119,()=>{panel="settings";uiDirty=true;});
         Title(L("En iyi dalga  ","Best wave  ")+save.best+"      /      "+save.samples+L(" örnek"," samples"),-838,31,gold);
+        BuildMenuPolish();
     }
+    static Sprite barPixel;
     Transform Health(Transform root){
-        var back=Art("Vitality",valve,Vector2.zero,3,root);back.transform.localPosition=new Vector3(0,.54f,0);back.transform.localScale=new Vector3(.86f,.32f,1);back.GetComponent<SpriteRenderer>().color=Color.black;
-        var fill=Art("Life",valve,Vector2.zero,4,back.transform);fill.GetComponent<SpriteRenderer>().color=new Color(1,.62f,.55f);
+        if(!barPixel){var tx=new Texture2D(2,2,TextureFormat.RGBA32,false);tx.SetPixels32(new[]{new Color32(255,255,255,255),new Color32(255,255,255,255),new Color32(255,255,255,255),new Color32(255,255,255,255)});tx.Apply();barPixel=Sprite.Create(tx,new Rect(0,0,2,2),Vector2.one*.5f,2,0,SpriteMeshType.FullRect);}
+        var back=Art("Vitality",barPixel,Vector2.zero,3,root);back.transform.localPosition=new Vector3(0,.56f,0);back.transform.localScale=new Vector3(.88f,.095f,1);back.GetComponent<SpriteRenderer>().color=new Color(0,0,0,.85f);
+        var fill=Art("Life",barPixel,Vector2.zero,4,back.transform);fill.GetComponent<SpriteRenderer>().color=new Color(1,.46f,.38f,1f);
         fill.transform.localPosition=Vector3.zero;return fill.transform;
     }
     void MoveCell(Enemy e,int i,float dt){
@@ -80,11 +83,11 @@ namespace Genesis {
         Vector2 p0=Along(e.distance);
         Vector2 p1=Along(Mathf.Min(totalLength,e.distance+0.12f));
         float dx=p1.x-p0.x;
-        if(Mathf.Abs(dx)>0.01f && !e.boss) e.art.flipX=dx>0f;
+        if(Mathf.Abs(dx)>0.01f && !e.boss && !e.miniBoss) e.art.flipX=dx>0f;
         e.go.transform.position=p0+new Vector2(.085f*Mathf.Sin(x+i),.035f*Mathf.Cos(x));
-        float k=(e.boss?1.85f*Mathf.Lerp(.42f,1f,Mathf.Min(1,e.distance*1.6f)):e.size*1.12f)*(1+.055f*Mathf.Sin(x*1.2f));
+        float k=(e.boss?1.85f*Mathf.Lerp(.42f,1f,Mathf.Min(1,e.distance*1.6f)):e.miniBoss?e.size*1.28f:e.size*1.12f)*(1+.055f*Mathf.Sin(x*1.2f));
         e.go.transform.localScale=new Vector3(k,k*(1+.07f*Mathf.Cos(x*1.2f)),1);
-        e.go.transform.localRotation=Quaternion.Euler(0,0,e.boss?Mathf.Sin(x*.6f)*5f:Mathf.Sin(x+i)*(e.kind==Strain.Swift?9f:4.5f));
+        e.go.transform.localRotation=Quaternion.Euler(0,0,(e.boss||e.miniBoss)?Mathf.Sin(x*.6f)*5f:Mathf.Sin(x+i)*(e.kind==Strain.Swift?9f:4.5f));
         e.flash=Mathf.Max(0,e.flash-dt);e.art.color=e.flash>0?new Color(1,.48f,.46f):e.slowTime>0?new Color(.52f,.95f,1):e.tint;
         float h=Mathf.Clamp01(e.hp/e.max);e.bar.localScale=new Vector3(h,1,1);e.bar.localPosition=new Vector3((h-1)*.5f,0,0);
     }
@@ -95,6 +98,7 @@ namespace Genesis {
         if(fade && fade.alpha<1)fade.alpha=Mathf.Clamp01((z-changed)*5);
         if(hero){hero.localScale=Vector3.one*(1+.045f*Mathf.Sin(z*1.7f));hero.localRotation=Quaternion.Euler(0,0,z*3);for(int j=0;j<3;j++)if(floaters[j])floaters[j].anchoredPosition=origins[j]+new Vector2(22*Mathf.Sin(z*.65f+j),21*Mathf.Cos(z*.8f+j));}
         if(!world.activeSelf)return;
+        AnimateAtmosphere(z);
         core.transform.localScale=Vector3.one*(2.19f+.09f*Mathf.Sin(z*2));
         aura.localScale=Vector3.one*(3.5f+.52f*Mathf.Sin(z*2-.6f));
         for(int i=0;i<units.Length;i++){

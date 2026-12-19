@@ -24,11 +24,29 @@ namespace Genesis
         public Sprite[] ciliumTiers = new Sprite[5]; // Mapped to Tower_Tesla
         public Sprite[] sporeTiers = new Sprite[5];  // Mapped to Tower_Spore
         public Sprite[] vesperTiers = new Sprite[5]; // Mapped to Tower_Frost
+        public Sprite[] venomTiers = new Sprite[5];  // Mapped to Tower_Venom
+        public Sprite[] burstTiers = new Sprite[5];  // Mapped to Tower_Burst
+        public Sprite[] guardianTiers = new Sprite[5]; // Mapped to Tower_Guardian
 
         [Header("Hybrids")]
-        public Sprite hybridMira;  // ToxicBloom (Cilium + Spore? -> 3-0-1=2; 0=Spore+Vesper)
-        public Sprite hybridLumen; // CryoStorm  (Cilium + Vesper)
-        public Sprite hybridAster; // PlasmaCore (Cilium + Spore)
+        public Sprite hybridMira;      // ToxicBloom (Spore + Vesper)
+        public Sprite hybridLumen;     // CryoStorm  (Cilium + Vesper)
+        public Sprite hybridAster;     // PlasmaCore (Cilium + Spore)
+        public Sprite hybridBioShield; // BioShield  (Venom + Guardian)
+        public Sprite hybridFrostBomb; // FrostBomb  (Vesper + Burst)
+        public Sprite hybridLifeSeed;  // LifeSeed   (Spore + Guardian)
+
+        [Header("Mini-Bosses per Biome (W4=Mini1, W6=Mini2)")]
+        public Sprite abyssMini1;    // Boss_Abyss_Hydra
+        public Sprite abyssMini2;    // Boss_Abyss_Medusa
+        public Sprite volcanicMini1; // Boss_Armored
+        public Sprite volcanicMini2; // Boss_Abyss (Magma Overlord)
+        public Sprite crystalMini1;  // Boss_Crystal_Mini
+        public Sprite crystalMini2;  // Boss_Crystal_Elite
+
+        [Header("UI Icons & Frame")]
+        public Sprite[] uiIcons = new Sprite[16];
+        public Sprite uiPanelFrame;
 
         [Header("VFX Sprites")]
         public Sprite vfxTesla;
@@ -65,14 +83,46 @@ namespace Genesis
 
         public Sprite GetTowerTier(int type, int tier)
         {
-            Sprite[] arr = type == 0 ? ciliumTiers : type == 1 ? sporeTiers : vesperTiers;
+            Sprite[] arr;
+            switch (type)
+            {
+                case 0: arr = ciliumTiers; break;
+                case 1: arr = sporeTiers; break;
+                case 2: arr = vesperTiers; break;
+                case 3: arr = venomTiers; break;
+                case 4: arr = burstTiers; break;
+                case 5: arr = guardianTiers; break;
+                default: arr = ciliumTiers; break;
+            }
             if (arr == null || arr.Length == 0) return null;
             int idx = Mathf.Clamp(tier - 1, 0, arr.Length - 1);
             if (arr[idx]) return arr[idx];
             return arr[0];
         }
 
-        public Sprite GetHybrid(int hybridIndex) =>
-            hybridIndex == 0 ? hybridMira : hybridIndex == 1 ? hybridLumen : hybridIndex == 2 ? hybridAster : null;
+        public Sprite GetHybrid(int hybridIndex)
+        {
+            switch (hybridIndex)
+            {
+                case 0: return hybridMira;
+                case 1: return hybridLumen;
+                case 2: return hybridAster;
+                case 3: return hybridBioShield;
+                case 4: return hybridFrostBomb;
+                case 5: return hybridLifeSeed;
+                default: return null;
+            }
+        }
+
+        public Sprite GetMiniBoss(int region, int variant)
+        {
+            bool second = variant == 1;
+            switch (region)
+            {
+                case 1: return second ? volcanicMini2 : volcanicMini1;
+                case 2: return second ? crystalMini2 : crystalMini1;
+                default: return second ? abyssMini2 : abyssMini1;
+            }
+        }
     }
 }

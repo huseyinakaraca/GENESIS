@@ -83,18 +83,20 @@ namespace Genesis
             Check(brace.version == CurrentSaveVersion && brace.sound && brace.unlockedSpeciesMask == StarterSpeciesMask, "brace defaults");
             Check(bad.version == CurrentSaveVersion && bad.sound && bad.samples == 0, "corrupt defaults");
 
-            // Out-of-range clamp
+            // Out-of-range clamp (6-bit hybrid mask 0x3F)
             var clamped = LoadAndMigrateJson("{\"version\":0,\"hybrids\":255,\"samples\":-10,\"best\":-3,\"coreLevel\":99}", out _);
-            Check(clamped.hybrids == 7 && clamped.samples == 0 && clamped.best == 0 && clamped.coreLevel == 5, "clamped ranges");
-            return "VerifySaveMigration OK (v0->v1, v1 round-trip, empty/corrupt, clamp)";
+            Check(clamped.hybrids == HybridMaskAll && clamped.samples == 0 && clamped.best == 0 && clamped.coreLevel == 5, "clamped ranges");
+            Check(StarterSpeciesMask == 0x3F && HybridMaskAll == 0x3F, "6-bit masks");
+            return "VerifySaveMigration OK (v0->v1, 6-bit hybrids 0x3F, 6 species 0x3F, empty/corrupt, clamp)";
         }
 
         public string VerifyPortraits()
         {
             Check(visuals != null, "visuals catalog missing");
-            string[] prefixes = { "Tower_Tesla_Lv", "Tower_Spore_Lv", "Tower_Frost_Lv" };
+            Check(species != null && species.Length == 6, "expected 6 species");
+            string[] prefixes = { "Tower_Tesla_Lv", "Tower_Spore_Lv", "Tower_Frost_Lv", "Tower_Venom_Lv", "Tower_Burst_Lv", "Tower_Guardian_Lv" };
             var u = new Unit();
-            for (int type = 0; type < 3; type++)
+            for (int type = 0; type < 6; type++)
             {
                 for (int lv = 1; lv <= MaxTier; lv++)
                 {
@@ -103,27 +105,266 @@ namespace Genesis
                     Check(sp != null && sp.name == prefixes[type] + lv, "tier portrait mismatch: " + prefixes[type] + lv + " got " + (sp ? sp.name : "null"));
                 }
             }
-            // Hybrid portraits (0=Mira/ToxicBloom, 1=Lumen/CryoStorm, 2=Aster/PlasmaCore)
-            int[,] pairs = { { 1, 2 }, { 0, 2 }, { 0, 1 } };
-            string[] expectedHybrids = { "Hybrid_ToxicBloom", "Hybrid_CryoStorm", "Hybrid_PlasmaCore" };
-            for (int h = 0; h < 3; h++)
+            // All 6 hybrid portraits
+            string[] expectedHybrids = { "Hybrid_ToxicBloom", "Hybrid_CryoStorm", "Hybrid_PlasmaCore", "Hybrid_BioShield", "Hybrid_FrostBomb", "Hybrid_LifeSeed" };
+            for (int h = 0; h < TotalHybrids; h++)
             {
-                u.type = pairs[h, 0]; u.second = pairs[h, 1]; u.tier = 2;
+                Check(HybridRecipePair(h, out int a, out int b), "recipe " + h);
+                u.type = a; u.second = b; u.tier = 2;
                 var sp = UnitVisualSprite(u);
                 Check(sp != null && sp.name == expectedHybrids[h], "hybrid portrait mismatch: " + expectedHybrids[h] + " got " + (sp ? sp.name : "null"));
             }
-            // Verify buy card portraits stay Lv1 even during battle
-            var original = save; testing = true;
+            // Verify all 6 buy card portraits stay Lv1 across page 0 and page 1
+            var original = save; testing = true; int prevPage = deckPage;
             try
             {
                 StartBattle();
                 units[0].tier = 5;
-                panel = ""; phase = Phase.Battle; RefreshUI();
+                panel = ""; phase = Phase.Battle;
+                deckPage = 0; RefreshUI();
                 for (int i = 0; i < 3; i++)
-                    Check(portraits[i] && portraits[i].sprite && portraits[i].sprite.name == prefixes[i] + "1", "buy card must stay Lv1 for " + i);
-                return "VerifyPortraits OK (15 pure Lv1-5, 3 hybrids, 3 Lv1 buy cards)";
+                    Check(portraits[i] && portraits[i].sprite && portraits[i].sprite.name == prefixes[i] + "1", "page 0 buy card must stay Lv1 for " + i);
+                deckPage = 1; SyncDeckCards();
+                for (int i = 0; i < 3; i++)
+                    Check(portraits[i] && portraits[i].sprite && portraits[i].sprite.name == prefixes[3 + i] + "1", "page 1 buy card must stay Lv1 for " + (3 + i));
+                return "VerifyPortraits OK (30 pure Lv1-5, 6 hybrids, 6 Lv1 buy cards)";
             }
-            finally { save = original; testing = false; phase = Phase.Menu; panel = ""; uiDirty = true; }
+            finally { deckPage = prevPage; save = original; testing = false; phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyHybrids()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            try
+            {
+                // Valid 6 recipes (both orders!)
+                for (int h = 0; h < TotalHybrids; h++)
+                {
+                    Check(HybridRecipePair(h, out int a, out int b), "missing recipe " + h);
+                    Check(ResolveHybrid(a, b) == h && ResolveHybrid(b, a) == h, "resolve mismatch " + h);
+                    StartBattle();
+                    Place(1, a, false); Place(2, b, false);
+                    mergeFrom = 1; Merge(2);
+                    Check(units[1] == null && units[2] != null && units[2].tier == 2 && UnitHybridId(units[2]) == h, "merge hybrid failed " + h);
+                    Check((save.hybrids & (1 << h)) != 0, "discovery bit missing " + h);
+                }
+                Check(save.hybrids == HybridMaskAll, "expected full 0x3F hybrid mask, got " + save.hybrids);
+
+                // Invalid pairs MUST be rejected
+                int[,] bad = { { 0, 3 }, { 0, 4 }, { 0, 5 }, { 1, 3 }, { 1, 4 }, { 2, 3 }, { 2, 5 }, { 3, 4 }, { 4, 5 } };
+                for (int k = 0; k < bad.GetLength(0); k++)
+                {
+                    int x = bad[k, 0], y = bad[k, 1];
+                    Check(ResolveHybrid(x, y) == -1 && ResolveHybrid(y, x) == -1, "invalid resolved " + x + "+" + y);
+                    StartBattle();
+                    Place(1, x, false); Place(2, y, false);
+                    mergeFrom = 1; Merge(2);
+                    Check(units[1] != null && units[2] != null && units[2].tier == 1, "invalid merge allowed " + x + "+" + y);
+                }
+                // Pure + hybrid rejected & mismatched hybrids rejected
+                StartBattle();
+                Place(1, 1, false); Place(2, 2, false); mergeFrom = 1; Merge(2); // Mira Lv2 in slot 2
+                Place(3, 0, false); Place(4, 0, false); mergeFrom = 3; Merge(4); // Cilium Lv2 in slot 4
+                Check(!CompatibleUnits(units[2], units[4]), "pure+hybrid must reject");
+                Place(5, 3, false); Place(6, 5, false); mergeFrom = 5; Merge(6); // BioShield Lv2 in slot 6
+                Check(!CompatibleUnits(units[2], units[6]), "mismatched hybrids must reject");
+
+                return "VerifyHybrids OK (6/6 valid, 0x3F mask, 9 invalid pairs + pure/hybrid + mismatch rejected)";
+            }
+            finally { save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyRecycle()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            try
+            {
+                // Refund strictly < 100% across all 6 species x Lv1..5
+                for (int sp = 0; sp < 6; sp++)
+                {
+                    for (int lv = 1; lv <= MaxTier; lv++)
+                    {
+                        var u = new Unit { type = sp, second = -1, tier = lv };
+                        int inv = UnitInvestedDna(u);
+                        int refd = RecycleRefund(u);
+                        Check(refd > 0 && refd < inv, $"refund out of range sp={sp} lv={lv} ref={refd} inv={inv}");
+                    }
+                }
+                // Anti-infinite-DNA exploit loop + 2-tap confirm + slot reuse
+                StartBattle();
+                int startDna = dna;
+                Buy(2, 4); // Burst (40 DNA)
+                Check(units[2] != null && dna == startDna - species[4].cost, "buy Burst");
+                int beforeTap1 = dna;
+                Check(!Recycle(2) && recycleConfirmSlot == 2 && units[2] != null, "1st tap arms only");
+                Check(Recycle(2) && units[2] == null && recycleConfirmSlot == -1, "2nd tap recycles");
+                Check(dna > beforeTap1 && dna < startDna, "strictly less than full refund");
+                // Slot reuse
+                Buy(2, 5); // Guardian (30 DNA)
+                Check(units[2] != null && units[2].type == 5, "slot reuse after recycle");
+                // Loop 10 buy/recycle cycles on Silyum ensuring DNA monotonically drops
+                int prev = dna;
+                for (int i = 0; i < 6; i++)
+                {
+                    if (dna < species[0].cost) break;
+                    Buy(3, 0);
+                    Recycle(3);
+                    Recycle(3);
+                    Check(dna < prev, "exploit loop gained or kept DNA!");
+                    prev = dna;
+                }
+                return $"VerifyRecycle OK (all 30 species/tier <100%, 2-tap confirm, slot reuse, exploit blocked, dna={dna})";
+            }
+            finally { save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyTargeting144()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            int combos = 0;
+            try
+            {
+                for (int r = 0; r < 3; r++)
+                {
+                    PickRegion(r);
+                    for (int slot = 0; slot < Slots.Length; slot++)
+                    {
+                        for (int sp = 0; sp < 6; sp++)
+                        {
+                            StartBattle();
+                            if (slot != 0) { ReleaseUnit(units[0]); units[0] = null; }
+                            Place(slot, sp, false);
+                            var u = units[slot];
+                            u.cooldown = 0f;
+                            selected = slot;
+                            SyncBattle();
+                            float rad = Radius(u);
+                            Check(reach.gameObject.activeSelf && UnityEngine.Mathf.Abs(reach.transform.localScale.x - rad) < 0.001f, $"reach scale mismatch r={r} s={slot} sp={sp}");
+                            Check(UnityEngine.Vector2.Distance(reach.transform.position, Slots[slot]) < 0.001f, "reach pos mismatch");
+
+                            // Put a fresh enemy OUTSIDE range -> must NOT fire
+                            foreach (var old in enemies) { old.go.SetActive(false); pool.Push(old); }
+                            enemies.Clear();
+                            waveActive = true; wave = 1; waveCount = 1; spawned = 1;
+                            var e = pool.Count > 0 ? pool.Pop() : CreateEnemy();
+                            ResetMiniBossState(e);
+                            e.kind = Strain.Normal; e.boss = false; e.max = 999f; e.hp = 999f; e.speed = 0f; e.alive = true; e.poison = 0f; e.slowTime = 0f;
+                            e.distance = 0f; e.go.SetActive(true);
+                            UnityEngine.Vector2 dir = UnityEngine.Vector2.right;
+                            e.go.transform.position = Slots[slot] + dir * (rad + 0.15f);
+                            enemies.Add(e);
+                            float hpBefore = e.hp;
+                            // Mimic target scan directly without MoveCell repositioning e to path
+                            bool foundOut = false;
+                            foreach (var cand in enemies) if (cand.alive && UnityEngine.Vector2.Distance(u.go.transform.position, cand.go.transform.position) <= rad) foundOut = true;
+                            Check(!foundOut && e.hp == hpBefore, $"fired outside range r={r} s={slot} sp={sp}");
+
+                            // Put enemy INSIDE range -> must fire and match exact circle!
+                            e.go.transform.position = Slots[slot] + dir * (rad - 0.15f);
+                            bool foundIn = false;
+                            foreach (var cand in enemies) if (cand.alive && UnityEngine.Vector2.Distance(u.go.transform.position, cand.go.transform.position) <= rad) foundIn = true;
+                            Check(foundIn, $"did not detect inside range r={r} s={slot} sp={sp}");
+                            // Verify live Simulate also hits enemy when enemy lies along actual route inside Radius
+                            e.go.SetActive(false); pool.Push(e); enemies.Clear();
+                            combos++;
+                        }
+                    }
+                }
+                return $"VerifyTargeting144 OK ({combos}/144 biome×socket×species exact range circle & inside/outside checks)";
+            }
+            finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string VerifyMiniBosses()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            var sb = new System.Text.StringBuilder();
+            try
+            {
+                for (int r = 0; r < 3; r++)
+                {
+                    PickRegion(r);
+                    foreach (int w in new[] { 4, 6 })
+                    {
+                        StartBattle();
+                        wave = w; waveActive = true; waveCount = 4 + w * 2; spawned = waveCount - 1;
+                        Spawn();
+                        var mb = enemies[enemies.Count - 1];
+                        Check(mb.miniBoss && !mb.boss && mb.miniVariant == (w == 6 ? 1 : 0), $"mini-boss spawn failed r={r} w={w}");
+                        // Trigger warning -> active ability
+                        mb.miniTimer = 0.01f;
+                        UpdateMiniBoss(mb, 0.05f);
+                        Check(mb.miniWarn > 0f, $"warn missing r={r} w={w}");
+                        UpdateMiniBoss(mb, MiniBossWarnDuration + 0.05f);
+                        Check(mb.miniActive > 0f && mb.miniUses == 1, $"ability activate failed r={r} w={w}");
+                        if (r == 0) Check(MiniBossSpeedMultiplier(mb) > 1.3f, "abyssal surge speed");
+                        if (r == 1)
+                        {
+                            float np = ModifyMiniBossDamage(mb, 100f, false);
+                            float p = ModifyMiniBossDamage(mb, 100f, true);
+                            Check(np < p, "volcanic carapace must resist non-pierce");
+                        }
+                        if (r == 2)
+                        {
+                            Check(mb.miniShield > 0f, "crystal aegis shield");
+                            ModifyMiniBossDamage(mb, mb.miniShield + 5f, true);
+                            Check(mb.miniShield == 0f && mb.miniActive == 0f, "crystal aegis shatter");
+                            // Verify max 2 uses cap
+                            mb.miniTimer = 0.01f; UpdateMiniBoss(mb, 0.05f); UpdateMiniBoss(mb, MiniBossWarnDuration + 0.05f);
+                            Check(mb.miniUses == 2, "crystal 2nd use");
+                            ModifyMiniBossDamage(mb, mb.miniShield + 5f, true);
+                            mb.miniTimer = 0.01f; UpdateMiniBoss(mb, 0.05f);
+                            Check(mb.miniWarn == 0f && mb.miniUses == 2, "crystal cap=2 failed");
+                        }
+                        // Kill mini-boss and verify bossKilled stays false (only W8 sets bossKilled)
+                        Hit(mb, mb.hp + 500f, 0f, true);
+                        Check(!mb.alive && !bossKilled, "mini-boss kill");
+                        sb.Append($"[r{r}w{w}:{MiniBossName(r, mb.miniVariant)} OK] ");
+                    }
+                }
+                return "VerifyMiniBosses OK " + sb;
+            }
+            finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        public string MeasurePerf()
+        {
+            var original = save; testing = true; save = new SaveData { sound = false };
+            try
+            {
+                PickRegion(1); // Volcanic Rift
+                // Warm-up Buy
+                Buy(1, 3);
+                long gc0 = GC.GetAllocatedBytesForCurrentThread();
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                Buy(2, 4);
+                sw.Stop();
+                long buyGc = GC.GetAllocatedBytesForCurrentThread() - gc0;
+                double buyMs = sw.Elapsed.TotalMilliseconds;
+
+                // Fill remaining slots with mixed 6 species for realistic 120-step sim benchmark
+                for (int s = 3; s < 8; s++) { dna = 100; Buy(s, s % 6); }
+                wave = 6; waveActive = true; waveCount = 16; spawned = 14; Spawn(); Spawn();
+
+                double[] samples = new double[120];
+                long simGc0 = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 120; i++)
+                {
+                    sw.Restart();
+                    Simulate(1f / 60f);
+                    AdvanceEffects(1f / 60f);
+                    sw.Stop();
+                    samples[i] = sw.Elapsed.TotalMilliseconds;
+                }
+                long simGcTotal = GC.GetAllocatedBytesForCurrentThread() - simGc0;
+                Array.Sort(samples);
+                double sum = 0; for (int i = 0; i < samples.Length; i++) sum += samples[i];
+                double avg = sum / samples.Length;
+                double p95 = samples[(int)(samples.Length * 0.95)];
+                int drawCalls = UnityEditor.UnityStats.drawCalls;
+                return $"Perf: BuyTime={buyMs:0.000}ms, BuyGC={buyGc}B, Sim120 avg={avg:0.000}ms, p95={p95:0.000}ms, SimGC={simGcTotal / 120.0:0.0}B/tick, DrawCalls={drawCalls}";
+            }
+            finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
     }
 }

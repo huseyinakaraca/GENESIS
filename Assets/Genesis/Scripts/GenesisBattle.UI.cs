@@ -125,6 +125,8 @@ namespace Genesis
                 ActionKey(L("Titreşim","Vibration")+Toggle(save.haptic),13,0,-294,795,155,()=>{save.haptic=!save.haptic;Persist();uiDirty=true;});
             }else if(panel=="collection")Archive();else Tree();
             ActionKey(L("Geri","Back"),15,0,-825,498,126,()=>{if(detail>=0)detail=-1;else panel="";branch=-1;uiDirty=true;});
+            if(panel=="settings")BuildModernSettings();
+            else if(panel=="collection")BuildExpandedArchive();
         }
         string Toggle(bool v)=>v?L("  ·  Açık","  ·  On"):L("  ·  Kapalı","  ·  Off");
         int branch=-1;
