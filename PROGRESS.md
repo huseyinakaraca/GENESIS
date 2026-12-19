@@ -253,3 +253,9 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Mini-bosslar biyom renginde tek enerji dalgası ve kısa parlamayla belirir. Final boss girişi ikinci dalga, evrim katmanı ve daha uzun belirme kullanır. Kompakt uyarı şeridi dokunmayı yakalamaz. Sarsıntı savaş durduğunda kamerayı eski konumuna getirir.
 - Giriş efektleri mevcut atlas ve efekt havuzunu kullanır. Genesis Colony Inspector içindeki Boss Entrances grubundan belirme süresi ve sarsıntı şiddeti ayrı ayrı düzenlenebilir.
 - Son Play Mode tekrarında üç biyomda 6 mini-boss ve 3 final boss girişi, dalga katmanı, uyarı yerleşimi, hareket, havuza dönüş ve kamera sıfırlaması doğrulandı. VerifyMiniBosses ve VerifyCombat geçti, oyuncu kaydı değişmedi. Edit Mode’da 15/15 ekran bağı doğrulandı. Console hata sorgusu boş döndü.
+
+## Yetenek HUD tahsisleri
+- Renkler, görsel referanslar ve enerji/bekleme etiketi metinleri önbelleğe alındı. Metinler gösterilen değer veya hedef değişince güncellenir. Sayaç dolguları ve hazır yetenek parlaması akıcı kalır.
+- Windows Unity Editor Play Mode, Game View, dalga 2, etkin Kalkan bekleme süresi ve Krono-Spor hedeflemesi. Unity CPU Profiler ile SyncAbilityBar içindeki 240 gerçek güncelleme her hızda ayrı ölçüldü. GC değerleri yalnız işaretçinin altındaki GC.Alloc örneklerinden toplandı.
+- 1× ortalama 20,99 → 9,62 µs, p95 27,30 → 16,00 µs, GC 444 → 0 bayt/güncelleme. 2× ortalama 22,21 → 9,81 µs, p95 28,60 → 16,40 µs, GC 444 → 0 bayt/güncelleme. Bunlar tüm kare veya cihaz ölçümü değildir. Mono tahsis sayacı kontrol tahsisini göstermediği için sonuçlarda kullanılmadı.
+- Geçici profilleme kodu kaldırıldı. Son sürümde yetenek mekanikleri, fiyatlar, metin geçişleri, dolgu, hedef ipucu ve kayıt doğrulandı. Edit Mode ekran bağlantıları 15/15. Console hata sorgusu boş döndü.
