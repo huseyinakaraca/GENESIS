@@ -30,7 +30,9 @@ namespace Genesis
         Image waveBannerBg;
         Text waveBannerText;
         float waveBannerTimer;
-        float waveBannerDuration = 1.65f;
+        const float DefaultWaveBannerDuration = 1.65f;
+        float waveBannerDuration;
+        bool compactBossBanner;
         Color waveBannerTint = Color.white;
 
         RectTransform achToastRt;
@@ -994,14 +996,15 @@ namespace Genesis
             }
         }
 
-        public void ShowWaveBanner(string text, Color tint)
+        public void ShowWaveBanner(string text, Color tint, float duration = DefaultWaveBannerDuration, bool compact = false)
         {
             EnsureOverlayWidgets();
             if (!waveBannerRt || !waveBannerText) return;
             waveBannerTint = tint;
             waveBannerText.text = text;
             waveBannerText.color = tint;
-            waveBannerTimer = waveBannerDuration;
+            waveBannerDuration = waveBannerTimer = duration;
+            compactBossBanner = compact;
             waveBannerRt.gameObject.SetActive(true);
             waveBannerRt.SetAsLastSibling();
         }
@@ -1028,8 +1031,8 @@ namespace Genesis
                     float alpha = Mathf.Min(enterT, exitT);
                     float slideY = Mathf.Lerp(632f, 592f, 1f - (1f - enterT) * (1f - enterT));
                     float scale = elapsed < 0.22f ? Mathf.Lerp(0.92f, 1.02f, enterT) : 1f;
-                    waveBannerRt.anchoredPosition = new Vector2(0f, slideY);
-                    waveBannerRt.localScale = Vector3.one * scale;
+                    waveBannerRt.anchoredPosition = new Vector2(compactBossBanner ? -225f : 0f, slideY);
+                    waveBannerRt.localScale = Vector3.one * (compactBossBanner ? scale * .73f : scale);
                     if (waveBannerBg) waveBannerBg.color = new Color(0.03f, 0.11f, 0.18f, 0.88f * alpha);
                     if (waveBannerText) waveBannerText.color = new Color(waveBannerTint.r, waveBannerTint.g, waveBannerTint.b, alpha);
                 }

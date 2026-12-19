@@ -248,3 +248,8 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Kristal Koloni, Abisal Akıntı ve Volkanik Yarık’ta ayrı çizgi katmanları ortak bir kanal yüzeyine dönüştürüldü. İç kıyı dar virajlarda katlanmayı önleyecek kadar daralıyor, kenarlar ve uçlar yumuşak geçişle sönüyor.
 - Kanalın Edit Mode önizlemesi aynı yüzey geometrisini kullanıyor. Rota örnekleme kodu, prefab koordinatları, savunma yuvaları ve denge değerleri korundu.
 - Play Mode’da üç biyomda kanal merkezi, rota, yuvalar ve üçgen yönleri doğrulandı. Üç savaş görüntüsü incelendi. Edit Mode’da üç prefabın kanal önizlemesi denetlendi. Unity Console hata sorgusu boş döndü.
+
+## Boss girişleri
+- Mini-bosslar biyom renginde tek enerji dalgası ve kısa parlamayla belirir. Final boss girişi ikinci dalga, evrim katmanı ve daha uzun belirme kullanır. Kompakt uyarı şeridi dokunmayı yakalamaz. Sarsıntı savaş durduğunda kamerayı eski konumuna getirir.
+- Giriş efektleri mevcut atlas ve efekt havuzunu kullanır. Genesis Colony Inspector içindeki Boss Entrances grubundan belirme süresi ve sarsıntı şiddeti ayrı ayrı düzenlenebilir.
+- Son Play Mode tekrarında üç biyomda 6 mini-boss ve 3 final boss girişi, dalga katmanı, uyarı yerleşimi, hareket, havuza dönüş ve kamera sıfırlaması doğrulandı. VerifyMiniBosses ve VerifyCombat geçti, oyuncu kaydı değişmedi. Edit Mode’da 15/15 ekran bağı doğrulandı. Console hata sorgusu boş döndü.

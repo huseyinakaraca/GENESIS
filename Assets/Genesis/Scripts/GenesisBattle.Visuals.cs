@@ -392,25 +392,87 @@ namespace Genesis
                 SpawnVfx(visuals.vfxSpawn, p, new Color(1f, 0.84f, 0.36f, 0.85f), 0.30f, 1.55f, 0.40f, 145f, true, 0.06f);
         }
 
-        void PlayBossSpawnVfx(Vector2 p, bool isFinal)
+        [Header("Boss entrances")]
+        [SerializeField, Range(.25f, 1.5f)] float miniBossRevealDuration = .48f;
+        [SerializeField, Range(.35f, 2f)] float finalBossRevealDuration = .93f;
+        [SerializeField, Range(0f, .10f)] float miniBossShake = .026f;
+        [SerializeField, Range(0f, .15f)] float finalBossShake = .059f;
+
+        Vector3 entranceCameraOffset;
+        float entranceShakeDuration, entranceShakeRemaining, entranceShakeAmplitude;
+
+        void BeginBossEntrance(Enemy enemy)
         {
-            Color mainTone = isFinal ? new Color(1f, 0.36f, 0.22f, 1f)
-                : region == 1 ? new Color(1f, 0.56f, 0.22f, 0.96f)
-                : region == 2 ? new Color(0.74f, 0.52f, 1f, 0.96f)
-                : new Color(0.32f, 0.95f, 1f, 0.96f);
+            bool finalBoss = enemy.boss;
+            Color energy = MiniBossTone(region);
+            Color highlight = Color.Lerp(energy, Color.white, .42f);
+            enemy.revealDuration = enemy.revealRemaining = finalBoss ? finalBossRevealDuration : miniBossRevealDuration;
+            enemy.go.transform.localScale *= BossRevealScale(enemy);
+            Color spriteColor = enemy.tint;
+            spriteColor.a = .42f;
+            enemy.art.color = spriteColor;
 
-            if (visuals && visuals.vfxBurst)
-                SpawnVfx(visuals.vfxBurst, p, mainTone, isFinal ? 0.65f : 0.45f, isFinal ? 3.85f : 2.55f, isFinal ? 0.72f : 0.52f, 95f, true);
-            else
-                Burst(p, mainTone, isFinal ? 3.4f : 2.2f);
+            string warning = finalBoss ? L("BÜYÜK YIRTICI!", "APEX PREDATOR!") : MiniBossName(region, enemy.miniVariant);
+            ShowWaveBanner(warning, highlight, finalBoss ? 1.35f : .95f, compact: true);
 
-            if (visuals && visuals.vfxMutation)
-                SpawnVfx(visuals.vfxMutation, p, isFinal ? new Color(1f, 0.82f, 0.36f, 0.95f) : Color.Lerp(mainTone, Color.white, 0.35f),
-                    isFinal ? 0.50f : 0.35f, isFinal ? 3.10f : 2.05f, isFinal ? 0.80f : 0.58f, -120f, true, 0.06f);
-            else if (visuals && visuals.vfxSpawn)
-                SpawnVfx(visuals.vfxSpawn, p, mainTone, 0.35f, isFinal ? 2.8f : 1.9f, 0.58f, -110f, true, 0.05f);
+            float amplitude = finalBoss ? finalBossShake : miniBossShake;
+            if (entranceShakeRemaining <= 0f || amplitude >= entranceShakeAmplitude)
+            {
+                entranceShakeDuration = entranceShakeRemaining = finalBoss ? .43f : .25f;
+                entranceShakeAmplitude = amplitude;
+            }
+            PlayBossSpawnVfx(Along(.48f), energy, highlight, finalBoss);
         }
 
+        static float BossRevealScale(Enemy enemy)
+        {
+            if (enemy.revealRemaining <= 0f) return 1f;
+            float progress = 1f - enemy.revealRemaining / enemy.revealDuration;
+            float expansion = Mathf.SmoothStep(enemy.boss ? .44f : .68f, 1f, Mathf.Clamp01(progress * 1.5f));
+            return expansion + Mathf.Sin(progress * Mathf.PI) * (enemy.boss ? .12f : .065f);
+        }
+
+        void UpdateEntranceShake(float delta)
+        {
+            if (entranceCameraOffset != Vector3.zero)
+            {
+                if (cam) cam.transform.position -= entranceCameraOffset;
+                entranceCameraOffset = Vector3.zero;
+            }
+            if (phase != Phase.Battle || panel != "")
+            {
+                entranceShakeRemaining = 0f;
+                return;
+            }
+            entranceShakeRemaining = Mathf.Max(0f, entranceShakeRemaining - delta);
+            if (entranceShakeRemaining <= 0f || !cam) return;
+            float life = entranceShakeRemaining / entranceShakeDuration;
+            float elapsed = entranceShakeDuration - entranceShakeRemaining;
+            float falloff = life * life * entranceShakeAmplitude;
+            entranceCameraOffset = new Vector3(Mathf.Sin(elapsed * 82f), .58f * Mathf.Sin(elapsed * 113f), 0f) * falloff;
+            cam.transform.position += entranceCameraOffset;
+        }
+
+        void PlayBossSpawnVfx(Vector2 position, Color energy, Color highlight, bool finalBoss)
+        {
+            Sprite wave = visuals && visuals.vfxSpawn ? visuals.vfxSpawn : membrane;
+            Sprite flash = visuals && visuals.vfxBurst ? visuals.vfxBurst : glow;
+            SpawnEntranceLayer(wave, position, energy, .40f, finalBoss ? 3.15f : 2.38f, finalBoss ? .63f : .43f, 45f);
+            SpawnEntranceLayer(flash, position, highlight, .45f, finalBoss ? 2.35f : 1.48f, .35f, -72f, .07f);
+            if (!finalBoss) return;
+
+            Sprite crown = visuals && visuals.vfxApexEvolution ? visuals.vfxApexEvolution : membrane;
+            SpawnEntranceLayer(crown, position, highlight, .92f, 2.7f, .79f, -48f, .11f);
+            SpawnEntranceLayer(wave, position, energy, .90f, 3.8f, .72f, 64f, .22f);
+        }
+
+        void SpawnEntranceLayer(Sprite sprite, Vector2 position, Color tint, float start, float end, float duration, float spin, float delay = 0f)
+        {
+            // Entrance polish is optional when the effect pool is busy.
+            if (free.Count == 0) return;
+            var layer = SpawnVfx(sprite, position, tint, start, end, duration, spin, true, delay);
+            if (layer != null) layer.opacity = .64f;
+        }
         void PlayVictoryVfx(Vector2 p)
         {
             if (!visuals) { Flourish(p, gold, true); Burst(p, gold, 3.2f); return; }

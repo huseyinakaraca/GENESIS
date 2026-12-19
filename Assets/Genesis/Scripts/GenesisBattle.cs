@@ -143,8 +143,8 @@ namespace Genesis
             new Vector2(-3.05f,-1.35f), new Vector2(3.05f,-1.4f),
             new Vector2(-2.2f,-3.3f), new Vector2(2.2f,-3.3f) };
         class Unit { public SpriteRenderer crown; public int gene=-1; public GameObject organ; public float bloom=1,kick; public Vector2 aimDir=Vector2.up; public int type, second = -1, tier = 1; public TargetPriority priority; public float cooldown; public GameObject go; public SpriteRenderer art; }
-        class Enemy { public Strain kind; public SpriteRenderer shell; public Color tint; public float size; public GameObject go; public SpriteRenderer art; public float hp, max, speed, distance, slowTime; public float poison,flash; public Transform bar; public bool boss; public bool alive; public bool miniBoss; public int miniVariant, miniUses; public float miniTimer, miniWarn, miniActive, miniShield, miniShieldMax; }
-        class Effect { public float bend, spin, startScale, endScale, delay; public bool additive; public GameObject go; public SpriteRenderer art; public Vector2 from, to; public float time, duration; public bool shot; }
+        class Enemy { public Strain kind; public SpriteRenderer shell; public Color tint; public float size; public GameObject go; public SpriteRenderer art; public float hp, max, speed, distance, slowTime; public float poison,flash,revealRemaining,revealDuration; public Transform bar; public bool boss; public bool alive; public bool miniBoss; public int miniVariant, miniUses; public float miniTimer, miniWarn, miniActive, miniShield, miniShieldMax; }
+        class Effect { public float opacity=1f; public float bend, spin, startScale, endScale, delay; public bool additive; public GameObject go; public SpriteRenderer art; public Vector2 from, to; public float time, duration; public bool shot; }
         Unit[] units, residents;
         readonly List<Enemy> enemies = new List<Enemy>();
         readonly Stack<Enemy> pool = new Stack<Enemy>();
@@ -294,6 +294,7 @@ namespace Genesis
         }
         void OnDestroy()
         {
+            entranceShakeRemaining=0f;UpdateEntranceShake(0f);
             if (channelMesh) Destroy(channelMesh);
         }
         void EnsureEventSystem()
@@ -308,6 +309,7 @@ namespace Genesis
         }
         void StartBattle()
         {
+            entranceShakeRemaining=0f;UpdateEntranceShake(0f);
             endlessMode=false;
             kills=merges=adaptations=0;rewardText=null;
             ResetAbilities();
@@ -436,7 +438,10 @@ namespace Genesis
             e.speed*=DifficultySpeedScale();
             e.distance=0; e.slowTime=0; e.alive=true; e.go.SetActive(true);
             e.go.transform.position=Route[0]; e.go.transform.localScale=Vector3.one*(e.boss?1.2f:e.miniBoss?1.05f:.68f);
-            e.poison=0;if(e.boss){boss=e;PlayBossSpawnVfx(Route[0],true);PlaySfx(SfxEvent.BossRoar);ShowWaveBanner(L("BÜYÜK YIRTICI!","APEX PREDATOR!"),new Color(1,.42f,.36f));Notify(L("Büyük yırtıcı","Apex predator"));} e.flash=0;e.art.color=e.tint; enemies.Add(e); spawned++;
+            e.poison=0; e.flash=0; e.revealRemaining=0f; e.art.color=e.tint;
+            if(e.boss){boss=e;PlaySfx(SfxEvent.BossRoar);}
+            if(e.boss || e.miniBoss)BeginBossEntrance(e);
+            enemies.Add(e); spawned++;
         }
         Vector2 Along(float d)
         {
@@ -482,6 +487,7 @@ namespace Genesis
                 if(lesson==Lesson.None)Simulate(Time.deltaTime*(fast?2:1));
             }
             float fxDt = phase==Phase.Battle && panel=="" ? Time.deltaTime*(fast?2:1) : phase==Phase.Paused ? 0f : Time.unscaledDeltaTime;
+            UpdateEntranceShake(Time.unscaledDeltaTime);
             AdvanceEffects(fxDt);
             if(uiDirty) { RefreshUI(); uiDirty=false; } TickHud(); TickUIUpgrade(); TickUIExpansion(fxDt);
         }
@@ -569,7 +575,7 @@ namespace Genesis
                     f.go.transform.localScale=Vector3.one*Mathf.Lerp(targetStart,targetEnd,1f-(1f-t)*(1f-t));
                 }
                 if(f.spin!=0f) f.go.transform.Rotate(0f,0f,f.spin*delta);
-                var c=f.art.color; c.a=t<.15f?t/.15f:1f-(t-.15f)/.85f; f.art.color=c;
+                var c=f.art.color; c.a=f.opacity*(t<.15f?t/.15f:1f-(t-.15f)/.85f); f.art.color=c;
                 if(t>=1) { Release(f); effects.RemoveAt(i); }
             }
         }
@@ -614,7 +620,7 @@ namespace Genesis
             if(free.Count>0)e=free.Pop();
             else {var go=Art("Pulse",glow,p,3,world.transform);var sr=go.GetComponent<SpriteRenderer>();if(!defaultSpriteMat)defaultSpriteMat=sr.sharedMaterial;e=new Effect{go=go,art=sr};}
             e.delay=0f;e.bend=0f;e.spin=0f;e.startScale=size;e.endScale=0f;e.additive=false;e.to=Vector2.zero;
-            e.art.enabled=true;e.art.sprite=glow;if(defaultSpriteMat)e.art.sharedMaterial=defaultSpriteMat;
+            e.opacity=1f;e.art.enabled=true;e.art.sprite=glow;if(defaultSpriteMat)e.art.sharedMaterial=defaultSpriteMat;
             e.go.transform.localRotation=Quaternion.identity;e.time=0;e.duration=duration;e.shot=shot;e.art.color=c;e.from=p;
             e.go.transform.position=p;e.go.transform.localScale=Vector3.one*size;e.go.SetActive(true);effects.Add(e);return e;
         }

@@ -119,8 +119,6 @@ namespace Genesis
                 e.shell.transform.localScale = Vector3.one * 1.28f;
                 e.shell.gameObject.SetActive(false);
             }
-            PlayBossSpawnVfx(Route[0], false);
-            Notify(MiniBossName(region, e.miniVariant));
         }
 
         float MiniBossSpeedMultiplier(Enemy e)

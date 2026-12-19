@@ -90,12 +90,19 @@ namespace Genesis {
         float jitterAmp=(e.boss||e.miniBoss)?0.032f:0.068f;
         Vector2 hitOffset=hitT>0f?new Vector2(Mathf.Sin(visualTime*92f+i)*jitterAmp*hitT,Mathf.Cos(visualTime*78f+i)*jitterAmp*0.55f*hitT):Vector2.zero;
         e.go.transform.position=p0+new Vector2(.085f*Mathf.Sin(x+i),.035f*Mathf.Cos(x))+hitOffset;
-        float k=(e.boss?1.85f*Mathf.Lerp(.42f,1f,Mathf.Min(1,e.distance*1.6f)):e.miniBoss?e.size*1.28f:e.size*1.12f)*(1+.055f*Mathf.Sin(x*1.2f));
+        e.revealRemaining=Mathf.Max(0f,e.revealRemaining-dt);
+        float k=BossRevealScale(e)*(e.boss?1.85f:e.miniBoss?e.size*1.28f:e.size*1.12f)*(1+.055f*Mathf.Sin(x*1.2f));
         float hitSx=1f+0.16f*hitT;
         float hitSy=1f-0.14f*hitT;
         e.go.transform.localScale=new Vector3(k*hitSx,k*(1+.07f*Mathf.Cos(x*1.2f))*hitSy,1);
         e.go.transform.localRotation=Quaternion.Euler(0,0,(e.boss||e.miniBoss)?Mathf.Sin(x*.6f)*5f:Mathf.Sin(x+i)*(e.kind==Strain.Swift?9f:4.5f));
         e.art.color=hitT>0f?Color.Lerp(e.tint,new Color(1f,.86f,.82f),hitT):e.slowTime>0?new Color(.52f,.95f,1):e.tint;
+        if(e.revealRemaining>0f)
+        {
+            Color revealColor=e.art.color;
+            revealColor.a=Mathf.Lerp(.42f,1f,1f-e.revealRemaining/e.revealDuration);
+            e.art.color=revealColor;
+        }
         float h=Mathf.Clamp01(e.hp/e.max);e.bar.localScale=new Vector3(h,1,1);e.bar.localPosition=new Vector3((h-1)*.5f,0,0);
         KeepHealthBarHorizontal(e);
     }
