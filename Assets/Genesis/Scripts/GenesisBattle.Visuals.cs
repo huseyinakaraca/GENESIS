@@ -117,7 +117,7 @@ namespace Genesis
                 u.crown.sharedMaterial = defaultSpriteMat;
         }
 
-        Effect SpawnVfx(Sprite sp, Vector2 p, Color c, float startSize, float endSize, float duration, float spinDeg, bool additive)
+        Effect SpawnVfx(Sprite sp, Vector2 p, Color c, float startSize, float endSize, float duration, float spinDeg, bool additive, float delay = 0f)
         {
             if (!sp) return null;
             var e = Rent(p, c, startSize, false, duration);
@@ -126,6 +126,8 @@ namespace Genesis
             e.endScale = endSize;
             e.spin = spinDeg;
             e.additive = additive;
+            e.delay = delay;
+            e.art.enabled = delay <= 0f;
             if (additive && vfxAddMat) e.art.sharedMaterial = vfxAddMat;
             else if (defaultSpriteMat) e.art.sharedMaterial = defaultSpriteMat;
             return e;
@@ -139,42 +141,50 @@ namespace Genesis
 
         void PlayAttackVfx(Unit unit, Vector2 end, Color color)
         {
-            Vector2 start = unit.go.transform.position;
-            Vector2 dir = end - start;
-            float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            Vector2 origin = unit.go.transform.position;
+            Vector2 dir = end - origin;
+            float dist = dir.magnitude;
+            Vector2 fwd = dist > 0.001f ? dir / dist : Vector2.right;
+            Vector2 start = origin + fwd * 0.22f;
+            float angle = Mathf.Atan2(fwd.y, fwd.x) * Mathf.Rad2Deg;
+            float span = Mathf.Max(0.2f, (end - start).magnitude);
 
             if (unit.type == 0 && visuals && visuals.vfxTesla)
             {
-                var bolt = Rent(start, new Color(0.72f, 0.96f, 1f, 1f), 1.0f, true, 0.16f);
+                // VFX_Tesla artwork is diagonal BL->TR (+45°); bridge cleanly from muzzle midpoint to target
+                Vector2 mid = (start + end) * 0.5f;
+                var bolt = Rent(mid, new Color(0.76f, 0.97f, 1f, 1f), 1.0f, false, 0.14f);
                 bolt.art.sprite = visuals.vfxTesla;
-                bolt.to = end;
-                bolt.startScale = Mathf.Max(0.75f, dir.magnitude * 0.85f);
-                bolt.endScale = bolt.startScale * 0.82f;
-                bolt.go.transform.rotation = Quaternion.Euler(0, 0, angle + 35f);
+                bolt.startScale = Mathf.Max(0.45f, span / 1.18f);
+                bolt.endScale = Mathf.Max(0.42f, span / 1.24f);
+                bolt.go.transform.localScale = Vector3.one * bolt.startScale;
+                bolt.go.transform.rotation = Quaternion.Euler(0, 0, angle - 45f);
                 if (vfxAddMat) bolt.art.sharedMaterial = vfxAddMat;
-                SpawnVfx(visuals.vfxTesla, end, new Color(0.55f, 0.92f, 1f, 0.85f), 0.25f, 0.95f, 0.20f, 220f, true);
+                SpawnVfx(visuals.vfxTesla, end, new Color(0.58f, 0.94f, 1f, 0.9f), 0.22f, 0.78f, 0.16f, 220f, true, 0f);
             }
             else if (unit.type == 1 && visuals && visuals.vfxSpore)
             {
-                var orb = Rent(start, new Color(0.92f, 1f, 0.52f, 1f), 0.65f, true, 0.24f);
+                // VFX_Spore head points TR (+45°); rotate by angle - 45° so head leads toward enemy
+                var orb = Rent(start, new Color(0.92f, 1f, 0.52f, 1f), 0.50f, true, 0.11f);
                 orb.art.sprite = visuals.vfxSpore;
                 orb.to = end;
-                orb.startScale = 0.58f;
-                orb.endScale = 0.72f;
-                orb.go.transform.rotation = Quaternion.Euler(0, 0, angle + 45f);
+                orb.bend = 0.08f;
+                orb.startScale = 0.50f;
+                orb.endScale = 0.65f;
+                orb.go.transform.rotation = Quaternion.Euler(0, 0, angle - 45f);
                 if (vfxAddMat) orb.art.sharedMaterial = vfxAddMat;
-                SpawnVfx(visuals.vfxBurst ? visuals.vfxBurst : visuals.vfxSpore, end, new Color(0.95f, 0.88f, 0.35f, 0.9f), 0.25f, 1.55f, 0.34f, 95f, true);
+                SpawnVfx(visuals.vfxBurst ? visuals.vfxBurst : visuals.vfxSpore, end, new Color(0.95f, 0.88f, 0.35f, 0.9f), 0.24f, 1.45f, 0.28f, 95f, true, 0.09f);
             }
             else if (unit.type == 2 && visuals && visuals.vfxFrost)
             {
-                var wave = Rent(start, new Color(0.72f, 0.95f, 1f, 1f), 0.75f, true, 0.24f);
+                var wave = Rent(start, new Color(0.74f, 0.96f, 1f, 1f), 0.42f, true, 0.12f);
                 wave.art.sprite = visuals.vfxFrost;
                 wave.to = end;
-                wave.startScale = 0.55f;
-                wave.endScale = 1.05f;
+                wave.startScale = 0.42f;
+                wave.endScale = 0.92f;
                 wave.go.transform.rotation = Quaternion.Euler(0, 0, angle);
                 if (vfxAddMat) wave.art.sharedMaterial = vfxAddMat;
-                SpawnVfx(visuals.vfxFrost, end, new Color(0.72f, 0.95f, 1f, 0.85f), 0.3f, 1.25f, 0.32f, -110f, true);
+                SpawnVfx(visuals.vfxFrost, end, new Color(0.72f, 0.95f, 1f, 0.85f), 0.28f, 1.15f, 0.28f, -110f, true, 0.10f);
             }
             else
             {
@@ -183,7 +193,7 @@ namespace Genesis
             }
 
             if (visuals && visuals.vfxVenom && (unit.gene == 3 || (unit.second >= 0 && Hybrid(unit) == 0)))
-                SpawnVfx(visuals.vfxVenom, end, new Color(0.78f, 1f, 0.38f, 0.85f), 0.22f, 1.05f, 0.36f, 75f, true);
+                SpawnVfx(visuals.vfxVenom, end, new Color(0.78f, 1f, 0.38f, 0.85f), 0.20f, 0.95f, 0.30f, 75f, true, unit.type == 0 ? 0f : 0.09f);
         }
 
         void PlayMergeVfx(Vector2 p, Color c, bool isHybrid, int newTier)

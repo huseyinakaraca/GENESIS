@@ -81,7 +81,7 @@ namespace Genesis
             new Vector2(-2.2f,-3.3f), new Vector2(2.2f,-3.3f) };
         class Unit { public SpriteRenderer crown; public int gene=-1; public GameObject organ; public float bloom=1,kick; public int type, second = -1, tier = 1; public float cooldown; public GameObject go; public SpriteRenderer art; }
         class Enemy { public Strain kind; public SpriteRenderer shell; public Color tint; public float size; public GameObject go; public SpriteRenderer art; public float hp, max, speed, distance, slowTime; public float poison,flash; public Transform bar; public bool boss; public bool alive; }
-        class Effect { public float bend, spin, startScale, endScale; public bool additive; public GameObject go; public SpriteRenderer art; public Vector2 from, to; public float time, duration; public bool shot; }
+        class Effect { public float bend, spin, startScale, endScale, delay; public bool additive; public GameObject go; public SpriteRenderer art; public Vector2 from, to; public float time, duration; public bool shot; }
         Unit[] units, residents;
         readonly List<Enemy> enemies = new List<Enemy>();
         readonly Stack<Enemy> pool = new Stack<Enemy>();
@@ -376,7 +376,8 @@ namespace Genesis
                 WorldInput();
                 if(lesson==Lesson.None)Simulate(Time.deltaTime*(fast?2:1));
             }
-            AdvanceEffects(Time.unscaledDeltaTime);
+            float fxDt = phase==Phase.Battle && panel=="" ? Time.deltaTime*(fast?2:1) : phase==Phase.Paused ? 0f : Time.unscaledDeltaTime;
+            AdvanceEffects(fxDt);
             if(uiDirty) { RefreshUI(); uiDirty=false; } TickHud();
         }
         void Simulate(float dt){
@@ -436,8 +437,12 @@ namespace Genesis
                 if(!waveActive && saveTimer>.25f) { saveTimer=0; UpdateHUD(); }
         }
         void AdvanceEffects(float delta){
+            if(delta<=0f) return;
             for(int i=effects.Count-1;i>=0;i--) {
-                var f=effects[i]; f.time+=delta; float t=Mathf.Clamp01(f.time/f.duration);
+                var f=effects[i];
+                if(f.delay>0f){ f.delay-=delta; if(f.art.enabled) f.art.enabled=false; continue; }
+                if(!f.art.enabled) f.art.enabled=true;
+                f.time+=delta; float t=Mathf.Clamp01(f.time/f.duration);
                 if(f.shot) {
                     f.go.transform.position=Vector2.Lerp(f.from,f.to,t)+Vector2.Perpendicular(f.to-f.from)*(f.bend*4*t*(1-t));
                     if(f.endScale!=f.startScale) f.go.transform.localScale=Vector3.one*Mathf.Lerp(f.startScale,f.endScale,t);
@@ -479,13 +484,19 @@ namespace Genesis
         }
 #endif
         readonly Stack<Effect> free = new Stack<Effect>();
-        void Release(Effect e){ e.go.SetActive(false); free.Push(e); }
+        void Release(Effect e){
+            e.delay=0f; e.bend=0f; e.spin=0f; e.startScale=0f; e.endScale=0f; e.additive=false;
+            e.from=Vector2.zero; e.to=Vector2.zero; e.time=0f; e.shot=false;
+            e.art.enabled=true; e.art.sprite=glow; if(defaultSpriteMat)e.art.sharedMaterial=defaultSpriteMat;
+            e.go.transform.localRotation=Quaternion.identity;
+            e.go.SetActive(false); free.Push(e);
+        }
         Effect Rent(Vector2 p,Color c,float size,bool shot,float duration){
             Effect e;
             if(free.Count>0)e=free.Pop();
             else {var go=Art("Pulse",glow,p,3,world.transform);var sr=go.GetComponent<SpriteRenderer>();if(!defaultSpriteMat)defaultSpriteMat=sr.sharedMaterial;e=new Effect{go=go,art=sr};}
-            e.bend=0;e.spin=0;e.startScale=size;e.endScale=0;e.additive=false;
-            e.art.sprite=glow;if(defaultSpriteMat)e.art.sharedMaterial=defaultSpriteMat;
+            e.delay=0f;e.bend=0f;e.spin=0f;e.startScale=size;e.endScale=0f;e.additive=false;e.to=Vector2.zero;
+            e.art.enabled=true;e.art.sprite=glow;if(defaultSpriteMat)e.art.sharedMaterial=defaultSpriteMat;
             e.go.transform.localRotation=Quaternion.identity;e.time=0;e.duration=duration;e.shot=shot;e.art.color=c;e.from=p;
             e.go.transform.position=p;e.go.transform.localScale=Vector3.one*size;e.go.SetActive(true);effects.Add(e);return e;
         }

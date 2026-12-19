@@ -741,6 +741,58 @@ namespace Genesis.Editor
             AssetDatabase.SaveAssets();
             Debug.Log("Synced " + updated + " battle prefab biome previews to GenesisVisualCatalog.");
         }
+
+        [MenuItem("Genesis/Visuals/4. Optimize Biome Sockets")]
+        public static void OptimizeBiomeSockets()
+        {
+            var layouts = new (string prefabPath, Vector2[] slots)[]
+            {
+                ("Assets/Genesis/Screens/Battle.prefab", new[] {
+                    new Vector2(-2.85f,  3.55f), new Vector2(2.15f,  3.45f),
+                    new Vector2(-2.55f,  1.10f), new Vector2(2.85f,  1.00f),
+                    new Vector2(-2.85f, -1.35f), new Vector2(2.45f, -1.35f),
+                    new Vector2(-2.15f, -3.25f), new Vector2(2.00f, -3.25f),
+                }),
+                ("Assets/Genesis/Screens/VolcanicRift.prefab", new[] {
+                    new Vector2(-1.35f,  3.50f), new Vector2(2.75f,  3.45f),
+                    new Vector2(-2.90f,  1.15f), new Vector2(1.85f,  1.00f),
+                    new Vector2(-2.05f, -1.30f), new Vector2(2.65f, -1.30f),
+                    new Vector2(-1.80f, -3.25f), new Vector2(2.15f, -3.25f),
+                }),
+                ("Assets/Genesis/Screens/CrystalColony.prefab", new[] {
+                    new Vector2(-2.25f,  3.55f), new Vector2(2.45f,  3.45f),
+                    new Vector2(-1.60f,  1.55f), new Vector2(2.90f,  0.70f),
+                    new Vector2(-2.85f, -1.35f), new Vector2(1.90f, -1.30f),
+                    new Vector2(-1.85f, -3.15f), new Vector2(1.95f, -3.25f),
+                }),
+            };
+
+            int updated = 0;
+            foreach (var entry in layouts)
+            {
+                var root = PrefabUtility.LoadPrefabContents(entry.prefabPath);
+                try
+                {
+                    var screen = root.GetComponentInChildren<GenesisScreen>();
+                    if (!screen || screen.sockets == null || screen.sockets.Length != entry.slots.Length)
+                        throw new InvalidOperationException("Socket mismatch in " + entry.prefabPath);
+
+                    for (int i = 0; i < entry.slots.Length; i++)
+                    {
+                        screen.sockets[i].anchoredPosition = entry.slots[i] * 120f;
+                    }
+                    PrefabUtility.SaveAsPrefabAsset(root, entry.prefabPath);
+                    updated++;
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("Optimized 8 socket positions on " + updated + " battle biome prefabs.");
+        }
     }
 }
 #endif

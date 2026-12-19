@@ -113,3 +113,20 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
   - `VerifyBiomes()`: OK (Abisal W8 Won 12 hp / 104 kill, Volkanik W8 Won 12 hp / 104 kill, Kristal W8 Won 14 hp / 104 kill).
   - Performans (Windows Editor Play Mode, Volkanik Yarık): `BuyTime = 0,077 ms`, **`BuyGC = 0 B`**, `Sim120 avg = 0,005 ms`, `p95 = 0,009 ms`, **`SimGC = 0,0 B/tick`**, **`DrawCalls = 12`**.
   - Android Build Support ve gerçek cihaz testi bu aşamada ertelendi.
+
+
+## Biyom yuva yerleşimi, saldırı VFX hizalama ve Edit Mode rota/menzil Gizmos
+- **Gerçek kök nedenler:**
+  1. `VolcanicRift.prefab` ve `CrystalColony.prefab`, farklı rotalara sahip olmalarına rağmen `Battle.prefab`'ın eski sabit dış yuvalarını (`x = ±3,05`) paylaşıyordu. Özellikle **Volkanik Yarık Slot 0 (`-3,05, 3,55`)** başlangıç Silyum (`menzil = 2,60`) için **`2,80` birim uzaktaydı (`%0,0` ölü yuva)**.
+  2. `VFX_Tesla` ve `VFX_Spore` görselleri `+45°` köşegen yönlü olmasına rağmen yanlış açıyla (`+35°` / `+45°`) döndürülüyor, Tesla yıldırım köprüsü yerine kayan mermi gibi hareket ediyordu. Çarpma patlamaları (`vfxBurst`, `vfxFrost`, `vfxVenom`) mermi varmadan `t=0`'da patlıyor ve `AdvanceEffects` duraklatma/2× hızla uyumsuz `unscaledDeltaTime` kullanıyordu.
+- **Düzeltmeler:**
+  - `GenesisVisualSetup.cs` (`OptimizeBiomeSockets`): 3 biyomun 8'er yuva konumu rotalara göre dengelendi; oyun dengesi korunarak (`VerifyCombat` Run 1 `Lost W8 boss=54`, Run 2/3 `Won W8 hp=14`) tüm ölü yuvalar kaldırıldı (`DEAD_SOCKETS = 0`, Volkanik Slot 0 `%0 → %38,0` Silyum kapsama).
+  - `GenesisBattle.Visuals.cs` & `GenesisBattle.cs`: Tesla köprü olarak orta noktada `angle - 45°`, Spore `angle - 45°`, gecikmeli çarpma efektleri (`delay`), savaş hızına/duraklatmaya senkron `fxDt`, `Release`/`Rent` tam havuz sıfırlaması.
+  - `Editor/GenesisBoardGizmos.cs`: Yalnızca Edit Mode'da (build dışı) çalışan rota yön okları, çekirdek işareti, yuva mesafe etiketleri, ölü yuva kırmızı uyarısı ve seçilen yuvada Lv1 Silyum/Spor/Vesper menzil çemberleri.
+- **Doğrulama:**
+  - `ValidateScreensReport()`: **`13/13 screens, 403 nodes verified (3 board parity OK)`**.
+  - **`STRICT_TARGETING_72`**: **`72/72 passed`** (3 biyom × 8 yuva × 3 tür), görsel menzil çemberi farkı **`maxCircleDiff = 0,0000`**.
+  - `VerifySaveMigration()` ve `VerifyPortraits()`: **OK**.
+  - `VerifyCombat()`: **OK** (`0 Lost W3 hp 0 | 1 Lost W8 hp 0 boss 54 | 2/3 Won W8 hp 14`).
+  - `VerifyBiomes()`: **OK** (Abisal/Volkanik/Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
+  - 3 biyomdan gerçek Play Mode ekran görüntüsü alındı ve görsel olarak doğrulandı (geçici görüntüler temizlendi). Build Settings yalnızca `Genesis.unity` (`buildIndex 0`). Console: **0 hata, 0 script uyarısı**.
