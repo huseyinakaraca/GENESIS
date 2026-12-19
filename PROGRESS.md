@@ -82,8 +82,8 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 
 
 ## GENESIS_Visuals entegrasyonu ve Edit Mode Görsel Galerisi
-- Yedek: `Backups/Genesis-before-visuals.zip` (8,72 MB). Masaüstündeki orijinal klasör ve `Assets/Genesis/ArtSources` değiştirilmedi.
-- Kaynak: `C:\Users\karaca48\OneDrive\Desktop\GENESIS_Visuals` — toplam 78 dosya (74 `.png` uzantılı + 4 `.webp`; **tamamı WebP kodluydu**).
+- Yedek: `Backups/Genesis-before-visuals.zip` (8,72 MB). Orijinal `GENESIS_Visuals` kaynak klasörü ve `Assets/Genesis/ArtSources` değiştirilmedi.
+- Kaynak: `C:\Unity_HUB\GENESIS\GENESIS_Visuals\` (eski masaüstü konumundan taşındı) — toplam 78 dosya (74 `.png` uzantılı + 4 `.webp`; **tamamı WebP kodluydu**).
 - Dönüşüm & Optimizasyon: WIC ile 78/78 gerçek PNG üretildi (`BadPNG=0`), 57 canlı görselinde kenar gürültüsü temizlendi ve %6 boşlukla kare merkezlendi, 12 VFX siyah arka plandan alpha+additive'e ayrıldı. `Assets/Genesis/Art/Runtime/` (48 aktif sprite, Android `ASTC_6x6`, 2 SpriteAtlas: `Genesis_Creatures.spriteatlasv2` ve `Genesis_VFX.spriteatlasv2`) ve `Assets/Genesis/Art/GalleryOnly/` (30 alternatif/gelecek sprite, build dışı) ayrıldı.
 - Seçimler: Biyomlar `BG_Abyss_01`, `BG_Volcanic_01`, `BG_Crystal_03`; bosslar `Boss_Abyss_Leviathan`, `Boss_Volcanic`, `Boss_Crystal` (`Boss_Abyss.webp` kırmızı/volkanik olduğu için yanlış isimlendirilmiş olarak galeriye alındı).
 - Yeni kodlar: `GenesisVisualCatalog.cs`, `GenesisBioAnimator.cs` (Play + Edit Mode canlı organik animasyon), `GenesisBattle.Visuals.cs` (havuzlu additive VFX, seviye haleleri, biyom düşman/boss bağlama), `GenesisGalleryVfxPreview.cs` (Edit Mode ParticleSystem önizlemesi), `Editor/GenesisVisualSetup.cs`. Mevcut denge, ekonomi, dalga ve kayıt şeması değiştirilmedi.
@@ -212,3 +212,9 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
   - Android Build Support kurulu değil; gerçek Android cihaz build ve performans testi ertelendi.
   - Console'da 0 derleme/script hatası veya uyarısı; Play Mode'da 2 adet `The referenced script (Unknown) on this Behaviour is missing!` mesajı gözlendi.
   - Mevcut müzik/SFX prosedüreldir; yayın öncesi profesyonel ses dosyaları eklenebilir.
+
+
+## GENESIS_Visuals klasörünün proje köküne taşınması
+- Masaüstündeki orijinal `GENESIS_Visuals` klasörü proje kökündeki `C:\Unity_HUB\GENESIS\GENESIS_Visuals` konumuna (`Assets/` dışına) güvenli şekilde taşındı.
+- **Doğrulama:** 78/78 orijinal dosya (`74` `.png` + `4` `.webp`, toplam `56.314.266` bayt) kopyalama sonrası dosya bazlı SHA-256 doğrulamasından (`78/78` eşleşme, `0` uyuşmazlık) geçirildikten sonra eski masaüstü klasörü kaldırıldı ve hedef tekrar doğrulandı.
+- **Unity ve Git:** `Assets/` altındaki aktif sprite, atlas, sahne ve prefab bağlantıları değiştirilmedi; eski masaüstü yolunu kullanan kod/script bulunmadı, `PROGRESS.md` güncellendi. Kaynak görsellerin yerel Git deposunu büyütmemesi için `.gitignore` dosyasına `GENESIS_Visuals/` eklendi ve `git check-ignore` / `git status` ile doğrulandı.
