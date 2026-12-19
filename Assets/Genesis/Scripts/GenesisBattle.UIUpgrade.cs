@@ -145,7 +145,7 @@ namespace Genesis
             if (!barParent) return;
             ClearDynamicChild(barParent, "DeckSwitcher");
 
-            var bg = UiBox("DeckSwitcher", barParent, new Vector2(394f, -598f), new Vector2(252f, 62f), bioTeal, true, true);
+            var bg = UiBox("DeckSwitcher", barParent, new Vector2(386f, -598f), new Vector2(222f, 76f), bioTeal, true, true);
             deckSwitchGo = bg.gameObject;
             deckSwitchBg = bg;
             GetOrAdd<TouchValve>(bg.gameObject);
@@ -161,8 +161,8 @@ namespace Genesis
                 UpdateHUD();
             });
 
-            deckSwitchIcon = UiIconImg("Icon", bg.transform, 12, new Vector2(-88f, 0f), 34f, mint);
-            deckSwitchLabel = UiText("Label", bg.transform, "", new Vector2(18f, 0f), new Vector2(186f, 52f), 25, white, TextAnchor.MiddleCenter, false);
+            deckSwitchIcon = UiIconImg("Icon", bg.transform, 12, new Vector2(-75f, 0f), 31f, mint);
+            deckSwitchLabel = UiText("Label", bg.transform, "", new Vector2(18f, 0f), new Vector2(155f, 52f), 25, white, TextAnchor.MiddleCenter, false);
             deckSwitchLabel.resizeTextForBestFit = true;
             deckSwitchLabel.resizeTextMinSize = 18;
             deckSwitchLabel.resizeTextMaxSize = 26;
@@ -191,7 +191,7 @@ namespace Genesis
                         deckSwitchLabel.color = deckPage == 0 ? white : gold;
                     }
                     if (deckSwitchBg)
-                        deckSwitchBg.color = deckPage == 0 ? new Color(0.14f, 0.42f, 0.47f, 0.96f) : new Color(0.46f, 0.34f, 0.14f, 0.96f);
+                        deckSwitchBg.color = deckPage == 0 ? new Color(.15f,.30f,.34f,1f) : new Color(.35f,.28f,.17f,1f);
                     if (deckSwitchIcon)
                         deckSwitchIcon.color = deckPage == 0 ? mint : gold;
                 }
@@ -203,7 +203,7 @@ namespace Genesis
                 if (showSwitcher)
                 {
                     hr.anchoredPosition = new Vector2(-128f, -598f);
-                    hr.sizeDelta = new Vector2(746f, 48f);
+                    hr.sizeDelta = new Vector2(714f, 48f);
                     hintLine.alignment = TextAnchor.MiddleLeft;
                 }
                 else
@@ -226,8 +226,6 @@ namespace Genesis
                 if (j < cards.Length && cards[j])
                 {
                     Visible(cards[j], showCard);
-                    if (showCard)
-                        cards[j].color = buying == specIdx ? Color.white : new Color(0.56f, 0.74f, 0.88f);
                 }
                 if (j < titles.Length && titles[j])
                 {
@@ -334,7 +332,7 @@ namespace Genesis
                 er.anchoredPosition = new Vector2(238f, -686f);
                 er.sizeDelta = new Vector2(447f, 110f);
                 var el = evolveButton.GetComponentInChildren<Text>(true);
-                if (el) ApplyBioTextStyle(el, true);
+                if (el) ApplyBioTextStyle(el, false);
             }
 
             if (recycleBtnGo)
@@ -355,7 +353,7 @@ namespace Genesis
                 }
                 else
                 {
-                    recycleBtnBg.color = new Color(0.16f, 0.36f, 0.42f, 0.96f);
+                    recycleBtnBg.color = new Color(.14f,.27f,.32f,1f);
                     if (recycleBtnIcon) recycleBtnIcon.color = mint;
                     if (recycleBtnText)
                     {

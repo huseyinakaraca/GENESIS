@@ -8,7 +8,7 @@ namespace Genesis {
     readonly float[] cardWarn=new float[3];
     readonly Vector2[] cardBasePos=new Vector2[3];
     Text[] costs=new Text[3];Image waveFill,hpFill,bossFill,ghost;
-    Text toast,bossName;
+    Text toast,bossName,battleCoreValue;
     string note;
     AudioClip[] sounds=new AudioClip[4];
     void MakeSounds(){
@@ -51,7 +51,7 @@ namespace Genesis {
     Image Meter(float x,float y,float w,float h,Color c){
         var track=Box(content,new Vector2(x,y),new Vector2(w,h),edge);
         var a=Box(track.transform,Vector2.zero,new Vector2(w,h),c);
-        a.rectTransform.pivot=new Vector2(0,.5f);a.rectTransform.anchoredPosition=new Vector2(-w/2,0);
+        if(!binding){a.rectTransform.pivot=new Vector2(0,.5f);a.rectTransform.anchoredPosition=new Vector2(-w/2,0);}
         return a;
     }
     void Fill(Image a,float value){a.rectTransform.localScale=new Vector3(Mathf.Clamp01(value),1,1);}
@@ -100,8 +100,14 @@ namespace Genesis {
     void UpdateHUD(){
         if(!status || !hpFill || !status.gameObject.activeInHierarchy)return;
         status.text=endlessMode?(L("DALGA  ","WAVE  ")+wave+" ∞"):(L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves);
-        resources.text=dna>=Cap?dna+L(" DOLU"," FULL"):dna+" DNA";
-        countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):(waveActive?L("Çekirdek  ","Core  ")+hp+(shield>0?"  +"+shield:""):L("Yeni dalga  ","Next wave  ")+Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer))+" s");
+        resources.text=dna+" DNA"+(dna>=Cap?L(" · DOLU"," · FULL"):"");
+        countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):
+            waveActive?L("Dalga ilerliyor","Wave in progress"):
+            L("Yeni dalga  ","Next wave  ")+Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer))+" s";
+        int maxHealth=coreHealth+GetUpgradeLevel(0)*2;
+        if(battleCoreValue)
+            battleCoreValue.text=L("ÇEKİRDEK  ","CORE  ")+Mathf.Max(0,hp)+" / "+maxHealth+(shield>0?"  +"+shield:"");
+
         for(int i=0;i<3;i++) ApplyCardAffordabilityVisual(i);
         Fill(hpFill,(float)hp/(coreHealth+GetUpgradeLevel(0)*2));
     }
@@ -114,7 +120,7 @@ namespace Genesis {
         if(titles[i]) titles[i].color=afford?white:new Color(.66f,.72f,.76f,.85f);
         if(portraits[i]) portraits[i].color=afford?Color.white:new Color(.48f,.52f,.58f,.78f);
         if(cardWarn[i]<=0f)
-            cards[i].color=buying==sid?Color.white:afford?new Color(.48f,.66f,.8f,1f):new Color(.24f,.30f,.36f,.72f);
+            cards[i].color=buying==sid?new Color(.25f,.47f,.43f,1f):afford?new Color(.16f,.29f,.33f,1f):new Color(.12f,.19f,.24f,.86f);
     }
     readonly Text[] levels=new Text[8];
     readonly Image[] badges=new Image[8], cards=new Image[3], portraits=new Image[3];
@@ -131,7 +137,7 @@ namespace Genesis {
         ActionKey("",5,420,850,160,138,()=>{phase=Phase.Paused;uiDirty=true;});
         countdown=Title("",736,31,mint,-330,386);
         countdown.resizeTextForBestFit=true;countdown.resizeTextMinSize=20;countdown.resizeTextMaxSize=31;
-        hpFill=Meter(167,736,605,19,mint);waveFill=Meter(0,673,1080,9,gold);
+        hpFill=Meter(-246,724,426,17,mint);waveFill=Meter(231,724,419,13,gold);
         bossName=Title(L("YIRTICI","PREDATOR"),555,31,gold,312,320);
         bossName.resizeTextForBestFit=true;bossName.resizeTextMinSize=20;bossName.resizeTextMaxSize=31;
         bossFill=Meter(315,518,281,16,new Color(1,.4f,.37f));

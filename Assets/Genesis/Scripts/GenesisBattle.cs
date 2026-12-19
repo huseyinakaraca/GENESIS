@@ -659,7 +659,7 @@ namespace Genesis
             if(Input.GetMouseButtonDown(0)) { pressed=true; pos=Input.mousePosition; }
 #endif
             if(!pressed || panel!="" || pos.y<cam.pixelRect.y+cam.pixelHeight*.216f || pos.y>cam.pixelRect.y+cam.pixelHeight*.85f) return;
-            if(!cam.pixelRect.Contains(pos)) return;
+            if(!cam.pixelRect.Contains(pos) || IsAbilityHudPress(pos)) return;
             Vector3 p=cam.ScreenToWorldPoint(new Vector3(pos.x,pos.y,10));
             if(targetingAbility>=0){CastAbilityAt(targetingAbility,p);return;}
             for(int i=0;i<Slots.Length;i++) if(Vector2.Distance(p,Slots[i])<.72f) { SelectSlot(i); break; }

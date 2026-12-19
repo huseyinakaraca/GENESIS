@@ -264,3 +264,9 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Mevcut logo, biyom arka planı ve hareketli çekirdek yeniden yerleştirildi. Ana eylem belirginleştirildi. Altı düğme, simgeler, ince kenar çizgisi ve ilerleme bilgileri ortak bir konsolda toplandı.
 - Başarımlar ve Ansiklopedi düğmeleri ile ödül noktası MainMenu prefabına taşındı. Prefab Mode ve MainMenu sayfa sahnesinde düzenlenebilirler. Değişiklikler ana menüyle sınırlı.
 - Edit Mode ve Play Mode görüntüleri Captures/MainMenu_Premium_EditMode.png ve Captures/MainMenu_Premium.png dosyalarına kaydedildi. Altı düğmenin Türkçe ve İngilizce geçişleri çalıştı (12/12). Ekran bağları 15/15 doğrulandı ve Console’da hata/uyarı görülmedi. Oyuncu kaydı değişmedi.
+
+## Savaş HUD görsel düzeni
+- Ana menünün koyu lacivert panelleri, turkuaz ve altın vurguları savaş arayüzüne uygulandı. DNA, çekirdek canı, dalga ve Biyo-Enerji ayrı okunuyor. Üst ve alt panel mevcut sınırlarını koruyor.
+- Üç savaş prefabında kartlar ve yetenek kontrolleri Edit Mode’da düzenlenebilir. Yeteneklerin dokunma alanı genişletildi. Düğme basışı sahaya hedefleme olarak gitmiyor. Bekleme süresinde maliyet yazısının yerini sayaç alıyor.
+- Var olan referans ve metin önbellekleri korunuyor. VerifyAbilities geçti. Üç biyomda 12 yetenek dokunma alanı, hedefleme, deste geçişi ve sayaç görünürlüğü Play Mode’da doğrulandı. 15 ekran bağı Edit Mode’da geçti. Console’da hata veya uyarı görülmedi.
+- Görüntüler Captures/Battle_Premium.png ve Captures/Battle_Premium_EditMode.png dosyalarında.

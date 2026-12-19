@@ -9,12 +9,14 @@ namespace Genesis
         // ---- Dynamic Ability Bar refs ----
         GameObject abilityBarGo;
         RectTransform energyFillRect;
+        readonly RectTransform[] abilityHitRects = new RectTransform[AbilityCount];
         Text energyValueText;
         readonly Image[] abilityBtnBg = new Image[AbilityCount];
         readonly Image[] abilityBtnIcon = new Image[AbilityCount];
         readonly Image[] abilityReadyGlow = new Image[AbilityCount];
         readonly Text[] abilityCdText = new Text[AbilityCount];
         readonly Text[] abilityCostText = new Text[AbilityCount];
+        readonly GameObject[] abilityCostObjects = new GameObject[AbilityCount];
         readonly GameObject[] abilityGlowObjects = new GameObject[AbilityCount];
         readonly GameObject[] abilityCooldownObjects = new GameObject[AbilityCount];
         readonly GameObject[] abilityCooldownLabels = new GameObject[AbilityCount];
@@ -98,81 +100,65 @@ namespace Genesis
 
         public void BuildAbilityBar(Transform barParent)
         {
-            if (!barParent) return;
-            ClearDynamicChild(barParent, "DynamicAbilityBar");
-            ClearDynamicChild(barParent, "DynamicTargetHint");
+            var view = barParent.GetComponent<GenesisAbilityHudView>();
+            battleCoreValue = view ? view.coreValue : null;
+            if (!view || view.slots == null || view.slots.Length != AbilityCount) return;
 
-            var root = UiRect("DynamicAbilityBar", barParent, Vector2.zero, new Vector2(1080f, 1920f));
-            abilityBarGo = root.gameObject;
+            abilityBarGo = view.abilityBar;
+            energyFillRect = view.energyFill;
+            energyValueText = view.energyValue;
+            view.energyCaption.text = L("BİYO-ENERJİ", "BIO-ENERGY");
+            targetHintGo = view.targetHint;
+            targetHintText = view.targetText;
             PrepareAbilityLabels();
-
-            // Compact Bio-Energy bar centered cleanly above the bottom divider (leaves Core Nucleus & divider line clear)
-            var energyTrack = UiBox("EnergyTrack", root, new Vector2(0f, -542f), new Vector2(360f, 34f), new Color(0.03f, 0.08f, 0.13f, 0.96f), false, true);
-            energyFillRect = UiBox("EnergyFill", energyTrack.transform, new Vector2(-170f, 0f), new Vector2(340f, 22f), bioEnergy, false, false).rectTransform;
-            energyFillRect.pivot = new Vector2(0f, 0.5f);
-            energyFillRect.anchoredPosition = new Vector2(-170f, 0f);
-            energyValueText = UiText("EnergyText", energyTrack.transform, "40 / 100", Vector2.zero, new Vector2(340f, 30f), 19, Color.white, TextAnchor.MiddleCenter, true);
-            energyValueText.resizeTextForBestFit = true;
-            energyValueText.resizeTextMinSize = 15;
-            energyValueText.resizeTextMaxSize = 20;
-
-            // 4 sleek ability buttons flanking the Core Nucleus (2 left, 2 right)
-            float[] xs = { -454f, -334f, 334f, 454f };
-
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < AbilityCount; i++)
             {
                 int id = i;
-                // Ready glow border behind button
-                abilityReadyGlow[i] = UiBox("Glow_" + i, root, new Vector2(xs[i], -506f), new Vector2(114f, 78f),
-                    new Color(abilityTints[i].r, abilityTints[i].g, abilityTints[i].b, 0.42f), false, true);
-
-                abilityGlowObjects[i] = abilityReadyGlow[i].gameObject;
-
-                var bg = UiBox("Ability_" + i, root, new Vector2(xs[i], -506f), new Vector2(106f, 70f), bioSlate, true, true);
-                abilityBtnBg[i] = bg;
-                GetOrAdd<TouchValve>(bg.gameObject);
-                var btn = GetOrAdd<Button>(bg.gameObject);
-                btn.targetGraphic = bg;
-                btn.onClick.AddListener(() =>
-                {
-                    if (phase != Phase.Battle || panel != "") return;
-                    bool acted = BeginOrCastAbility(id);
-                    if (!acted)
-                    {
-                        PlaySfx(SfxEvent.UiClick);
-                        if (AbilityCooldownRemaining(id) > 0f)
-                            Notify(L("Beklemede: ", "Cooldown: ") + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + " s");
-                        else if (abilityEnergy < AbilityCost(id))
-                            Notify(L("Yetersiz Biyo-Enerji", "Not enough Bio-Energy"));
-                    }
-                    else if (!AbilityRequiresTarget(id))
-                    {
-                        UpdateHUD();
-                    }
-                    SyncAbilityBar();
-                });
-
-                abilityBtnIcon[i] = UiAbilityIconImg("Icon", bg.transform, i, new Vector2(-18f, 4f), 42f, abilityTints[i]);
-
-                abilityCostText[i] = UiText("Cost", bg.transform, AbilityCost(i).ToString(), new Vector2(26f, 4f), new Vector2(46f, 32f), 20, gold, TextAnchor.MiddleCenter, false);
-
-                // Cooldown overlay curtain (drains smoothly top-to-bottom)
-                var overlay = UiBox("CD", bg.transform, new Vector2(0f, -35f), new Vector2(106f, 70f), new Color(0.01f, 0.03f, 0.06f, 0.78f), false, false);
-                abilityCooldownObjects[i] = overlay.gameObject;
-                abilityCooldownRects[i] = overlay.rectTransform;
-                abilityCooldownRects[i].pivot = new Vector2(0.5f, 0f);
-                abilityCooldownRects[i].anchoredPosition = new Vector2(0f, -35f);
-                abilityCdText[i] = UiText("CDText", bg.transform, "", Vector2.zero, new Vector2(100f, 52f), 24, Color.white, TextAnchor.MiddleCenter, false);
-                abilityCooldownLabels[i] = abilityCdText[i].gameObject;
+                var slot = view.slots[i];
+                abilityBtnBg[i] = slot.surface;
+                abilityBtnIcon[i] = slot.icon;
+                abilityCostText[i] = slot.cost;
+                abilityCostObjects[i] = slot.cost.gameObject;
+                slot.cost.text = AbilityCost(i).ToString();
+                abilityReadyGlow[i] = slot.readyGlow;
+                abilityGlowObjects[i] = slot.readyGlow.gameObject;
+                abilityCooldownRects[i] = slot.cooldown.rectTransform;
+                abilityCooldownObjects[i] = slot.cooldown.gameObject;
+                abilityCdText[i] = slot.seconds;
+                abilityCooldownLabels[i] = slot.seconds.gameObject;
+                abilityHitRects[i] = (RectTransform)slot.button.transform;
+                GetOrAdd<TouchValve>(slot.button.gameObject);
+                slot.button.onClick.AddListener(() => PressBattleAbility(id));
             }
-
-            // Floating target-mode hint pill (shown only while player aims BioPulse / ChronoSpore)
-            var hintPill = UiBox("DynamicTargetHint", barParent, new Vector2(0f, 608f), new Vector2(720f, 54f), new Color(0.06f, 0.22f, 0.28f, 0.94f), false, true);
-            targetHintGo = hintPill.gameObject;
-            targetHintText = UiText("Text", hintPill.transform, "", Vector2.zero, new Vector2(690f, 44f), 25, bioEnergy, TextAnchor.MiddleCenter, true);
-            targetHintGo.SetActive(false);
-
             SyncAbilityBar();
+        }
+
+        void PressBattleAbility(int id)
+        {
+            if (phase != Phase.Battle || panel != "") return;
+            bool acted = BeginOrCastAbility(id);
+            if (!acted)
+            {
+                PlaySfx(SfxEvent.UiClick);
+                if (AbilityCooldownRemaining(id) > 0f)
+                    Notify(L("Beklemede: ", "Cooldown: ") + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + " s");
+                else if (abilityEnergy < AbilityCost(id))
+                    Notify(L("Yetersiz Biyo-Enerji", "Not enough Bio-Energy"));
+            }
+            else if (!AbilityRequiresTarget(id))
+            {
+                UpdateHUD();
+            }
+            SyncAbilityBar();
+        }
+
+        bool IsAbilityHudPress(Vector2 position)
+        {
+            if (!abilityBarGo || !abilityBarGo.activeInHierarchy) return false;
+            foreach (var rect in abilityHitRects)
+                if (RectTransformUtility.RectangleContainsScreenPoint(rect, position))
+                    return true;
+            return false;
         }
 
         public void SyncAbilityBar()
@@ -212,18 +198,19 @@ namespace Genesis
 
                 SetAbilityVisible(abilityGlowObjects[i], ready || targeting);
                 if (targeting)
-                    abilityReadyGlow[i].color = new Color(1f, 0.84f, 0.28f, 0.55f + 0.35f * pulseGlow);
+                    abilityReadyGlow[i].color = new Color(1f, 0.84f, 0.28f, 0.38f + 0.25f * pulseGlow);
                 else if (ready)
-                    abilityReadyGlow[i].color = new Color(tint.r, tint.g, tint.b, 0.26f + 0.24f * pulseGlow);
+                    abilityReadyGlow[i].color = new Color(tint.r, tint.g, tint.b, 0.18f + 0.16f * pulseGlow);
 
                 abilityBtnBg[i].color = targeting
                     ? new Color(0.32f, 0.28f, 0.08f, 0.96f)
-                    : ready ? Color.Lerp(bioSlate, tint, 0.24f) : bioLocked;
+                    : ready ? Color.Lerp(bioSlate, tint, 0.19f) : new Color(.075f,.13f,.18f,1f);
                 abilityBtnIcon[i].color = targeting ? gold : ready ? tint : new Color(0.45f, 0.56f, 0.62f, 0.72f);
 
                 bool onCooldown = cooldown > .05f;
                 SetAbilityVisible(abilityCooldownObjects[i], onCooldown);
                 SetAbilityVisible(abilityCooldownLabels[i], onCooldown);
+                SetAbilityVisible(abilityCostObjects[i], !onCooldown);
                 if (!onCooldown) continue;
 
                 float baseCooldown = Mathf.Max(.1f, AbilityBaseCooldown(i));
@@ -263,7 +250,7 @@ namespace Genesis
                 cooldownLabels = new string[maxCooldown + 1];
                 for (int i = 0; i < cooldownLabels.Length; i++) cooldownLabels[i] = i + "s";
 
-                abilityTints = new[] { bioEnergy, new Color(0.56f, 0.88f, 1f), mint, bioGreen };
+                abilityTints = new[] { bioEnergy, new Color(0.55f, 0.79f, 0.91f), new Color(.56f,.83f,.74f), new Color(.74f,.83f,.54f) };
             }
             string hint = "  ·  " + L("Hedef için sahaya dokun", "Tap the arena to cast");
             for (int i = 0; i < AbilityCount; i++)
