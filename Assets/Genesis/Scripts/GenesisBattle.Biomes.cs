@@ -5,8 +5,7 @@ namespace Genesis {
  public sealed partial class GenesisBattle {
     GenesisScreen originalBoard;
     int region,kills,merges,adaptations;
-    LineRenderer stream,filament;
-    readonly LineRenderer[] banks=new LineRenderer[2];
+    Mesh channelMesh;
     readonly Transform[] niches=new Transform[8], rims=new Transform[8];
     readonly Transform[] flow=new Transform[6];
     Text rewardText;
@@ -70,23 +69,13 @@ namespace Genesis {
         StartBattle();
     }
     void ShapeCurrent(){
-        Color tint=battleView.channel.color;
-        tint.a*=.67f;stream.startColor=stream.endColor=tint;
-        stream.positionCount=filament.positionCount=path.Length;
-        tint.a=.30f;
-        var curve=new AnimationCurve();
-        for(int i=0;i<=10;i++)curve.AddKey(i*.1f,.89f+.12f*Mathf.Sin(i*1.73f));
-        stream.widthCurve=curve;
-        for(int j=0;j<2;j++){
-            var wall=banks[j];wall.startColor=wall.endColor=tint;wall.positionCount=path.Length;
-            wall.numCornerVertices=3;
+        Color tint = battleView.channel.color;
+        using (var ribbon = new VertexHelper())
+        {
+            GenesisChannel.BuildRibbon(path, tint, 1f, ribbon);
+            ribbon.FillMesh(channelMesh);
         }
-        for(int i=0;i<path.Length;i++){
-            float t=(float)i/(path.Length-1);
-            Vector2 n=Vector2.Perpendicular((path[Mathf.Min(i+1,path.Length-1)]-path[Mathf.Max(0,i-1)]).normalized);
-            stream.SetPosition(i,path[i]);filament.SetPosition(i,path[i]+n*.055f*Mathf.Sin(t*32));
-            for(int j=0;j<2;j++)banks[j].SetPosition(i,path[i]+n*(2*j-1)*(.36f*curve.Evaluate(t)+.021f*Mathf.Cos(t*51+j)));
-        }
+        tint.a = .30f;
         for(int i=0;i<flow.Length;i++){
             if(!flow[i])flow[i]=Art("Current",glow,Vector2.zero,-2,world.transform).transform;
             flow[i].localScale=Vector3.one*(.13f+.045f*(i%3));flow[i].GetComponent<SpriteRenderer>().color=tint;

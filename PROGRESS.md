@@ -243,3 +243,8 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Seçili savunma canlısının alanı en fazla %2,5 dolgu opaklığıyla gösterilir. Çift parlak halka yerine kalınlığı hafifçe değişen tek bir ince biyolojik çember kullanılır.
 - Genesis Colony üzerindeki Range Indicator grubunda dolgu opaklığı, çizgi kalınlığı ve çizgi opaklığı Edit Mode’da ayarlanabilir. Saldırı menzili hesabı ve ekran prefabları korunur.
 - Play Mode içinde ValidateScreens ve VerifyTargeting144 başarılı. Görsel çemberin yarıçapı ve merkez konumu 144 biyom, yuva ve tür kombinasyonunda doğrulandı. Düşmanlar ve kanal savaş görüntüsünde okunabilir kaldı. Console hata sorgusu boş döndü.
+
+## Savaş kanalı çizimi
+- Kristal Koloni, Abisal Akıntı ve Volkanik Yarık’ta ayrı çizgi katmanları ortak bir kanal yüzeyine dönüştürüldü. İç kıyı dar virajlarda katlanmayı önleyecek kadar daralıyor, kenarlar ve uçlar yumuşak geçişle sönüyor.
+- Kanalın Edit Mode önizlemesi aynı yüzey geometrisini kullanıyor. Rota örnekleme kodu, prefab koordinatları, savunma yuvaları ve denge değerleri korundu.
+- Play Mode’da üç biyomda kanal merkezi, rota, yuvalar ve üçgen yönleri doğrulandı. Üç savaş görüntüsü incelendi. Edit Mode’da üç prefabın kanal önizlemesi denetlendi. Unity Console hata sorgusu boş döndü.

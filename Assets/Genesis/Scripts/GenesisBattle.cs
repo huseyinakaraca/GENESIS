@@ -281,22 +281,20 @@ namespace Genesis
         }
         void DrawRoute()
         {
-            var go=new GameObject("Current channel"); go.transform.SetParent(world.transform);
-            var lr=go.AddComponent<LineRenderer>(); ConfigureLine(lr,.85f,battleView && battleView.channel ? battleView.channel.color : new Color(.16f,.65f,.63f,.18f),-35);
-            var tex=new Texture2D(4,64,TextureFormat.RGBA32,false);
-            for(int y=0;y<64;y++) for(int x=0;x<4;x++) tex.SetPixel(x,y,new Color(1,1,1,Mathf.Sin(y*Mathf.PI/63)));
-            tex.Apply(); tex.wrapMode=TextureWrapMode.Clamp;
-            var mat=new Material(lineMat); mat.mainTexture=tex; lr.sharedMaterial=mat;
-            stream=lr;lr.positionCount=path.Length;
-            for(int side=-1;side<=1;side+=2){
-                var wall=new GameObject("Capillary wall");wall.transform.SetParent(world.transform);
-                var w=wall.AddComponent<LineRenderer>();ConfigureLine(w,.048f,new Color(.16f,.78f,.71f,.28f),-33);banks[(side+1)/2]=w;w.positionCount=path.Length;
-                for(int i=0;i<path.Length;i++)w.SetPosition(i,path[i]+Vector2.Perpendicular((path[Mathf.Min(path.Length-1,i+1)]-path[Mathf.Max(0,i-1)]).normalized)*side*(.32f+.047f*Mathf.Sin(i*1.47f)));
-            }
-            for(int i=0;i<path.Length;i++) lr.SetPosition(i,path[i]);
-            var edge=new GameObject("Current filament"); edge.transform.SetParent(world.transform);
-            var l=edge.AddComponent<LineRenderer>(); ConfigureLine(l,.016f,new Color(.35f,.85f,.8f,.16f),-34);
-            filament=l;l.positionCount=path.Length; for(int i=0;i<path.Length;i++) l.SetPosition(i,path[i]);
+            var channel = new GameObject("Current channel", typeof(MeshFilter), typeof(MeshRenderer));
+            channel.transform.SetParent(world.transform, false);
+            channelMesh = new Mesh { name = "Battle channel ribbon" };
+            channel.GetComponent<MeshFilter>().sharedMesh = channelMesh;
+            if (!lineMat) lineMat = new Material(Shader.Find("Sprites/Default"));
+            var renderer = channel.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = lineMat;
+            renderer.sortingOrder = -35;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+        void OnDestroy()
+        {
+            if (channelMesh) Destroy(channelMesh);
         }
         void EnsureEventSystem()
         {
