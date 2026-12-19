@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2db1102b3f864ff47bcb9a5297b2a232, type: 3}
+  m_Name: GenesisVisualCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisVisualCatalog
+  abyssBg: {fileID: 21300000, guid: a41c93d644ec2d34ca52580104567ae5, type: 3}
+  volcanicBg: {fileID: 21300000, guid: 113f91d004169744fb361a4e5c3b8d1d, type: 3}
+  crystalBg: {fileID: 21300000, guid: f31a745c420c1c749baac95ba69171e2, type: 3}
+  abyssEnemies:
+  - {fileID: 21300000, guid: e92aed42aa9144f41a6745f4eb15bbf9, type: 3}
+  - {fileID: 21300000, guid: e8a5429d4a98c534fb53be32a3d8523f, type: 3}
+  - {fileID: 21300000, guid: 69315103bf94f1a4eb8ab896f8d5d86d, type: 3}
+  - {fileID: 21300000, guid: 746e9b40599cec845b4148a5f77ce108, type: 3}
+  volcanicEnemies:
+  - {fileID: 21300000, guid: 611ea07b3bcb4494fa4cafadedf41ef9, type: 3}
+  - {fileID: 21300000, guid: 4e6d755fc84f63d4182d9e6f4bbcbef7, type: 3}
+  - {fileID: 21300000, guid: 5f3805ea5f314a74c98616d1a21e4bee, type: 3}
+  - {fileID: 21300000, guid: 7b7e25a248b21b045925e5ec8f18fc2a, type: 3}
+  crystalEnemies:
+  - {fileID: 21300000, guid: cbbb85153164efe488f748eead0ec38b, type: 3}
+  - {fileID: 21300000, guid: 55dbe4208e104e74384c482333935112, type: 3}
+  - {fileID: 21300000, guid: ceba236597cda2b44bf7b5bc879803d8, type: 3}
+  - {fileID: 21300000, guid: 00aafd5891d92a54f8f2f180cfb14985, type: 3}
+  abyssBoss: {fileID: 21300000, guid: b5789218861e70a46b209c0e97a4de18, type: 3}
+  volcanicBoss: {fileID: 21300000, guid: df7209cc3bc2f48439e793424fc19c26, type: 3}
+  crystalBoss: {fileID: 21300000, guid: 5cf7e0d4c3bbbb34fae06dfc7e4af381, type: 3}
+  ciliumTiers:
+  - {fileID: 21300000, guid: 8c69ba6247b557f47b77be66e550212e, type: 3}
+  - {fileID: 21300000, guid: 9981f23775868864e8233fc8e2273a59, type: 3}
+  - {fileID: 21300000, guid: 87b76f955a347394fbcade2ea7acc761, type: 3}
+  - {fileID: 21300000, guid: c27317afde639944d837f013dbee2314, type: 3}
+  - {fileID: 21300000, guid: 770ca134050d88f49af17e502aea1b0e, type: 3}
+  sporeTiers:
+  - {fileID: 21300000, guid: 1afe23a9fddfc19438f3386208a0db02, type: 3}
+  - {fileID: 21300000, guid: 05c8cb57e28dff047b45d75a9ea9dfb2, type: 3}
+  - {fileID: 21300000, guid: 51a08cb97eccaab439c09d2e747a1912, type: 3}
+  - {fileID: 21300000, guid: 53854e5a68bbf7248a865bb855822eb8, type: 3}
+  - {fileID: 21300000, guid: 314ea9405994dd64ebee634976505487, type: 3}
+  vesperTiers:
+  - {fileID: 21300000, guid: 301834597a1192b4588c71a24274c161, type: 3}
+  - {fileID: 21300000, guid: 46e6fce8605a0e749a29cbc2a242990c, type: 3}
+  - {fileID: 21300000, guid: 3fcdf85808067994590f6b82c9964000, type: 3}
+  - {fileID: 21300000, guid: 8bbd470774c68ab45a4f23b1fd736ac2, type: 3}
+  - {fileID: 21300000, guid: 4f4e5d5228d9ec74cabe70dbebafcdfb, type: 3}
+  hybridMira: {fileID: 21300000, guid: c4072719eab7a254dbe576426ee3c390, type: 3}
+  hybridLumen: {fileID: 21300000, guid: baf36fd3cd94fc3478539ead99f1c523, type: 3}
+  hybridAster: {fileID: 21300000, guid: dedc6e337b8113e4890d2f67434392ab, type: 3}
+  vfxTesla: {fileID: 21300000, guid: 3d16e45ef62c1fe4dbffe02c9f190947, type: 3}
+  vfxSpore: {fileID: 21300000, guid: b035821b881e4d147994cb1f596d64bd, type: 3}
+  vfxFrost: {fileID: 21300000, guid: 278baf1d9ae0ea046ab5369742a49982, type: 3}
+  vfxBurst: {fileID: 21300000, guid: 57f3dcd93d0b4f349807e2e7f3ebc7ca, type: 3}
+  vfxVenom: {fileID: 21300000, guid: 4247c2e6c850d0a4d83a764a24bb6b2e, type: 3}
+  vfxGuardian: {fileID: 21300000, guid: f21a607078b31ad40ab52236d6b0ab58, type: 3}
+  vfxSpawn: {fileID: 21300000, guid: f673a3d07f7d0eb4f8113c25fe096a17, type: 3}
+  vfxFusion: {fileID: 21300000, guid: 6defef1fe0399bf409a786e52f457390, type: 3}
+  vfxEvolution: {fileID: 21300000, guid: 9aeb9a338187f7b4a8d40a3df4ee535a, type: 3}
+  vfxApexEvolution: {fileID: 21300000, guid: 0167caf5a60891641babd2905309d8f0, type: 3}
+  vfxMutation: {fileID: 21300000, guid: 1819dede20a79d4408fa8a9fc733bb37, type: 3}
+  vfxDissolve: {fileID: 21300000, guid: 665462b681a34da48af46b089cb744bb, type: 3}
+  vfxAdditiveMaterial: {fileID: 2100000, guid: d822740fc5219ec4c8f6b7c5f1f24c63, type: 2}

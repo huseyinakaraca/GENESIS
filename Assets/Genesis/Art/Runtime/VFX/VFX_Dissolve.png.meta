@@ -1,0 +1,1029 @@
+fileFormatVersion: 2
+guid: 665462b681a34da48af46b089cb744bb
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7039435909383841992
+    second: VFX_Dissolve_0
+  - first:
+      213: 8139519396700284314
+    second: VFX_Dissolve_1
+  - first:
+      213: -6719738696255445446
+    second: VFX_Dissolve_2
+  - first:
+      213: -2200506323854307407
+    second: VFX_Dissolve_3
+  - first:
+      213: -4649156581632573641
+    second: VFX_Dissolve_4
+  - first:
+      213: 636305319906316108
+    second: VFX_Dissolve_5
+  - first:
+      213: -3019449473854045776
+    second: VFX_Dissolve_6
+  - first:
+      213: 7731573080386012498
+    second: VFX_Dissolve_7
+  - first:
+      213: 8037676905589205773
+    second: VFX_Dissolve_8
+  - first:
+      213: 4480690757040354247
+    second: VFX_Dissolve_9
+  - first:
+      213: -3815444665025848572
+    second: VFX_Dissolve_10
+  - first:
+      213: -450435209396652381
+    second: VFX_Dissolve_11
+  - first:
+      213: 1534513091041650751
+    second: VFX_Dissolve_12
+  - first:
+      213: 4533985030598004867
+    second: VFX_Dissolve_13
+  - first:
+      213: -5201815290340428615
+    second: VFX_Dissolve_14
+  - first:
+      213: -246543225812250881
+    second: VFX_Dissolve_15
+  - first:
+      213: -3110138927872840973
+    second: VFX_Dissolve_16
+  - first:
+      213: 7076209702688906941
+    second: VFX_Dissolve_17
+  - first:
+      213: 4242299967444204160
+    second: VFX_Dissolve_18
+  - first:
+      213: 6436532794393867623
+    second: VFX_Dissolve_19
+  - first:
+      213: 1931151738557902402
+    second: VFX_Dissolve_20
+  - first:
+      213: 5626258764803536630
+    second: VFX_Dissolve_21
+  - first:
+      213: 246461026095071177
+    second: VFX_Dissolve_22
+  - first:
+      213: 4534062455844384726
+    second: VFX_Dissolve_23
+  - first:
+      213: -828342731328823322
+    second: VFX_Dissolve_24
+  - first:
+      213: -9104815271257999166
+    second: VFX_Dissolve_25
+  - first:
+      213: -153590471123221692
+    second: VFX_Dissolve_26
+  - first:
+      213: 408012626713879516
+    second: VFX_Dissolve_27
+  - first:
+      213: 4060015482128207456
+    second: VFX_Dissolve_28
+  - first:
+      213: -3990394120226411727
+    second: VFX_Dissolve_29
+  - first:
+      213: 5204479106013261125
+    second: VFX_Dissolve_30
+  - first:
+      213: 3124533184716235599
+    second: VFX_Dissolve_31
+  - first:
+      213: 1165799422156665508
+    second: VFX_Dissolve_32
+  - first:
+      213: 7215990231324467721
+    second: VFX_Dissolve_33
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1024
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 256
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 256
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Dissolve_0
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 941
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c8e3fdb9a911b160800000000000000
+      internalID: 7039435909383841992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_1
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 905
+        width: 128
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a95e8ba24c165f070800000000000000
+      internalID: 8139519396700284314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_2
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 101
+        width: 848
+        height: 838
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a366f3a2241beb2a0800000000000000
+      internalID: -6719738696255445446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_3
+      rect:
+        serializedVersion: 2
+        x: 586
+        y: 922
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bfc9a0482b3671e0800000000000000
+      internalID: -2200506323854307407
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_4
+      rect:
+        serializedVersion: 2
+        x: 649
+        y: 921
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73ffe96a8b0ea7fb0800000000000000
+      internalID: -4649156581632573641
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_5
+      rect:
+        serializedVersion: 2
+        x: 672
+        y: 919
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c4f05b1315c94d800800000000000000
+      internalID: 636305319906316108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_6
+      rect:
+        serializedVersion: 2
+        x: 684
+        y: 899
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b180b583b2c816d0800000000000000
+      internalID: -3019449473854045776
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_7
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 909
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2558163c0c01c4b60800000000000000
+      internalID: 7731573080386012498
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_8
+      rect:
+        serializedVersion: 2
+        x: 717
+        y: 908
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d0b61096f809b8f60800000000000000
+      internalID: 8037676905589205773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_9
+      rect:
+        serializedVersion: 2
+        x: 676
+        y: 890
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c334c9f08c9e2e30800000000000000
+      internalID: 4480690757040354247
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_10
+      rect:
+        serializedVersion: 2
+        x: 687
+        y: 878
+        width: 16
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40b99f0da41dc0bc0800000000000000
+      internalID: -3815444665025848572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_11
+      rect:
+        serializedVersion: 2
+        x: 700
+        y: 890
+        width: 23
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a67595409bbfb9f0800000000000000
+      internalID: -450435209396652381
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_12
+      rect:
+        serializedVersion: 2
+        x: 733
+        y: 898
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3869bea68fab4510800000000000000
+      internalID: 1534513091041650751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_13
+      rect:
+        serializedVersion: 2
+        x: 837
+        y: 891
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3809bbdfc53fbee30800000000000000
+      internalID: 4533985030598004867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_14
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 890
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b43018cd807fc7b0800000000000000
+      internalID: -5201815290340428615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_15
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 854
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffe8eab0e3a149cf0800000000000000
+      internalID: -246543225812250881
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_16
+      rect:
+        serializedVersion: 2
+        x: 924
+        y: 777
+        width: 8
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fa66029f1196d4d0800000000000000
+      internalID: -3110138927872840973
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_17
+      rect:
+        serializedVersion: 2
+        x: 917
+        y: 754
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbed1f4bb3fb33260800000000000000
+      internalID: 7076209702688906941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_18
+      rect:
+        serializedVersion: 2
+        x: 884
+        y: 727
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08ab92ef75dafda30800000000000000
+      internalID: 4242299967444204160
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_19
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 679
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 765bffa6978235950800000000000000
+      internalID: 6436532794393867623
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_20
+      rect:
+        serializedVersion: 2
+        x: 887
+        y: 677
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24e2f184644dcca10800000000000000
+      internalID: 1931151738557902402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_21
+      rect:
+        serializedVersion: 2
+        x: 894
+        y: 654
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6fa82998c741e40800000000000000
+      internalID: 5626258764803536630
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_22
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 639
+        width: 22
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9cfff575ffa9b6300800000000000000
+      internalID: 246461026095071177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_23
+      rect:
+        serializedVersion: 2
+        x: 931
+        y: 647
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6df2a06f7c93cee30800000000000000
+      internalID: 4534062455844384726
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_24
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 616
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ef5ed2bca22184f0800000000000000
+      internalID: -828342731328823322
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_25
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 602
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2c87d1b00c235a180800000000000000
+      internalID: -9104815271257999166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_26
+      rect:
+        serializedVersion: 2
+        x: 899
+        y: 570
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 443c0dfb7465eddf0800000000000000
+      internalID: -153590471123221692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_27
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 570
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd3a72f725d89a500800000000000000
+      internalID: 408012626713879516
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_28
+      rect:
+        serializedVersion: 2
+        x: 107
+        y: 519
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 06e86d2f192185830800000000000000
+      internalID: 4060015482128207456
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_29
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 486
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13be81e80b54f98c0800000000000000
+      internalID: -3990394120226411727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_30
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 477
+        width: 25
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54decd22c260a3840800000000000000
+      internalID: 5204479106013261125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_31
+      rect:
+        serializedVersion: 2
+        x: 915
+        y: 467
+        width: 13
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f436ee380629c5b20800000000000000
+      internalID: 3124533184716235599
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_32
+      rect:
+        serializedVersion: 2
+        x: 891
+        y: 448
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a2f005d560cd2010800000000000000
+      internalID: 1165799422156665508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Dissolve_33
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 405
+        width: 13
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 902a8c822e8542460800000000000000
+      internalID: 7215990231324467721
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Dissolve_0: 7039435909383841992
+      VFX_Dissolve_1: 8139519396700284314
+      VFX_Dissolve_10: -3815444665025848572
+      VFX_Dissolve_11: -450435209396652381
+      VFX_Dissolve_12: 1534513091041650751
+      VFX_Dissolve_13: 4533985030598004867
+      VFX_Dissolve_14: -5201815290340428615
+      VFX_Dissolve_15: -246543225812250881
+      VFX_Dissolve_16: -3110138927872840973
+      VFX_Dissolve_17: 7076209702688906941
+      VFX_Dissolve_18: 4242299967444204160
+      VFX_Dissolve_19: 6436532794393867623
+      VFX_Dissolve_2: -6719738696255445446
+      VFX_Dissolve_20: 1931151738557902402
+      VFX_Dissolve_21: 5626258764803536630
+      VFX_Dissolve_22: 246461026095071177
+      VFX_Dissolve_23: 4534062455844384726
+      VFX_Dissolve_24: -828342731328823322
+      VFX_Dissolve_25: -9104815271257999166
+      VFX_Dissolve_26: -153590471123221692
+      VFX_Dissolve_27: 408012626713879516
+      VFX_Dissolve_28: 4060015482128207456
+      VFX_Dissolve_29: -3990394120226411727
+      VFX_Dissolve_3: -2200506323854307407
+      VFX_Dissolve_30: 5204479106013261125
+      VFX_Dissolve_31: 3124533184716235599
+      VFX_Dissolve_32: 1165799422156665508
+      VFX_Dissolve_33: 7215990231324467721
+      VFX_Dissolve_4: -4649156581632573641
+      VFX_Dissolve_5: 636305319906316108
+      VFX_Dissolve_6: -3019449473854045776
+      VFX_Dissolve_7: 7731573080386012498
+      VFX_Dissolve_8: 8037676905589205773
+      VFX_Dissolve_9: 4480690757040354247
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

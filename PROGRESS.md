@@ -1,0 +1,96 @@
+# GENESIS ilerleme
+
+## İlk oynanabilir sürüm
+
+- Unity 6000.6.4f1 ve GENESIS editör bağlantısı doğrulandı.
+- İlk biyom, üç savunma türü, sekiz dalga ve son dalga boss tasarlandı.
+- DNA, yerleştirme, birleştirme, melezleşme, çekirdek ve sonuç ekranları eklendi.
+- Türkçe ve İngilizce arayüz, koleksiyon, ayarlar ve kalıcı çekirdek geliştirmesi eklendi.
+- Android hedef modülü mevcut editörde bulunamadı.
+
+Test sonuçları aşağıda güncellenecek.
+
+## GENESIS — Aşama 2 • 19 Aralık 2026
+
+Unity 6000.6.4f1, Renderer2D, Windows Editor ve RTX 4050 Laptop GPU üzerinde çalışıldı. Assets/Genesis/Genesis.unity sahnesi korundu. Değişiklik öncesi Assets, Packages, ProjectSettings ve iki proje notu Genesis-before.zip içine alındı.
+
+### Ölçümler
+
+Unity Profiler ve ProfilerRecorder ile Game View odakta, ilk dalgada üç savunma canlısıyla ölçüldü. Ana iş parçacığı, GPU, bellek ve GC için 310 karelik koşunun son 180 örneği kullanıldı. Editör ve bağlı MCP bu rakamlara dahildir. Ondalık KB ve GB kullanıldı.
+
+| Sürüm ve hız | Ana iş parçacığı ms | GPU Frame Time ms | GC KB/kare | Toplam kullanılan GB |
+| --- | ---: | ---: | ---: | ---: |
+| Önce 1× | 16,63 | 15,30 | 172,3 | 3,85 |
+| Önce 2× | 16,63 | 15,32 | 184,8 | 3,86 |
+| Havuz ve HUD düzenlemesi 1× | 16,64 | 15,40 | 165,9 | 3,92 |
+| Havuz ve HUD düzenlemesi 2× | 16,64 | 15,01 | 173,1 | 3,95 |
+| Son 1× | 16,62 | 15,38 | 181,2 | 4,38 |
+| Son 2× | 16,63 | 15,10 | 184,3 | 4,34 |
+
+Ham kare kayıtlarında ilk 120 karelik odaklı örnek 16,67 ms ve p95 17,23 ms verdi. Son 120 karede 1× ortalama 16,664 ms, p95 17,218 ms ve 2× ortalama 16,665 ms, p95 17,231 ms ölçüldü. İki örnek de yaklaşık 60 FPS. Son örneklerde GenesisBattle.Update ortalama 0,033 ve 0,034 ms, EditorLoop 15,28 ve 15,25 ms sürdü. EditorLoop bekleme de içerir. Odak dışındaki ilk örnekte 99,55 ms süren karenin 99,04 ms'si EditorLoop içindeydi. MCP tek başına ölçülmedi. Kayıt kapalı, sayaçlar açık 1× tekrarında 310 kare ortalaması 16,89 ms (59,2 FPS), GPU sayacı 4,36 ms oldu. Bu farklı koşul diğer GPU süreleriyle doğrudan kıyaslanmamalı.
+
+Görsel genişletmenin ara sürümünde 20,73 ve 19,42 ms ortalamalar ve 50,48 ve 47,13 ms p95 görüldü. Sonrasında 36 ayrı plankton nesnesi tek mesh üzerinde 48 parçacığa dönüştü. UnityStats anlık draw call sayısı eski sürümde 55, ara sürümde 83 ve 74, son sürümde 45 ve 36 oldu. Düşman sayısı ve ölçüm anı değişti. Batch sayacı ve ham GPU süresi sıfır döndü. GPU tablosu ProfilerRecorder sayacından alındı. GPU kullanım yüzdesi, overdraw oranı, oyun işleminin bağımsız belleği ve kalıcı 60 FPS doğrulanmadı. Son 1× GC ve editör belleği yükseldi. Uzun süreli cihaz profili gerekiyor.
+
+### Uygulama ve kullanım
+
+- Mevcut düşman havuzu korundu. Atış ve parlama efektleri 24 nesneli başlangıç havuzunu paylaşır. Öldürme ve dalga değişimleri HUD değerlerini günceller. Seçim ve ekran değişimlerinde arayüz hâlâ yeniden kuruluyor.
+- Kamera HDR ve MSAA kapalı. Kullanılmayan yönlü ışık kapalı. Mevcut URP 2D ayarlarında derinlik ve opak doku kopyaları zaten kapalıydı. Ortak UI atlası, yeniden dilimlenmiş canlı atlası, sıkıştırma ve mipmap düzenlemeleri uygulandı.
+- Menü bağımsız kompozisyon, özel logo ve hareketli organizmalar içerir. Kartı sürükle veya kart ile boş yuvaya sırayla dokun. Dolu canlıyı seçip eş seviyeli ikinci saf canlı ile birleştir. Üç farklı melez koleksiyonda açılır.
+- Seçilen canlı için savaş boyunca 25 DNA karşılığında altı daldan biri seçilebilir. Ana menüde dallar incelenebilir ve kalıcı çekirdek seviyesi geliştirilebilir. Müzik ve efektler ayrı açılıp kapanır. Titreşim isteğe bağlıdır.
+- Özgün sentezlenmiş kısa müzik döngüsü, sesler, biyolojik kanal, zarlar, saldırı geri bildirimi, boss girişi, sağlık ve dalga göstergeleri eklendi. Melezler katmanlı sprite kullanır. Animasyonlar dönüşüm, renk ve efekt tabanlıdır.
+
+### Testler ve sınırlar
+
+İlk koleksiyon derlemesinde eksik Rarity metodu nedeniyle iki CS0103 hatası vardı. Düzeltildi. İlk Profiler oturumu boştu ve bir kayıt kapalı denemesi Play Mode erken kapandığı için tamamlanmadı. Tekrarlar yukarıda. Son derleme ve Play Mode Console kontrolü sıfır hata verdi. Kaynak görseller taşındıktan sonra da test tekrarlandı.
+
+VerifyColony testi gerçek savaş simülasyonunu 0,05 saniyelik adımlarla çalıştırır. Başlangıç savunmasıyla 3. dalgada yenilgi, otomatik satın alımlarla 8. dalgada 15 canla zafer görüldü. Dolu yuva, bütçe, seviye birleştirme, üç melez ve dört temsilî güvenli alanın sınır hesabı denendi. Test sırasında kayıt yazımı engellendi. Ekran görüntüleri Play Mode'dan alındı ve dıştaki editör boşlukları kırpıldı.
+
+Her evrim etkisi ayrı ayrı sayısal olarak sınanmadı. Fiziksel dokunma, titreşim, tüm telefon oranlarında görsel yerleşim, uzun oturum, ses dengesi ve Android paket testi bekliyor. Android modülü indirilmedi. Sonraki öncelik bağımsız cihaz profili ve seçim sırasında UI oluşturma maliyetinin azaltılması.
+
+
+## Yerleştirme performansı ve ekran prefabları
+Önceki proje Genesis-pre-placement.zip içinde yedeklendi. Beş ekran prefabı bağlandı. Hareketli menü ve mevcut atlaslar korundu. Kayıt anahtarı ve şema değişmedi.
+
+Unity Profiler ham ana iş parçacığı verisiyle 50, 90 ve 130. karelerde Buy üzerinden üç yerleştirme yapıldı. Önceki 1× koşusunda yerleştirme sonrası kare GC değeri 478630–537258 bayt, GenesisBattle.Update 2,400–2,830 ms ve Canvas.SendWillRenderCanvases 0,491–0,523 ms idi. Tam HUD silme ve oluşturma kaldırıldı. Sekiz yuva için hücre nesneleri, 14 düşman ve mevcut 24 efekt hazırlandı. Oyun dokusu yükleme izi görülmedi. Editörün kendi kaynak çağrıları ayrıldı.
+
+Son 1× koşusunda 2102–2110 bayt, Update 0,096–0,127 ms, Canvas 0,111–0,418 ms. Son 2× koşusunda 254–258 bayt, Update 0,080–0,115 ms. 125 karelik ortalama ve p95 değerleri 1× için 16,68 ve 17,38 ms, 2× için 16,67 ve 17,15 ms. Önceki tekrarlar 18,92 ve 21,20 ms ortalamaya kadar çıktı. Sabit 60 FPS ve cihaz performansı doğrulanmadı.
+
+İlk dışa aktarma denemesinde CanvasGroup başlatma hatası giderildi. Beş prefabda eksik script yok. İlk gezinme testi başlangıç ekranını bulamadı. Menüden tekrarlanan düğme testi geçti. VerifyColony kayıp, zafer ve üç melez sonucunu verdi. Son Console hata kontrolü temiz. Play Mode kapatıldı.
+
+## Savaş dengesi ve boss düzeltmesi
+Genesis-before-combat.zip değişiklik öncesi alındı. Son dalga eskiden çekirdeğe varan bossu da elenmiş sayıyordu. Boss ölümü hasar işleminde kaydediliyor. Çekirdeğe varış kalkan olsa bile yenilgi getiriyor. Boss 500 canla başlıyor, 3,8 saniyede bir uyarılı şok saldırısı yapıyor. Normal dalgalara hızlı, sürü, zırhlı ve dayanıklı düşmanlar eklendi.
+
+Saf ve eş melez birimler 5. seviyeye kadar birleşiyor. Katmanlı görsel, hasar, menzil ve atış hızı kademeli değişiyor. Seçim menzil çemberini ve değerleri gösteriyor. DNA üst sınırı 100. Ödül düşman türüne göre değişiyor. İlk kez oynayanlar için ilk dalgadan önce yerleştirme ve inceleme adımları var. Öğretici tamamlama işareti ayrı kaydediliyor.
+
+İlk test derlemesinde eksik UnityEngine adı düzeltildi. İlk 610 can denemesinde gelişmiş iki düzen de kaybetti. 500 canla tekrarlanan Play Mode simülasyonlarında tek savunmacı 3. dalgada, evrimsiz sekizli 8. dalgada kaybetti. Evrimli düzen 1/60 ve 1/30 saniye simülasyon adımlarında 12 canla kazandı. Boss teması, kalkan, şok, zehirle ölüm, kalan refakatçi, eşit olmayan seviye reddi, seviye 5 sınırı, melezler, öğretici aşamaları ve DNA sınırı sınandı. VerifyCombat sırasında genesis.save aynı kaldı. Son Console sorgusunda hata yoktu.
+
+Sekiz dolu yuva ve 8. dalga ile odaklı Windows Editor kısa ölçümünde 1× ortalama 16,667 ms, p95 17,63 ms ve 2× ortalama 16,665 ms, p95 17,74 ms çıktı. Android cihaz testi yapılmadı.
+
+## Biyomlar ve arayüz
+Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üretilmedi. Ortak dokular, biyom renkleri ve düzenlenebilir rotalar kullanıldı. Volkanik Yarık boss dışı hızı %15, spor türünün hasarını %25 yükseltir. Kristal Koloni menzile 0,4 ekler ve zırhlı canını %30 artırır. Tür saldırıları, birleşme ve evrim efektleri havuzu kullanır. İstatistikler, animasyonlu örnek sayacı, keşif ipuçları ve ayrı seçim, detay, duraklatma, evrim ve sonuç prefabları eklendi.
+
+İlk hızlı biyom geçişinde silinen CanvasGroup erişimi düzeltildi. Tekrarda sekiz ekran görüntüsü kontrol edildi. Edit Mode içinde 13 ekranın seri bağları ve scriptleri doğrulandı. VerifyCombat geçti ve kayıt aynı kaldı. VerifyBiomes içindeki otomatik geliştirme stratejisiyle sekiz dalgada sırasıyla 12, 12 ve 14 can kaldı. Son Console hata sayısı sıfır. Odak dışı Windows Editor arka planda çalışırken sekizinci dalga kısa ölçümleri Volkanik 1× ortalama 16,67 ms ve Kristal 2× 16,67 ms. Cihaz ölçümü yapılmadı.
+
+
+## Sayfa sahneleri ve klasör düzeni
+13 ekran prefabı (Assets/Genesis/Screens) değiştirilmeden ve ölçek/kamera geçersiz kılması olmadan `Assets/Genesis/Pages/` altında üç kategoriye ayrıldı: `01_Menu/` (`MainMenu`, `Biomes`, `Collection`, `Species`, `Evolution`, `Settings`), `02_Battles/` (`Abyssal`, `Volcanic`, `Crystal`) ve `03_Overlays/` (`Adaptation`, `Pause`, `Victory`, `Defeat`).
+
+- Kullanılmayan Unity şablon artıkları kaldırıldı: `Assets/Welcome`, `Assets/Scenes` (SampleScene) ve `Assets/Screenshots`. URP 2D ve Input System için gerekli `Assets/Settings` korundu.
+- Assets/Genesis/Scripts/Editor/GenesisPageScenes.cs yalnızca `Assets/Genesis/Pages/` altındaki sahneleri ve `Genesis.unity`'yi açılışta 2D Scene View'da sessizce çerçeveleyen `[InitializeOnLoad]` yardımcısını içerir.
+- Build Settings korundu: yalnızca Assets/Genesis/Genesis.unity (buildIndex 0).
+- Doğrulama: Derleme 0 hata ve 0 uyarı (yalnızca geçici MCP WebSocket bilgisi). `Genesis.unity` Play Mode geçişi, `Volcanic.unity` hiyerarşisi ve `MainMenu.unity` açılışı Console hatasız tamamlandı.
+
+
+## GENESIS_Visuals entegrasyonu ve Edit Mode Görsel Galerisi
+- Yedek: `Backups/Genesis-before-visuals.zip` (8,72 MB). Masaüstündeki orijinal klasör ve `Assets/Genesis/ArtSources` değiştirilmedi.
+- Kaynak: `C:\Users\karaca48\OneDrive\Desktop\GENESIS_Visuals` — toplam 78 dosya (74 `.png` uzantılı + 4 `.webp`; **tamamı WebP kodluydu**).
+- Dönüşüm & Optimizasyon: WIC ile 78/78 gerçek PNG üretildi (`BadPNG=0`), 57 canlı görselinde kenar gürültüsü temizlendi ve %6 boşlukla kare merkezlendi, 12 VFX siyah arka plandan alpha+additive'e ayrıldı. `Assets/Genesis/Art/Runtime/` (48 aktif sprite, Android `ASTC_6x6`, 2 SpriteAtlas: `Genesis_Creatures.spriteatlasv2` ve `Genesis_VFX.spriteatlasv2`) ve `Assets/Genesis/Art/GalleryOnly/` (30 alternatif/gelecek sprite, build dışı) ayrıldı.
+- Seçimler: Biyomlar `BG_Abyss_01`, `BG_Volcanic_01`, `BG_Crystal_03`; bosslar `Boss_Abyss_Leviathan`, `Boss_Volcanic`, `Boss_Crystal` (`Boss_Abyss.webp` kırmızı/volkanik olduğu için yanlış isimlendirilmiş olarak galeriye alındı).
+- Yeni kodlar: `GenesisVisualCatalog.cs`, `GenesisBioAnimator.cs` (Play + Edit Mode canlı organik animasyon), `GenesisBattle.Visuals.cs` (havuzlu additive VFX, seviye haleleri, biyom düşman/boss bağlama), `GenesisGalleryVfxPreview.cs` (Edit Mode ParticleSystem önizlemesi), `Editor/GenesisVisualSetup.cs`. Mevcut denge, ekonomi, dalga ve kayıt şeması değiştirilmedi.
+- Galeri: `Assets/Genesis/Gallery/GENESIS_VisualGallery.unity` — 78 düzenlenebilir prefab (`Assets/Genesis/Gallery/Prefabs/`), Edit Mode canlı animasyon ve ParticleSystem önizlemeleri; Build Settings dışı.
+- Doğrulama:
+  - Derleme: **0 hata, 0 uyarı**. `ValidateScreens`: OK. `SpriteAtlasImporter` modern API ve `TextureImporter` PPU (`bounds=1.00×1.00`, `packed=True`) doğrulandı.
+  - `VerifyCombat()`: **BAŞARILI** (`lesson, cap, pure+hybrid tier 5, shock, breach, kill, escort OK`; Run 0: W3 Lost, Run 1: W8 Lost boss 134, Run 2/3: W8 Won hp 12).
+  - `VerifyBiomes()`: **BAŞARILI** (Abisal Akıntı W8 Won 12 hp / 104 kill, Volkanik Yarık W8 Won 12 hp / 104 kill, Kristal Koloni W8 Won 14 hp / 104 kill).
+  - Performans (Windows Editor Play Mode, Volkanik Yarık): Yerleştirme `BuyTime=0,154 ms`, **`BuyGC=0 B`**; 120 simülasyon+VFX adımı ort. `0,008 ms`, p95 `0,024 ms`, **`SimGC=0,0 B/tick`**, aktif `drawCalls=13`. (Eski Stage 2: 36–55 draw call, yerleştirme 254–2110 B GC.)
+  - **Sınır:** Fiziksel Android cihazında test yapılmadı (Android modülü kurulu değil). Geçici doğrulama ekran görüntüleri temizlendi.

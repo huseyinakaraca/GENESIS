@@ -1,0 +1,769 @@
+fileFormatVersion: 2
+guid: 1819dede20a79d4408fa8a9fc733bb37
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8469927615115144391
+    second: VFX_Mutation_0
+  - first:
+      213: 3157483500894863482
+    second: VFX_Mutation_1
+  - first:
+      213: 1688102950294259256
+    second: VFX_Mutation_2
+  - first:
+      213: -8883974434391332749
+    second: VFX_Mutation_3
+  - first:
+      213: 6543332360120628761
+    second: VFX_Mutation_4
+  - first:
+      213: 1894776563922612651
+    second: VFX_Mutation_5
+  - first:
+      213: 1696612514332804422
+    second: VFX_Mutation_6
+  - first:
+      213: -5312657964896559296
+    second: VFX_Mutation_7
+  - first:
+      213: -5136875370695527813
+    second: VFX_Mutation_8
+  - first:
+      213: -92489856527882696
+    second: VFX_Mutation_9
+  - first:
+      213: 8073112715980573080
+    second: VFX_Mutation_10
+  - first:
+      213: -2070619450621250545
+    second: VFX_Mutation_11
+  - first:
+      213: -6446626255802450992
+    second: VFX_Mutation_12
+  - first:
+      213: -5454511251431818447
+    second: VFX_Mutation_13
+  - first:
+      213: 2989947794595090551
+    second: VFX_Mutation_14
+  - first:
+      213: -8247373075733992449
+    second: VFX_Mutation_15
+  - first:
+      213: -479608972683335106
+    second: VFX_Mutation_16
+  - first:
+      213: -3339024739426159986
+    second: VFX_Mutation_17
+  - first:
+      213: 2476385186389299642
+    second: VFX_Mutation_18
+  - first:
+      213: 7708804743012490920
+    second: VFX_Mutation_19
+  - first:
+      213: 4838403441676322668
+    second: VFX_Mutation_20
+  - first:
+      213: -7833587225090552162
+    second: VFX_Mutation_21
+  - first:
+      213: -6180395013181266953
+    second: VFX_Mutation_22
+  - first:
+      213: 1346842011179607916
+    second: VFX_Mutation_23
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 1024
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 256
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 256
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: VFX_Mutation_0
+      rect:
+        serializedVersion: 2
+        x: 145
+        y: 145
+        width: 734
+        height: 698
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7cca5345a4a3b8570800000000000000
+      internalID: 8469927615115144391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_1
+      rect:
+        serializedVersion: 2
+        x: 223
+        y: 839
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a70cef6d382a1db20800000000000000
+      internalID: 3157483500894863482
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_2
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 834
+        width: 11
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 836049870b85d6710800000000000000
+      internalID: 1688102950294259256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_3
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 816
+        width: 21
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 378e37c3258c5b480800000000000000
+      internalID: -8883974434391332749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_4
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 839
+        width: 7
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 916fe4c0d169eca50800000000000000
+      internalID: 6543332360120628761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_5
+      rect:
+        serializedVersion: 2
+        x: 615
+        y: 839
+        width: 32
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba1b755fe399b4a10800000000000000
+      internalID: 1894776563922612651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_6
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 827
+        width: 34
+        height: 31
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6450a4eb7149b8710800000000000000
+      internalID: 1696612514332804422
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_7
+      rect:
+        serializedVersion: 2
+        x: 791
+        y: 799
+        width: 50
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04fd0358ab5a546b0800000000000000
+      internalID: -5312657964896559296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_8
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 820
+        width: 16
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b727d32111726b8b0800000000000000
+      internalID: -5136875370695527813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_9
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 716
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 836245c27f867bef0800000000000000
+      internalID: -92489856527882696
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_10
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 615
+        width: 49
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89906b3fd35790070800000000000000
+      internalID: 8073112715980573080
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_11
+      rect:
+        serializedVersion: 2
+        x: 869
+        y: 605
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f04b4bc849ea343e0800000000000000
+      internalID: -2070619450621250545
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_12
+      rect:
+        serializedVersion: 2
+        x: 838
+        y: 535
+        width: 19
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0db3037739bf886a0800000000000000
+      internalID: -6446626255802450992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_13
+      rect:
+        serializedVersion: 2
+        x: 126
+        y: 413
+        width: 25
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13bf8038aeead44b0800000000000000
+      internalID: -5454511251431818447
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_14
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 361
+        width: 9
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7709dc18dad6e7920800000000000000
+      internalID: 2989947794595090551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_15
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 348
+        width: 27
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffb21c252e17b8d80800000000000000
+      internalID: -8247373075733992449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_16
+      rect:
+        serializedVersion: 2
+        x: 851
+        y: 329
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3aae103e261859f0800000000000000
+      internalID: -479608972683335106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_17
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 312
+        width: 25
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e82334eb0b669a1d0800000000000000
+      internalID: -3339024739426159986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_18
+      rect:
+        serializedVersion: 2
+        x: 867
+        y: 315
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab116c1e433ed5220800000000000000
+      internalID: 2476385186389299642
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_19
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 194
+        width: 67
+        height: 55
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8ae1b1e121d2bfa60800000000000000
+      internalID: 7708804743012490920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_20
+      rect:
+        serializedVersion: 2
+        x: 265
+        y: 137
+        width: 15
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6705259b46752340800000000000000
+      internalID: 4838403441676322668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_21
+      rect:
+        serializedVersion: 2
+        x: 423
+        y: 130
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9e80734ce1894390800000000000000
+      internalID: -7833587225090552162
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_22
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 142
+        width: 9
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f32cbb0b73da3aa0800000000000000
+      internalID: -6180395013181266953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: VFX_Mutation_23
+      rect:
+        serializedVersion: 2
+        x: 427
+        y: 124
+        width: 6
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c67eeec5ca1f0b210800000000000000
+      internalID: 1346842011179607916
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      VFX_Mutation_0: 8469927615115144391
+      VFX_Mutation_1: 3157483500894863482
+      VFX_Mutation_10: 8073112715980573080
+      VFX_Mutation_11: -2070619450621250545
+      VFX_Mutation_12: -6446626255802450992
+      VFX_Mutation_13: -5454511251431818447
+      VFX_Mutation_14: 2989947794595090551
+      VFX_Mutation_15: -8247373075733992449
+      VFX_Mutation_16: -479608972683335106
+      VFX_Mutation_17: -3339024739426159986
+      VFX_Mutation_18: 2476385186389299642
+      VFX_Mutation_19: 7708804743012490920
+      VFX_Mutation_2: 1688102950294259256
+      VFX_Mutation_20: 4838403441676322668
+      VFX_Mutation_21: -7833587225090552162
+      VFX_Mutation_22: -6180395013181266953
+      VFX_Mutation_23: 1346842011179607916
+      VFX_Mutation_3: -8883974434391332749
+      VFX_Mutation_4: 6543332360120628761
+      VFX_Mutation_5: 1894776563922612651
+      VFX_Mutation_6: 1696612514332804422
+      VFX_Mutation_7: -5312657964896559296
+      VFX_Mutation_8: -5136875370695527813
+      VFX_Mutation_9: -92489856527882696
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
