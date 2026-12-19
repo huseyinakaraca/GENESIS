@@ -20,7 +20,10 @@ namespace Genesis
         Text recycleBtnText;
 
         SpriteRenderer rangeDisc;
-        LineRenderer rangeGlowRing;
+        [Header("Range indicator")]
+        [SerializeField, Range(0f, 0.1f)] float rangeFillOpacity = 0.025f;
+        [SerializeField, Range(0.004f, 0.04f)] float rangeOutlineWidth = 0.016f;
+        [SerializeField, Range(0f, 1f)] float rangeOutlineOpacity = 0.68f;
 
         RectTransform menuShimmer;
         RectTransform menuShimmerHost;
@@ -374,8 +377,13 @@ namespace Genesis
         {
             if (!reach) return;
 
-            reach.startWidth = reach.endWidth = 0.032f;
-            reach.startColor = reach.endColor = new Color(0.45f, 1f, 0.86f, 0.90f);
+            // Vary thickness while keeping each point at the true range.
+            reach.widthCurve = new AnimationCurve(
+                new Keyframe(0f, 0.78f), new Keyframe(0.12f, 1f),
+                new Keyframe(0.25f, 0.62f), new Keyframe(0.39f, 0.93f),
+                new Keyframe(0.55f, 0.68f), new Keyframe(0.71f, 1f),
+                new Keyframe(0.86f, 0.66f), new Keyframe(1f, 0.78f));
+            reach.widthMultiplier = rangeOutlineWidth;
 
             var existingDisc = reach.transform.Find("RangeFillDisc");
             if (!existingDisc)
@@ -394,11 +402,9 @@ namespace Genesis
                             px[y * sz + x] = new Color32(0, 0, 0, 0);
                             continue;
                         }
-                        float body = 0.075f + 0.03f * r * r;
-                        float innerRim = Mathf.Clamp01((r - 0.88f) / 0.10f) * 0.18f;
-                        float edgeFade = 1f - Mathf.Clamp01((r - 0.975f) / 0.025f);
-                        float a = Mathf.Clamp01((body + innerRim) * edgeFade);
-                        px[y * sz + x] = new Color32(108, 252, 224, (byte)Mathf.RoundToInt(a * 255f));
+                        float body = Mathf.Lerp(0.32f, 1f, r * r);
+                        float edgeFade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.94f, 1f, r));
+                        px[y * sz + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(body * edgeFade * 255f));
                     }
                 }
                 tex.SetPixels32(px);
@@ -418,27 +424,6 @@ namespace Genesis
             {
                 rangeDisc = existingDisc.GetComponent<SpriteRenderer>();
             }
-
-            var existingGlow = reach.transform.Find("RangeGlowRim");
-            if (!existingGlow)
-            {
-                var glowGo = new GameObject("RangeGlowRim");
-                glowGo.transform.SetParent(reach.transform, false);
-                rangeGlowRing = glowGo.AddComponent<LineRenderer>();
-                ConfigureLine(rangeGlowRing, 0.095f, new Color(0.28f, 0.96f, 0.82f, 0.24f), -6);
-                rangeGlowRing.useWorldSpace = false;
-                rangeGlowRing.loop = true;
-                rangeGlowRing.positionCount = 80;
-                for (int i = 0; i < 80; i++)
-                {
-                    float a = i * Mathf.PI / 40f;
-                    rangeGlowRing.SetPosition(i, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f));
-                }
-            }
-            else
-            {
-                rangeGlowRing = existingGlow.GetComponent<LineRenderer>();
-            }
         }
 
         void UpdateEnhancedRange(Unit u)
@@ -449,11 +434,9 @@ namespace Genesis
                 ? species[u.type].accent
                 : mint;
             Color blended = Color.Lerp(mint, accent, 0.35f);
-            reach.startColor = reach.endColor = new Color(blended.r, blended.g, blended.b, 0.92f);
-            if (rangeGlowRing)
-                rangeGlowRing.startColor = rangeGlowRing.endColor = new Color(blended.r, blended.g, blended.b, 0.24f);
+            reach.startColor = reach.endColor = new Color(blended.r, blended.g, blended.b, rangeOutlineOpacity);
             if (rangeDisc)
-                rangeDisc.color = new Color(blended.r, blended.g, blended.b, 1f);
+                rangeDisc.color = new Color(blended.r, blended.g, blended.b, rangeFillOpacity);
         }
 
         // ---- Modern Settings Panel (Icons 4, 8, 9, 10, 11) ----

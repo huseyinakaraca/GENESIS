@@ -238,3 +238,8 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
   - `VerifyBiomes()`: OK (Abisal/Volkanik/Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
   - UX kontrolleri: `SFX_Denied`, `TouchValve_IPointerExit=True`, `WaveBanner active=True raycast=False bestFit=True`, `LowDNA cardA=0,72 portA=0,78`, `Recoil_disp=0,126`, `Collection_LockedBadge=True LockedTag=True`.
   - Build Settings: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`). `C:\Unity_HUB\GENESIS\GENESIS_Visuals` ve 15 ekran / galeri korundu.
+
+## Menzil göstergesi
+- Seçili savunma canlısının alanı en fazla %2,5 dolgu opaklığıyla gösterilir. Çift parlak halka yerine kalınlığı hafifçe değişen tek bir ince biyolojik çember kullanılır.
+- Genesis Colony üzerindeki Range Indicator grubunda dolgu opaklığı, çizgi kalınlığı ve çizgi opaklığı Edit Mode’da ayarlanabilir. Saldırı menzili hesabı ve ekran prefabları korunur.
+- Play Mode içinde ValidateScreens ve VerifyTargeting144 başarılı. Görsel çemberin yarıçapı ve merkez konumu 144 biyom, yuva ve tür kombinasyonunda doğrulandı. Düşmanlar ve kanal savaş görüntüsünde okunabilir kaldı. Console hata sorgusu boş döndü.
