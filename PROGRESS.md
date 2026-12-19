@@ -94,3 +94,22 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
   - `VerifyBiomes()`: **BAŞARILI** (Abisal Akıntı W8 Won 12 hp / 104 kill, Volkanik Yarık W8 Won 12 hp / 104 kill, Kristal Koloni W8 Won 14 hp / 104 kill).
   - Performans (Windows Editor Play Mode, Volkanik Yarık): Yerleştirme `BuyTime=0,154 ms`, **`BuyGC=0 B`**; 120 simülasyon+VFX adımı ort. `0,008 ms`, p95 `0,024 ms`, **`SimGC=0,0 B/tick`**, aktif `drawCalls=13`. (Eski Stage 2: 36–55 draw call, yerleştirme 254–2110 B GC.)
   - **Sınır:** Fiziksel Android cihazında test yapılmadı (Android modülü kurulu değil). Geçici doğrulama ekran görüntüleri temizlendi.
+
+
+## Aşama 18 — Güvenlik, doğrulama, kayıt sürümü ve görsel uyum
+- **Yerel Git:** `git init`, Unity uyumlu `.gitignore` (`Library`, `Temp`, `Logs`, `Obj`, `UserSettings`, `Backups`, `Captures`, `*.zip`, `.csproj`, vb. hariç). Başlangıç commit: `09741e9`. Uzak depo yok, push/pull/fetch yapılmadı.
+- **13 Ekran Doğrulaması (`GenesisBattle.Export.cs` + `UI.cs`):** `ValidateScreens()` 13/13 ekranı ve 403 düğümü (`null`, tekrar eden düğüm, `layout` hiyerarşisi, `defaults` uzunluğu) ile 3 savaş tahtasının (`Battle`, `VolcanicRift`, `CrystalColony`) yapısal indeks/bileşen paritesini doğrular. Çalışma zamanında `Rect`/`Box`/`Label`/`Icon`/`RefreshUI` indeks kaymalarını güvenle yakalar ve loglar.
+- **Kayıt Sürümü (`GenesisBattle.cs` + `Tests.cs`):** `SaveData` geriye dönük uyumlu `version = 1`, gelecek genişleme alanları (`unlockedSpeciesMask`, `extraHybridIds`), `LoadAndMigrateJson()` güvenli aralık sınırlaması ve otomatik göç eklendi. Mevcut oyuncu kayıtları korunur.
+- **Bellek Optimizasyonu (`GenesisBattle.cs` + `Visuals.cs`):** `GenesisVisualCatalog` tam olduğunda `GenesisBattle.Awake()` içinde `Resources.Load("Genesis/Tissue")` ve `Resources.Load("Genesis/Abyss")` çağrıları atlanır (`backdrop = BG_Abyss_01`, `cells[0..3]` doğrudan `Genesis_Creatures` atlasından). Yedek dosyalar diskte korundu. *Not:* Diğer 10 savaş dışı prefab (`MainMenu`, `Collection`, vb.) hâlâ `Screens/Sprite00..06.asset` üzerinden eski dokulara bağlı olduğundan Unity Editor `FindObjectsOfTypeAll` bu iki dokuyu bellekte görmeye devam eder.
+- **Evrim & Melez Portreleri (`UI.cs` + `Hud.cs`):** Savaş içi `Evrim`/`Adaptasyon` detay portresi seçili canlının güncel Lv1–Lv5 veya melez görselini (`UnitVisualSprite`) gösterir; yeni canlı satın alma kartları Lv1 görsellerinde korundu.
+- **Edit Mode Biyom Önizlemeleri (`GenesisVisualSetup.cs`):** `Battle.prefab` → `BG_Abyss_01`, `VolcanicRift.prefab` → `BG_Volcanic_01`, `CrystalColony.prefab` → `BG_Crystal_03` (`Color.white`) olarak güncellendi. `Layout`/düğüm/GUID/klasör yapısı korundu.
+- **Doğrulama:**
+  - Derleme & Console: **0 hata, 0 uyarı**. Build Settings: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+  - `ValidateScreensReport()`: `13/13 screens, 403 nodes verified (3 board parity OK)`.
+  - `VerifySaveMigration()`: OK (`v0->v1`, `v1 round-trip`, boş/bozuk JSON, sınır düzeltme).
+  - `VerifyPortraits()`: OK (15 saf Lv1–5, 3 melez, 3 Lv1 satın alma kartı).
+  - `VerifyColony()`: `Lost wave=3 hp=0 Lost wave=8 hp=0 atlas=7` *(AGENTS.md ile uyumlu: eski otomatik strateji evrim kullanmadığı için W8'de kaybeder; birleşme, bütçe, melezler ve güvenli alan kontrolleri geçti)*.
+  - `VerifyCombat()`: OK (tüm kurallar + Run 0 W3 Lost, Run 1 W8 Lost boss 134, Run 2/3 W8 Won hp 12).
+  - `VerifyBiomes()`: OK (Abisal W8 Won 12 hp / 104 kill, Volkanik W8 Won 12 hp / 104 kill, Kristal W8 Won 14 hp / 104 kill).
+  - Performans (Windows Editor Play Mode, Volkanik Yarık): `BuyTime = 0,077 ms`, **`BuyGC = 0 B`**, `Sim120 avg = 0,005 ms`, `p95 = 0,009 ms`, **`SimGC = 0,0 B/tick`**, **`DrawCalls = 12`**.
+  - Android Build Support ve gerçek cihaz testi bu aşamada ertelendi.

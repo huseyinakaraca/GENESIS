@@ -11,7 +11,51 @@ namespace Genesis
 {
     public sealed partial class GenesisBattle : MonoBehaviour
     {
-        [Serializable] public class SaveData { public int hybrids; public bool muteMusic,haptic; public bool english; public int samples; public int best; public int coreLevel; public bool sound = true; }
+        const int CurrentSaveVersion = 1;
+        const int StarterSpeciesMask = 0x7;
+        [Serializable] public class SaveData
+        {
+            public int version;
+            public int hybrids;
+            public bool muteMusic, haptic;
+            public bool english;
+            public int samples;
+            public int best;
+            public int coreLevel;
+            public bool sound = true;
+            // Reserved for future species/hybrid expansion without breaking legacy saves
+            public int unlockedSpeciesMask;
+            public string[] extraHybridIds;
+        }
+        static SaveData LoadAndMigrateJson(string raw, out bool migrated)
+        {
+            SaveData data = null;
+            if (!string.IsNullOrEmpty(raw))
+            {
+                try { data = JsonUtility.FromJson<SaveData>(raw); }
+                catch { data = null; }
+            }
+            if (data == null)
+            {
+                migrated = !string.IsNullOrEmpty(raw);
+                return new SaveData
+                {
+                    version = CurrentSaveVersion,
+                    sound = true,
+                    unlockedSpeciesMask = StarterSpeciesMask,
+                    extraHybridIds = Array.Empty<string>()
+                };
+            }
+            migrated = data.version < CurrentSaveVersion;
+            data.samples = Mathf.Max(0, data.samples);
+            data.best = Mathf.Max(0, data.best);
+            data.coreLevel = Mathf.Clamp(data.coreLevel, 0, 5);
+            data.hybrids &= 0x7;
+            if (data.unlockedSpeciesMask == 0) { data.unlockedSpeciesMask = StarterSpeciesMask; migrated = true; }
+            if (data.extraHybridIds == null) { data.extraHybridIds = Array.Empty<string>(); migrated = true; }
+            data.version = CurrentSaveVersion;
+            return data;
+        }
         public GenesisSpecies[] species;
         SaveData save;
         enum Phase { Menu, Battle, Won, Lost, Paused }
@@ -62,9 +106,9 @@ namespace Genesis
         string L(string tr, string en) => save.english ? en : tr;
         void Awake()
         {
-            try { save = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString("genesis.save", "{}")); }
-            catch { save = null; }
-            if (save == null) save = new SaveData();
+            string rawSave = PlayerPrefs.GetString("genesis.save", "");
+            save = LoadAndMigrateJson(rawSave, out bool saveMigrated);
+            if (saveMigrated && !string.IsNullOrEmpty(rawSave)) Persist();
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
             cam = Camera.main;
@@ -72,15 +116,26 @@ namespace Genesis
             cam.allowHDR=false;cam.allowMSAA=false;cam.orthographic = true; cam.orthographicSize = 8; cam.transform.position = new Vector3(0,0,-10); cam.transform.rotation=Quaternion.identity;
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(.012f,.025f,.06f);
             FitScreen();
-            var tex = Resources.Load<Texture2D>("Genesis/Tissue");
+            ApplyVisualCatalog();
             cells = new Sprite[4];
-            if (tex)
+            if (!HasCompleteCatalogCells())
             {
-                int w = tex.width / 2, h = tex.height / 2;
-                for (int i=0;i<4;i++) cells[i] = Sprite.Create(tex, new Rect((i%2)*w, (1-i/2)*h,w,h),new Vector2(.5f,.5f),w);
+                var tex = Resources.Load<Texture2D>("Genesis/Tissue");
+                if (tex)
+                {
+                    int w = tex.width / 2, h = tex.height / 2;
+                    for (int i=0;i<4;i++) cells[i] = Sprite.Create(tex, new Rect((i%2)*w, (1-i/2)*h,w,h),new Vector2(.5f,.5f),w);
+                }
             }
-            var bg = Resources.Load<Texture2D>("Genesis/Abyss");
-            if (bg) backdrop = Sprite.Create(bg,new Rect(0,0,bg.width,bg.height),new Vector2(.5f,.5f),bg.height/16f);
+            if (abyssBackground)
+            {
+                backdrop = abyssBackground;
+            }
+            else
+            {
+                var bg = Resources.Load<Texture2D>("Genesis/Abyss");
+                if (bg) backdrop = Sprite.Create(bg,new Rect(0,0,bg.width,bg.height),new Vector2(.5f,.5f),bg.height/16f);
+            }
             var g = new Texture2D(128,128,TextureFormat.RGBA32,false);
             var pixels = new Color32[128*128];
             for(int y=0;y<128;y++) for(int x=0;x<128;x++)
@@ -443,7 +498,7 @@ namespace Genesis
             save.samples+=earned/4+(won?15:0); Persist(); uiDirty=true;
         }
         bool testing;
-        void Persist() { if(testing)return; PlayerPrefs.SetString("genesis.save",JsonUtility.ToJson(save)); PlayerPrefs.Save(); }
+        void Persist() { if(testing)return; save.version=CurrentSaveVersion; PlayerPrefs.SetString("genesis.save",JsonUtility.ToJson(save)); PlayerPrefs.Save(); }
         void Sound() { if(!testing && save.sound && audioSource && ping) audioSource.PlayOneShot(ping,.6f); }
         void WorldInput()
         {

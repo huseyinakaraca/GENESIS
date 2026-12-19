@@ -29,7 +29,12 @@ namespace Genesis
         void ResizeUI(){ if(!scaler)return;scaler.scaleFactor=cam.pixelRect.width/1080;frame.anchoredPosition=(cam.pixelRect.center-new Vector2(Screen.width,Screen.height)*.5f)/scaler.scaleFactor; }
         RectTransform Rect(string name,Transform parent,Vector2 pos,Vector2 size)
         {
-            if(binding!=null) return binding.nodes[cursor++];
+            if(binding!=null){
+                if(binding.nodes==null || cursor>=binding.nodes.Length || !binding.nodes[cursor]){
+                    Debug.LogError("[GenesisScreen] Binding drift on '"+binding.name+"' at cursor "+cursor+" (expected '"+name+"').");
+                    cursor++;
+                }else return binding.nodes[cursor++];
+            }
             var go=new GameObject(name,typeof(RectTransform)); var r=go.GetComponent<RectTransform>();
             r.SetParent(parent,false); r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);
             r.pivot=new Vector2(.5f,.5f); r.anchoredPosition=pos; r.sizeDelta=size;
@@ -40,14 +45,29 @@ namespace Genesis
         }
         Image Box(Transform parent,Vector2 pos,Vector2 size,Color color)
         {
-            var r=Rect("Panel",parent,pos,size); if(binding)return r.GetComponent<Image>();var im=r.gameObject.AddComponent<Image>();
+            var r=Rect("Panel",parent,pos,size);
+            if(binding){
+                if(!r.TryGetComponent<Image>(out var existingImg)){
+                    Debug.LogError("[GenesisScreen] Expected Image on '"+binding.name+"' node "+Mathf.Max(0,cursor-1)+" ('"+r.name+"').");
+                    return r.gameObject.AddComponent<Image>();
+                }
+                return existingImg;
+            }
+            var im=r.gameObject.AddComponent<Image>();
             im.color=color; return im;
         }
         Text Label(Transform parent,string text,Vector2 pos,Vector2 size,int fontSize,Color color,TextAnchor align=TextAnchor.MiddleCenter)
         {
-            var r=Rect("Label",parent,pos,size); if(binding){var existing=r.GetComponent<Text>();
-                if(save.english || existing.text==binding.defaults[cursor-1])existing.text=text;
-                return existing;}
+            var r=Rect("Label",parent,pos,size);
+            if(binding){
+                if(!r.TryGetComponent<Text>(out var existing)){
+                    Debug.LogError("[GenesisScreen] Expected Text on '"+binding.name+"' node "+Mathf.Max(0,cursor-1)+" ('"+r.name+"').");
+                    existing=r.gameObject.AddComponent<Text>(); existing.font=font; existing.fontSize=fontSize; existing.color=color; existing.alignment=align; existing.text=text;
+                    return existing;
+                }
+                if(binding.defaults!=null && cursor-1<binding.defaults.Length && (save.english || existing.text==binding.defaults[cursor-1]))existing.text=text;
+                return existing;
+            }
             var t=r.gameObject.AddComponent<Text>();
             t.font=font; t.fontSize=fontSize; t.color=color; t.alignment=align; t.text=text;
             t.raycastTarget=false; t.horizontalOverflow=HorizontalWrapMode.Wrap; t.verticalOverflow=VerticalWrapMode.Overflow; return t;
@@ -61,18 +81,26 @@ namespace Genesis
         Image Icon(Transform parent,int index,Vector2 pos,float size)
         {
             var r=Rect("Species portrait",parent,pos,Vector2.one*size);
-            if(binding)return r.GetComponent<Image>();
+            if(binding){
+                if(!r.TryGetComponent<Image>(out var existingImg)){
+                    Debug.LogError("[GenesisScreen] Expected Image (Icon) on '"+binding.name+"' node "+Mathf.Max(0,cursor-1)+" ('"+r.name+"').");
+                    return r.gameObject.AddComponent<Image>();
+                }
+                return existingImg;
+            }
             var im=r.gameObject.AddComponent<Image>(); im.sprite=cells[index]; im.preserveAspect=true; im.raycastTarget=false;return im;
         }
         void RefreshUI()
         {
             if(!SelectView())return;
-            if(panel=="biomes"){ChooseBiome();return;}
-            if(panel!="") { SubPanel(); return; }
-            if(phase==Phase.Menu) { MenuUI(); return; }
-            if(phase==Phase.Won || phase==Phase.Lost) { EndUI(); return; }
-            if(phase==Phase.Paused) { PauseUI(); return; }
-            BattleUI();
+            if(panel=="biomes")ChooseBiome();
+            else if(panel!="") SubPanel();
+            else if(phase==Phase.Menu) MenuUI();
+            else if(phase==Phase.Won || phase==Phase.Lost) EndUI();
+            else if(phase==Phase.Paused) PauseUI();
+            else BattleUI();
+            if(binding && binding.nodes!=null && cursor!=binding.nodes.Length)
+                Debug.LogWarning("[GenesisScreen] Node count mismatch on '"+binding.name+"': consumed "+cursor+" / "+binding.nodes.Length);
         }
         string SpeciesTitle(Unit u)
         {
@@ -120,7 +148,7 @@ namespace Genesis
             Title(inBattle?SpeciesTitle(units[selected])+"    /    "+dna+" DNA":L("Hücre başına bir dal seç","Choose one branch per cell"),713,33,gold);
             Picture(content,glow,0,222,895,895,new Color(.1f,.85f,.76f,.23f));
             Picture(content,membrane,0,222,560,560,mint);
-            Picture(content,inBattle?cells[units[selected].type]:heart,0,222,inBattle?276:440,286,Color.white);
+            Picture(content,inBattle?UnitVisualSprite(units[selected]):heart,0,222,inBattle?276:440,286,Color.white);
             for(int i=0;i<6;i++){
                 int id=i;float a=i*Mathf.PI/3+Mathf.PI/6;float x=Mathf.Cos(a)*370,y=230+Mathf.Sin(a)*359;
                 ActionKey("",8+i,x,y,198,132,()=>{branch=id;uiDirty=true;},branch==i);

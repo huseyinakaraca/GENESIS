@@ -100,14 +100,14 @@ namespace Genesis {
                 else{ buying=id;uiDirty=true;}
             },buying==id);
             a.GetComponent<TouchValve>().drag=(p,end)=>{
-                ghost.sprite=cells[id];ghost.gameObject.SetActive(!end);
+                ghost.sprite=visuals?visuals.GetTowerTier(id,1):cells[id];ghost.gameObject.SetActive(!end);
                 ghost.rectTransform.anchoredPosition=(p-cam.pixelRect.center)/scaler.scaleFactor;
                 if(!end)return;
                 Vector2 w=cam.ScreenToWorldPoint(p);int slot=-1;
                 for(int k=0;k<Slots.Length;k++)if(Vector2.Distance(w,Slots[k])<.86f)slot=k;
                 Buy(slot,id);
             };
-            portraits[j]=Icon(a.transform,j,new Vector2(0,47),104);portraits[j].sprite=cells[j];
+            portraits[j]=Icon(a.transform,j,new Vector2(0,47),104);portraits[j].sprite=visuals?visuals.GetTowerTier(j,1):cells[j];
             titles[j]=Title(save.english?sp.englishName:sp.turkishName,-766,31,white,x,325);
             costs[j]=Title(sp.cost+" DNA",-808,29,dna>=sp.cost?gold:new Color(1,.54f,.5f),x,310);
         }

@@ -61,6 +61,70 @@ namespace Genesis
                 return result;
             }finally{save=original;StartBattle();testing=false;phase=Phase.Menu;panel="";uiDirty=true;}
         }
+
+        public string VerifySaveMigration()
+        {
+            // Legacy v0 save without version or expansion fields
+            var v0 = LoadAndMigrateJson("{\"hybrids\":5,\"muteMusic\":true,\"haptic\":true,\"english\":true,\"samples\":42,\"best\":7,\"coreLevel\":3,\"sound\":false}", out bool m0);
+            Check(m0 && v0.version == CurrentSaveVersion, "v0 migrate flag/version");
+            Check(v0.hybrids == 5 && v0.muteMusic && v0.haptic && v0.english && v0.samples == 42 && v0.best == 7 && v0.coreLevel == 3 && !v0.sound, "v0 fields preserved");
+            Check(v0.unlockedSpeciesMask == StarterSpeciesMask && v0.extraHybridIds != null, "v0 expansion defaults");
+
+            // Already v1 save (round-trip preserves expansion fields without re-migrating)
+            string v1Json = UnityEngine.JsonUtility.ToJson(new SaveData { version = CurrentSaveVersion, hybrids = 7, samples = 88, best = 8, coreLevel = 5, sound = true, unlockedSpeciesMask = 0x3F, extraHybridIds = new[] { "BioShield" } });
+            var v1 = LoadAndMigrateJson(v1Json, out bool m1);
+            Check(!m1 && v1.version == CurrentSaveVersion && v1.unlockedSpeciesMask == 0x3F && v1.extraHybridIds.Length == 1 && v1.extraHybridIds[0] == "BioShield", "v1 round-trip");
+
+            // Empty / malformed saves
+            var empty = LoadAndMigrateJson("", out _);
+            var brace = LoadAndMigrateJson("{}", out _);
+            var bad = LoadAndMigrateJson("{corrupt", out _);
+            Check(empty.version == CurrentSaveVersion && empty.sound && empty.samples == 0 && empty.coreLevel == 0, "empty defaults");
+            Check(brace.version == CurrentSaveVersion && brace.sound && brace.unlockedSpeciesMask == StarterSpeciesMask, "brace defaults");
+            Check(bad.version == CurrentSaveVersion && bad.sound && bad.samples == 0, "corrupt defaults");
+
+            // Out-of-range clamp
+            var clamped = LoadAndMigrateJson("{\"version\":0,\"hybrids\":255,\"samples\":-10,\"best\":-3,\"coreLevel\":99}", out _);
+            Check(clamped.hybrids == 7 && clamped.samples == 0 && clamped.best == 0 && clamped.coreLevel == 5, "clamped ranges");
+            return "VerifySaveMigration OK (v0->v1, v1 round-trip, empty/corrupt, clamp)";
+        }
+
+        public string VerifyPortraits()
+        {
+            Check(visuals != null, "visuals catalog missing");
+            string[] prefixes = { "Tower_Tesla_Lv", "Tower_Spore_Lv", "Tower_Frost_Lv" };
+            var u = new Unit();
+            for (int type = 0; type < 3; type++)
+            {
+                for (int lv = 1; lv <= MaxTier; lv++)
+                {
+                    u.type = type; u.second = -1; u.tier = lv;
+                    var sp = UnitVisualSprite(u);
+                    Check(sp != null && sp.name == prefixes[type] + lv, "tier portrait mismatch: " + prefixes[type] + lv + " got " + (sp ? sp.name : "null"));
+                }
+            }
+            // Hybrid portraits (0=Mira/ToxicBloom, 1=Lumen/CryoStorm, 2=Aster/PlasmaCore)
+            int[,] pairs = { { 1, 2 }, { 0, 2 }, { 0, 1 } };
+            string[] expectedHybrids = { "Hybrid_ToxicBloom", "Hybrid_CryoStorm", "Hybrid_PlasmaCore" };
+            for (int h = 0; h < 3; h++)
+            {
+                u.type = pairs[h, 0]; u.second = pairs[h, 1]; u.tier = 2;
+                var sp = UnitVisualSprite(u);
+                Check(sp != null && sp.name == expectedHybrids[h], "hybrid portrait mismatch: " + expectedHybrids[h] + " got " + (sp ? sp.name : "null"));
+            }
+            // Verify buy card portraits stay Lv1 even during battle
+            var original = save; testing = true;
+            try
+            {
+                StartBattle();
+                units[0].tier = 5;
+                panel = ""; phase = Phase.Battle; RefreshUI();
+                for (int i = 0; i < 3; i++)
+                    Check(portraits[i] && portraits[i].sprite && portraits[i].sprite.name == prefixes[i] + "1", "buy card must stay Lv1 for " + i);
+                return "VerifyPortraits OK (15 pure Lv1-5, 3 hybrids, 3 Lv1 buy cards)";
+            }
+            finally { save = original; testing = false; phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
     }
 }
 #endif

@@ -704,6 +704,43 @@ namespace Genesis.Editor
             AssetDatabase.Refresh();
             Debug.Log("GENESIS_VisualGallery built at " + GalleryScenePath + " (78 editable prefabs).");
         }
+
+        [MenuItem("Genesis/Visuals/3. Sync Battle Biome Previews")]
+        public static void SyncBattleBiomePreviews()
+        {
+            var catalog = AssetDatabase.LoadAssetAtPath<GenesisVisualCatalog>(CatalogPath);
+            if (!catalog) throw new InvalidOperationException("GenesisVisualCatalog not found: " + CatalogPath);
+
+            var pairs = new (string prefabPath, Sprite bgSprite)[]
+            {
+                ("Assets/Genesis/Screens/Battle.prefab",        catalog.abyssBg),
+                ("Assets/Genesis/Screens/VolcanicRift.prefab",  catalog.volcanicBg),
+                ("Assets/Genesis/Screens/CrystalColony.prefab", catalog.crystalBg),
+            };
+
+            int updated = 0;
+            foreach (var pair in pairs)
+            {
+                if (!pair.bgSprite) throw new InvalidOperationException("Missing biome sprite for " + pair.prefabPath);
+                var root = PrefabUtility.LoadPrefabContents(pair.prefabPath);
+                try
+                {
+                    var screen = root.GetComponentInChildren<GenesisScreen>();
+                    if (!screen || !screen.background)
+                        throw new InvalidOperationException("Missing GenesisScreen.background in " + pair.prefabPath);
+                    screen.background.sprite = pair.bgSprite;
+                    screen.background.color = Color.white;
+                    PrefabUtility.SaveAsPrefabAsset(root, pair.prefabPath);
+                    updated++;
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+            AssetDatabase.SaveAssets();
+            Debug.Log("Synced " + updated + " battle prefab biome previews to GenesisVisualCatalog.");
+        }
     }
 }
 #endif

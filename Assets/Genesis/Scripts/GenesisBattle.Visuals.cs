@@ -12,6 +12,8 @@ namespace Genesis
         bool hasCustomEnemyArt;
         bool hasCustomBossArt;
 
+        bool HasCompleteCatalogCells() => visuals && ciliumArt && sporeArt && vesperArt && enemyArt;
+
         void ApplyVisualCatalog()
         {
             if (!visuals) return;
