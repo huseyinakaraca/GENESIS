@@ -350,46 +350,6 @@ namespace Genesis
             }
         }
 
-        // ---- 3. Main Menu Extra Buttons (flanking Ayarlar at y=-688, ZERO overlap!) ----
-
-        public void BuildMainMenuExtraButtons()
-        {
-            if (!content) return;
-            ClearDynamicChild(content, "DynamicMainMenuExtras");
-
-            var root = UiRect("DynamicMainMenuExtras", content, Vector2.zero, new Vector2(1080f, 1920f));
-
-            // Left pill: Achievements
-            var achBg = UiBox("AchievementsButton", root, new Vector2(-384f, -688f), new Vector2(256f, 114f), bioTeal, true, true);
-            GetOrAdd<TouchValve>(achBg.gameObject);
-            var achBtn = GetOrAdd<Button>(achBg.gameObject);
-            achBtn.targetGraphic = achBg;
-            achBtn.onClick.AddListener(() => { PlaySfx(SfxEvent.UiClick); panel = "achievements"; uiDirty = true; });
-            UiAbilityIconImg("TrophyIcon", achBg.transform, 4, new Vector2(-84f, 0f), 46f, gold);
-            var achLbl = UiText("Label", achBg.transform, L("Başarımlar", "Trophies"), new Vector2(22f, 0f), new Vector2(166f, 64f), 25, white, TextAnchor.MiddleCenter, false);
-            achLbl.resizeTextForBestFit = true;
-            achLbl.resizeTextMinSize = 18;
-            achLbl.resizeTextMaxSize = 26;
-
-            // Claimable notification dot
-            var dot = UiBox("ClaimDot", achBg.transform, new Vector2(108f, 40f), new Vector2(24f, 24f), bioAmberBright, false, false);
-            dot.sprite = glow ? glow : valve;
-            menuAchDot = dot.gameObject;
-            menuAchDot.SetActive(HasClaimableAchievement());
-
-            // Right pill: Bio-Encyclopedia
-            var encBg = UiBox("EncyclopediaButton", root, new Vector2(384f, -688f), new Vector2(256f, 114f), new Color(0.14f, 0.28f, 0.44f, 0.96f), true, true);
-            GetOrAdd<TouchValve>(encBg.gameObject);
-            var encBtn = GetOrAdd<Button>(encBg.gameObject);
-            encBtn.targetGraphic = encBg;
-            encBtn.onClick.AddListener(() => { PlaySfx(SfxEvent.UiClick); panel = "encyclopedia"; uiDirty = true; });
-            UiIconImg("InfoIcon", encBg.transform, 2, new Vector2(-84f, 0f), 46f, mint);
-            var encLbl = UiText("Label", encBg.transform, L("Ansiklopedi", "Codex"), new Vector2(22f, 0f), new Vector2(166f, 64f), 25, white, TextAnchor.MiddleCenter, false);
-            encLbl.resizeTextForBestFit = true;
-            encLbl.resizeTextMinSize = 18;
-            encLbl.resizeTextMaxSize = 26;
-        }
-
         bool HasClaimableAchievement()
         {
             int count = AchievementCount();

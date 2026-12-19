@@ -63,14 +63,16 @@ namespace Genesis {
         hero=Picture(content,heart,0,155,841,561,Color.white).transform;
         for(int i=0;i<3;i++)floaters[i]=Picture(content,cells[i],i==1?355:-366,i==0?328:i==1?40:-94,105+i*20,105+i*20,new Color(.7f,1,1,.52f)).rectTransform;
         for(int i=0;i<3;i++)origins[i]=floaters[i].anchoredPosition;
-        Title(L("B İ Y O M L A R","B I O M E S"),-190,30,mint);
-        ActionKey(L("Biyom seç","Select biome"),1,0,-327,766,178,()=>{panel="biomes";uiDirty=true;},true);
-        ActionKey(L("Koleksiyon","Collection"),2,-244,-523,466,134,()=>{panel="collection";uiDirty=true;});
-        ActionKey(L("Evrim","Evolution"),3,244,-523,466,134,()=>{panel="upgrade";uiDirty=true;});
-        ActionKey(L("Ayarlar","Settings"),4,0,-688,465,119,()=>{panel="settings";uiDirty=true;});
-        Title(L("En iyi dalga  ","Best wave  ")+save.best+"      /      "+save.samples+L(" örnek"," samples"),-838,31,gold);
-        BuildMenuPolish();
-        BuildMainMenuExtraButtons();
+        Title(L("En iyi dalga ", "Best wave ") + save.best, -757, 28, white, -210, 390);
+        ActionKey(L("Biyom seç","Select biome"),1,0,-236,836,133,()=>{panel="biomes";uiDirty=true;},true);
+        ActionKey(L("Koleksiyon","Collection"),2,-215,-411,404,111,()=>{panel="collection";uiDirty=true;});
+        ActionKey(L("Evrim","Evolution"),3,215,-411,404,111,()=>{panel="upgrade";uiDirty=true;});
+        ActionKey(L("Ayarlar","Settings"),4,286,-583,263,106,()=>{panel="settings";uiDirty=true;});
+        Title(save.samples+L(" örnek"," samples"),-757,28,gold,210,390);
+        var achievements = ActionKey(L("Başarımlar","Achievements"),6,-286,-583,263,106,()=>{panel="achievements";uiDirty=true;});
+        menuAchDot = Picture(achievements.transform,glow,108,32,22,22,gold).gameObject;
+        menuAchDot.SetActive(HasClaimableAchievement());
+        ActionKey(L("Ansiklopedi","Codex"),2,0,-583,263,106,()=>{panel="encyclopedia";uiDirty=true;});
     }
     static Sprite barPixel;
     Transform Health(Transform root){

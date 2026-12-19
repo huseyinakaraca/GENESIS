@@ -259,3 +259,8 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Windows Unity Editor Play Mode, Game View, dalga 2, etkin Kalkan bekleme süresi ve Krono-Spor hedeflemesi. Unity CPU Profiler ile SyncAbilityBar içindeki 240 gerçek güncelleme her hızda ayrı ölçüldü. GC değerleri yalnız işaretçinin altındaki GC.Alloc örneklerinden toplandı.
 - 1× ortalama 20,99 → 9,62 µs, p95 27,30 → 16,00 µs, GC 444 → 0 bayt/güncelleme. 2× ortalama 22,21 → 9,81 µs, p95 28,60 → 16,40 µs, GC 444 → 0 bayt/güncelleme. Bunlar tüm kare veya cihaz ölçümü değildir. Mono tahsis sayacı kontrol tahsisini göstermediği için sonuçlarda kullanılmadı.
 - Geçici profilleme kodu kaldırıldı. Son sürümde yetenek mekanikleri, fiyatlar, metin geçişleri, dolgu, hedef ipucu ve kayıt doğrulandı. Edit Mode ekran bağlantıları 15/15. Console hata sorgusu boş döndü.
+
+## Ana menü görsel düzeni
+- Mevcut logo, biyom arka planı ve hareketli çekirdek yeniden yerleştirildi. Ana eylem belirginleştirildi. Altı düğme, simgeler, ince kenar çizgisi ve ilerleme bilgileri ortak bir konsolda toplandı.
+- Başarımlar ve Ansiklopedi düğmeleri ile ödül noktası MainMenu prefabına taşındı. Prefab Mode ve MainMenu sayfa sahnesinde düzenlenebilirler. Değişiklikler ana menüyle sınırlı.
+- Edit Mode ve Play Mode görüntüleri Captures/MainMenu_Premium_EditMode.png ve Captures/MainMenu_Premium.png dosyalarına kaydedildi. Altı düğmenin Türkçe ve İngilizce geçişleri çalıştı (12/12). Ekran bağları 15/15 doğrulandı ve Console’da hata/uyarı görülmedi. Oyuncu kaydı değişmedi.

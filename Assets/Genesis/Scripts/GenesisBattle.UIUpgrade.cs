@@ -25,9 +25,6 @@ namespace Genesis
         [SerializeField, Range(0.004f, 0.04f)] float rangeOutlineWidth = 0.016f;
         [SerializeField, Range(0f, 1f)] float rangeOutlineOpacity = 0.68f;
 
-        RectTransform menuShimmer;
-        RectTransform menuShimmerHost;
-        float shimmerSeed;
 
         readonly Color bioSlate = new Color(0.055f, 0.145f, 0.21f, 0.94f);
         readonly Color bioTeal = new Color(0.11f, 0.36f, 0.41f, 0.94f);
@@ -772,48 +769,6 @@ namespace Genesis
 
         // ---- Main Menu Polish (Non-destructive overlay around binding.nodes) ----
 
-        public void BuildMenuPolish()
-        {
-            if (!content) return;
-            ClearDynamicChild(content, "DynamicMenuPolish");
-
-            var overlay = UiRect("DynamicMenuPolish", content, Vector2.zero, new Vector2(1080f, 1920f));
-            menuShimmer = null;
-            menuShimmerHost = null;
-
-            var buttons = content.GetComponentsInChildren<Button>(true);
-            float bestWidth = 0f;
-            foreach (var b in buttons)
-            {
-                if (!b || b.transform.IsChildOf(overlay)) continue;
-                var rt = b.GetComponent<RectTransform>();
-                if (!rt || rt.parent != content) continue;
-
-                // Subtle organic bioluminescent frame border hugging each button without shifting it
-                var frame = UiBox("MenuFrame_" + b.name, overlay, rt.anchoredPosition, rt.sizeDelta + new Vector2(14f, 14f),
-                    new Color(0.37f, 0.95f, 0.82f, 0.22f), false, true);
-                frame.transform.SetAsFirstSibling();
-
-                // Track the largest primary button (Play / Select Biome) for gentle shimmer accent
-                if (rt.sizeDelta.x > bestWidth)
-                {
-                    bestWidth = rt.sizeDelta.x;
-                    menuShimmerHost = rt;
-                }
-            }
-
-            // Skip rectangular PlayShimmer bar so primary button text stays crisp and legible.
-            menuShimmer = null;
-            menuShimmerHost = null;
-
-            // Crisp bio shadow/outline polish on existing menu texts
-            foreach (var t in content.GetComponentsInChildren<Text>(true))
-            {
-                if (!t || t.transform.IsChildOf(overlay)) continue;
-                ApplyBioTextStyle(t, t.fontSize >= 40);
-            }
-        }
-
         // Optional per-frame lightweight polish hook (call from TickHud or Update)
         public void TickUIUpgrade()
         {
@@ -822,24 +777,6 @@ namespace Genesis
             {
                 float p = Mathf.PingPong(visualTime * 3.8f, 1f);
                 recycleBtnBg.color = Color.Lerp(bioAmber, bioAmberBright, p);
-            }
-
-            // Gentle organic shimmer glide across MainMenu primary button
-            if (phase == Phase.Menu && panel == "" && menuShimmer && menuShimmerHost)
-            {
-                float cycle = Mathf.Repeat((visualTime - shimmerSeed) * 0.38f, 1.4f);
-                bool show = cycle <= 1f;
-                if (menuShimmer.gameObject.activeSelf != show)
-                    menuShimmer.gameObject.SetActive(show);
-                if (show)
-                {
-                    float halfW = menuShimmerHost.sizeDelta.x * 0.44f;
-                    float x = Mathf.Lerp(-halfW, halfW, cycle);
-                    menuShimmer.anchoredPosition = menuShimmerHost.anchoredPosition + new Vector2(x, 0f);
-                    float a = Mathf.Sin(cycle * Mathf.PI) * 0.16f;
-                    var img = menuShimmer.GetComponent<Image>();
-                    if (img) img.color = new Color(0.82f, 1f, 0.96f, a);
-                }
             }
         }
     }
