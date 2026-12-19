@@ -90,15 +90,33 @@ namespace Genesis
             }
             var im=r.gameObject.AddComponent<Image>(); im.sprite=cells[index]; im.preserveAspect=true; im.raycastTarget=false;return im;
         }
+        GenesisPagePresentation premiumPage;
+        RectTransform premiumPageRoot;
+
+        void FinishPremiumPage()
+        {
+            if (!premiumPage || !premiumPageRoot) return;
+            // The original indexed controls remain available to the fallback screen builder.
+            foreach (var node in binding.nodes)
+                if (node && node.parent == content) node.gameObject.SetActive(false);
+            UiBox("Header accent", premiumPageRoot, new Vector2(0f, 910f), new Vector2(130f, 3f), premiumPage.Accent, false);
+            premiumPage.ApplyLayout(premiumPageRoot);
+        }
+
+
         void RefreshUI()
         {
             if(!SelectView())return;
+            premiumPage = binding ? binding.GetComponent<GenesisPagePresentation>() : null;
+            premiumPageRoot = null;
             if(panel=="biomes")ChooseBiome();
             else if(panel!="") SubPanel();
             else if(phase==Phase.Menu) MenuUI();
             else if(phase==Phase.Won || phase==Phase.Lost) EndUI();
             else if(phase==Phase.Paused) PauseUI();
             else BattleUI();
+            FinishPremiumPage();
+            premiumPage = null;
             if(binding && binding.nodes!=null && cursor!=binding.nodes.Length)
                 Debug.LogWarning("[GenesisScreen] Node count mismatch on '"+binding.name+"': consumed "+cursor+" / "+binding.nodes.Length);
         }
@@ -159,7 +177,7 @@ namespace Genesis
         }
         void Tree(){
             bool inBattle=panel=="genes";
-            Title(L("E V R İ M","E V O L U T I O N"),790,57,white);
+            Title(L("Evrim","Evolution"),790,57,white);
             Title(inBattle?SpeciesTitle(units[selected])+"    /    "+dna+" DNA":L("Hücre başına bir dal seç","Choose one branch per cell"),713,33,gold);
             Picture(content,glow,0,222,895,895,new Color(.1f,.85f,.76f,.23f));
             Picture(content,membrane,0,222,560,560,mint);
@@ -167,7 +185,8 @@ namespace Genesis
             for(int i=0;i<6;i++){
                 int id=i;float a=i*Mathf.PI/3+Mathf.PI/6;float x=Mathf.Cos(a)*370,y=230+Mathf.Sin(a)*359;
                 ActionKey("",8+i,x,y,198,132,()=>{branch=id;uiDirty=true;},branch==i);
-                Title(Gene(i),y-105,32,i==branch?gold:white,x,315);
+                var label = Title(Gene(i),y-105,32,i==branch?gold:white,x,315);
+                if(inBattle) label.color = i==branch?gold:white;
             }
             Title(branch<0?L("Bir dalı incele","Explore a branch"): (save.english?perkEN:perkTR)[branch],-367,36,mint);
             if(inBattle){

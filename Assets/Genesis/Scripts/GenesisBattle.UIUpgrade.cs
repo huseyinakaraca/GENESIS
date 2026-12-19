@@ -83,6 +83,7 @@ namespace Genesis
             r.anchorMin = r.anchorMax = r.pivot = new Vector2(0.5f, 0.5f);
             r.anchoredPosition = pos;
             r.sizeDelta = size;
+            if (premiumPage && parent == content && name.StartsWith("Dynamic", StringComparison.Ordinal)) premiumPageRoot = r;
             return r;
         }
 
@@ -90,6 +91,7 @@ namespace Genesis
         {
             var r = UiRect(name, parent, pos, size);
             var img = r.gameObject.AddComponent<Image>();
+            if (premiumPage) color = premiumPage.SurfaceColor(name, color, sliced);
             if (sliced) ApplyPanelFrame(img, color);
             else img.color = color;
             img.raycastTarget = raycast;
@@ -119,7 +121,8 @@ namespace Genesis
             t.raycastTarget = false;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
-            ApplyBioTextStyle(t, glowAccent);
+            if (premiumPage) premiumPage.FormatText(t, glowAccent);
+            else ApplyBioTextStyle(t, glowAccent);
             return t;
         }
 
@@ -444,18 +447,18 @@ namespace Genesis
             var root = UiRect("DynamicSettings", content, Vector2.zero, new Vector2(1080f, 1920f));
             UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), new Color(0.01f, 0.042f, 0.075f, 1f), true, false);
 
-            UiText("Title", root, L("A Y A R L A R", "S E T T I N G S"), new Vector2(0f, 690f), new Vector2(960f, 92f), 58, white, TextAnchor.MiddleCenter, true);
-            UiText("Subtitle", root, L("Ses, dil ve geri bildirim", "Audio, language and feedback"), new Vector2(0f, 616f), new Vector2(900f, 44f), 28, mint, TextAnchor.MiddleCenter, false);
-            UiBox("Divider", root, new Vector2(0f, 566f), new Vector2(780f, 3f), new Color(0.37f, 0.95f, 0.82f, 0.45f), false, false);
+            UiText("Title", root, L("Ayarlar", "Settings"), new Vector2(0f, 821f), new Vector2(960f, 92f), 58, white, TextAnchor.MiddleCenter, true);
+            UiText("Subtitle", root, L("Ses, dil ve geri bildirim", "Audio, language and feedback"), new Vector2(0f, 746f), new Vector2(900f, 44f), 28, mint, TextAnchor.MiddleCenter, false);
+            UiBox("Divider", root, new Vector2(0f, 688f), new Vector2(820f, 2f), new Color(0.37f, 0.95f, 0.82f, 0.45f), false, false);
 
-            BuildSettingRow(root, 4, L("Dil", "Language"), save.english ? "English" : "Türkçe", true, 360f, () =>
+            BuildSettingRow(root, 4, L("Dil", "Language"), save.english ? "English" : "Türkçe", true, 476f, () =>
             {
                 save.english = !save.english;
                 Persist();
                 uiDirty = true;
             }, "TR / EN");
 
-            BuildSettingRow(root, 8, L("Müzik", "Music"), L("Ortam melodisi", "Ambient melody"), !save.muteMusic, 155f, () =>
+            BuildSettingRow(root, 8, L("Müzik", "Music"), L("Ortam melodisi", "Ambient melody"), !save.muteMusic, 196f, () =>
             {
                 save.muteMusic = !save.muteMusic;
                 if (ambience)
@@ -467,22 +470,19 @@ namespace Genesis
                 uiDirty = true;
             });
 
-            BuildSettingRow(root, 9, L("Efektler", "Effects"), L("Savaş ve arayüz sesleri", "Combat and UI audio"), save.sound, -50f, () =>
+            BuildSettingRow(root, 9, L("Efektler", "Effects"), L("Savaş ve arayüz sesleri", "Combat and UI audio"), save.sound, -84f, () =>
             {
                 save.sound = !save.sound;
                 Persist();
                 uiDirty = true;
             });
 
-            BuildSettingRow(root, 10, L("Titreşim", "Vibration"), L("Dalga ve hasar bildirimi", "Wave and impact haptics"), save.haptic, -255f, () =>
+            BuildSettingRow(root, 10, L("Titreşim", "Vibration"), L("Dalga ve hasar bildirimi", "Wave and impact haptics"), save.haptic, -364f, () =>
             {
                 save.haptic = !save.haptic;
                 Persist();
                 uiDirty = true;
             });
-
-            UiText("Footer", root, L("Çevrim dışı  ·  Android öncelikli  ·  GENESIS", "Offline  ·  Android-first  ·  GENESIS"),
-                new Vector2(0f, -540f), new Vector2(920f, 44f), 24, new Color(0.65f, 0.82f, 0.85f, 0.72f), TextAnchor.MiddleCenter, false);
 
             BuildBackPill(root, -790f, () => { panel = ""; branch = -1; uiDirty = true; });
         }
@@ -548,7 +548,7 @@ namespace Genesis
             for (int h = 0; h < 6; h++)
                 if ((save.hybrids & (1 << h)) != 0) foundHybrids++;
 
-            UiText("Title", root, L("B İ Y O A R Ş İ V", "B I O A R C H I V E"), new Vector2(0f, 816f), new Vector2(960f, 80f), 54, white, TextAnchor.MiddleCenter, true);
+            UiText("Title", root, L("Biyoarşiv", "Bioarchive"), new Vector2(0f, 816f), new Vector2(960f, 80f), 54, white, TextAnchor.MiddleCenter, true);
             UiText("Count", root, baseCount + "/6 " + L("Tür", "Species") + "   ·   " + foundHybrids + "/6 " + L("Melez", "Hybrids"),
                 new Vector2(0f, 748f), new Vector2(920f, 42f), 27, gold, TextAnchor.MiddleCenter, false);
 
@@ -583,9 +583,9 @@ namespace Genesis
                     img.preserveAspect = true;
                 }
                 string name = exists ? (save.english ? species[i].englishName : species[i].turkishName) : "—";
-                UiText("Name", card.transform, name, new Vector2(0f, -64f), new Vector2(286f, 42f), 27, white, TextAnchor.MiddleCenter, false);
+                UiText("Name", card.transform, name, new Vector2(0f, -64f), new Vector2(286f, 42f), 32, white, TextAnchor.MiddleCenter, false);
                 string sub = exists ? species[i].cost + " DNA" : L("Yakında", "Soon");
-                UiText("Cost", card.transform, sub, new Vector2(0f, -100f), new Vector2(286f, 32f), 22, gold, TextAnchor.MiddleCenter, false);
+                UiText("Cost", card.transform, sub, new Vector2(0f, -100f), new Vector2(286f, 32f), 26, gold, TextAnchor.MiddleCenter, false);
             }
 
             // Bottom 3x2: 6 Hybrids
@@ -624,9 +624,9 @@ namespace Genesis
                 }
 
                 string hName = unlocked ? HybridName(h) : "???";
-                UiText("Name", card.transform, hName, new Vector2(0f, -60f), new Vector2(286f, 38f), 27, unlocked ? white : new Color(0.68f, 0.76f, 0.80f), TextAnchor.MiddleCenter, unlocked);
+                UiText("Name", card.transform, hName, new Vector2(0f, -60f), new Vector2(286f, 38f), 30, unlocked ? white : new Color(0.68f, 0.76f, 0.80f), TextAnchor.MiddleCenter, unlocked);
                 string recipe = HybridRecipe(h);
-                var rText = UiText("Recipe", card.transform, recipe, new Vector2(0f, -98f), new Vector2(292f, 34f), 19, unlocked ? mint : gold, TextAnchor.MiddleCenter, false);
+                var rText = UiText("Recipe", card.transform, recipe, new Vector2(0f, -98f), new Vector2(292f, 34f), 22, unlocked ? mint : gold, TextAnchor.MiddleCenter, false);
                 rText.resizeTextForBestFit = true;
                 rText.resizeTextMinSize = 15;
                 rText.resizeTextMaxSize = 21;

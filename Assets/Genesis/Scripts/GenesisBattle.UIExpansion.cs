@@ -355,7 +355,7 @@ namespace Genesis
             var root = UiRect("DynamicBiomes", content, Vector2.zero, new Vector2(1080f, 1920f));
             UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), new Color(0.008f, 0.036f, 0.070f, 1.0f), true, false);
 
-            UiText("Title", root, L("B İ Y O M L A R", "B I O M E S"), new Vector2(0f, 836f), new Vector2(960f, 74f), 54, white, TextAnchor.MiddleCenter, true);
+            UiText("Title", root, L("Biyomlar", "Biomes"), new Vector2(0f, 836f), new Vector2(960f, 74f), 54, white, TextAnchor.MiddleCenter, true);
             UiText("Subtitle", root, L("Zorluk seç, biyom fethet veya Sonsuz Moda gir", "Pick difficulty, conquer biomes, or enter Endless"),
                 new Vector2(0f, 774f), new Vector2(960f, 40f), 24, mint, TextAnchor.MiddleCenter, false);
 
@@ -369,7 +369,7 @@ namespace Genesis
                 bool active = difficulty == diff;
                 float x = -236f + d * 276f;
                 Color dCol = d == 0 ? mint : d == 1 ? bioAmberBright : bioDanger;
-                var pill = UiBox("Diff_" + d, diffBar.transform, new Vector2(x, 0f), new Vector2(258f, 64f),
+                var pill = UiBox("Diff_" + d, diffBar.transform, new Vector2(x, 0f), new Vector2(258f, 68f),
                     active ? Color.Lerp(bioSlate, dCol, 0.42f) : bioLocked, true, true);
                 GetOrAdd<TouchValve>(pill.gameObject);
                 var b = GetOrAdd<Button>(pill.gameObject);
@@ -423,10 +423,10 @@ namespace Genesis
 
                 if (unlocked)
                 {
-                    var enmTxt = UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 28f), new Vector2(660f, 52f), 21, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
-                    enmTxt.resizeTextForBestFit = true; enmTxt.resizeTextMinSize = 15; enmTxt.resizeTextMaxSize = 21;
-                    var tipTxt = UiText("Hint", card.transform, L("İpucu: ", "Tip: ") + BiomeStrategyHint(i), new Vector2(118f, -24f), new Vector2(660f, 48f), 20, mint, TextAnchor.MiddleLeft, false);
-                    tipTxt.resizeTextForBestFit = true; tipTxt.resizeTextMinSize = 15; tipTxt.resizeTextMaxSize = 20;
+                    var enmTxt = UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 33f), new Vector2(660f, 60f), 24, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
+                    enmTxt.resizeTextForBestFit = true; enmTxt.resizeTextMinSize = 15; enmTxt.resizeTextMaxSize = 24;
+                    var tipTxt = UiText("Hint", card.transform, L("İpucu: ", "Tip: ") + BiomeStrategyHint(i), new Vector2(118f, -30f), new Vector2(660f, 54f), 23, mint, TextAnchor.MiddleLeft, false);
+                    tipTxt.resizeTextForBestFit = true; tipTxt.resizeTextMinSize = 15; tipTxt.resizeTextMaxSize = 23;
 
                     // Campaign play button
                     var playBtn = UiBox("Play_" + i, card.transform, new Vector2(-42f, -108f), new Vector2(360f, 76f),
@@ -471,7 +471,7 @@ namespace Genesis
             var root = UiRect("DynamicUpgrades", content, Vector2.zero, new Vector2(1080f, 1920f));
             UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), new Color(0.008f, 0.038f, 0.072f, 1.0f), true, false);
 
-            UiText("Title", root, L("Ç E K İ R D E K   G E L İ Ş İ M İ", "C O R E   E V O L U T I O N"),
+            UiText("Title", root, L("Çekirdek gelişimi", "Core evolution"),
                 new Vector2(0f, 828f), new Vector2(980f, 74f), 48, white, TextAnchor.MiddleCenter, true);
             UiText("Samples", root, save.samples + L(" örnek", " samples") + "   ·   " + L("Toplam seviye: ", "Total Lv: ") + TotalUpgradeLevels() + " / 26",
                 new Vector2(0f, 762f), new Vector2(920f, 42f), 28, gold, TextAnchor.MiddleCenter, false);
@@ -568,7 +568,7 @@ namespace Genesis
                 }
             }
 
-            UiText("Title", root, L("B A Ş A R I M L A R", "A C H I E V E M E N T S"), new Vector2(0f, 836f), new Vector2(960f, 74f), 50, white, TextAnchor.MiddleCenter, true);
+            UiText("Title", root, L("Başarımlar", "Achievements"), new Vector2(0f, 836f), new Vector2(960f, 74f), 50, white, TextAnchor.MiddleCenter, true);
             string sumLine = unlockedCount + " / " + total + L(" Açıldı", " Unlocked") + "   ·   " + save.samples + L(" örnek", " samples");
             if (claimableCount > 0) sumLine += "   ·   " + claimableCount + L(" Ödül hazır!", " Ready!");
             UiText("Summary", root, sumLine, new Vector2(0f, 772f), new Vector2(960f, 40f), 25, claimableCount > 0 ? bioAmberBright : gold, TextAnchor.MiddleCenter, false);
@@ -618,7 +618,7 @@ namespace Genesis
                 UiAbilityIconImg("Trophy", badge.transform, 4, Vector2.zero, 52f, unlocked ? gold : new Color(0.46f, 0.56f, 0.62f));
 
                 UiText("Name", row.transform, AchievementTitle(i), new Vector2(-60f, 34f), new Vector2(540f, 40f), 27, unlocked ? white : new Color(0.76f, 0.84f, 0.88f), TextAnchor.MiddleLeft, unlocked && !claimed);
-                UiText("Desc", row.transform, AchievementDesc(i), new Vector2(-60f, -4f), new Vector2(540f, 34f), 21, new Color(0.72f, 0.86f, 0.88f), TextAnchor.MiddleLeft, false);
+                UiText("Desc", row.transform, AchievementDesc(i), new Vector2(-60f, -4f), new Vector2(540f, 36f), 23, new Color(0.72f, 0.86f, 0.88f), TextAnchor.MiddleLeft, false);
 
                 // Progress bar
                 var barTrack = UiBox("ProgTrack", row.transform, new Vector2(-120f, -42f), new Vector2(420f, 16f), bioOff, false, false);
@@ -663,7 +663,7 @@ namespace Genesis
             var root = UiRect("DynamicEncyclopedia", content, Vector2.zero, new Vector2(1080f, 1920f));
             UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), new Color(0.008f, 0.036f, 0.068f, 1.0f), true, false);
 
-            UiText("Title", root, L("B İ Y O - A N S İ K L O P E D İ", "B I O - E N C Y C L O P E D I A"),
+            UiText("Title", root, L("Biyoansiklopedi", "Bio-encyclopedia"),
                 new Vector2(0f, 838f), new Vector2(980f, 70f), 46, white, TextAnchor.MiddleCenter, true);
 
             // 6 Tabs (2 rows of 3 for comfortable thumb targets!)
@@ -677,9 +677,9 @@ namespace Genesis
                 int col = t % 3;
                 int row = t / 3;
                 float x = (col - 1) * 324f;
-                float y = 744f - row * 68f;
+                float y = 749f - row * 77f;
                 bool active = encTab == t;
-                var tabBg = UiBox("Tab_" + t, root, new Vector2(x, y), new Vector2(306f, 58f),
+                var tabBg = UiBox("Tab_" + t, root, new Vector2(x, y), new Vector2(306f, 67f),
                     active ? bioTeal : bioSlate, true, true);
                 GetOrAdd<TouchValve>(tabBg.gameObject);
                 var b = GetOrAdd<Button>(tabBg.gameObject);
@@ -829,8 +829,8 @@ namespace Genesis
 
             UiText("Title", card.transform, title, new Vector2(106f, 88f), new Vector2(690f, 44f), 31, discovered ? white : new Color(0.70f, 0.78f, 0.82f), TextAnchor.MiddleLeft, discovered);
             UiText("Stats", card.transform, statsLine, new Vector2(106f, 44f), new Vector2(690f, 34f), 22, gold, TextAnchor.MiddleLeft, false);
-            UiText("Lore", card.transform, lore, new Vector2(106f, -14f), new Vector2(690f, 68f), 22, new Color(0.84f, 0.94f, 0.94f), TextAnchor.MiddleLeft, false);
-            UiText("Counter", card.transform, counterLine, new Vector2(106f, -84f), new Vector2(690f, 44f), 21, mint, TextAnchor.MiddleLeft, false);
+            UiText("Lore", card.transform, lore, new Vector2(106f, -14f), new Vector2(690f, 72f), 24, new Color(0.84f, 0.94f, 0.94f), TextAnchor.MiddleLeft, false);
+            UiText("Counter", card.transform, counterLine, new Vector2(106f, -84f), new Vector2(690f, 49f), 23, mint, TextAnchor.MiddleLeft, false);
         }
 
         // ---- 8. Enhanced Victory / Defeat Summary (Rich stats + MVP + Personal Record Celebration) ----
@@ -847,7 +847,7 @@ namespace Genesis
             // Header badge
             string modeTag = endlessMode ? L("  ·  SONSUZ MOD", "  ·  ENDLESS") : "  ·  " + DifficultyName(difficulty);
             UiText("Region", root, RegionName(region) + modeTag, new Vector2(0f, 842f), new Vector2(960f, 42f), 28, tone, TextAnchor.MiddleCenter, false);
-            var headTxt = UiText("Headline", root, won ? L("KOLONİ YAŞADI", "COLONY SURVIVED") : L("ÇEKİRDEK DÜŞTÜ", "CORE LOST"),
+            var headTxt = UiText("Headline", root, won ? L("Koloni yaşadı", "Colony survived") : L("Çekirdek düştü", "Core lost"),
                 new Vector2(0f, 772f), new Vector2(960f, 80f), 58, white, TextAnchor.MiddleCenter, true);
             headTxt.resizeTextForBestFit = true; headTxt.resizeTextMinSize = 36; headTxt.resizeTextMaxSize = 58;
 
@@ -925,7 +925,7 @@ namespace Genesis
             rewardStart = visualTime;
 
             var rewCard = UiBox("RewardCard", root, new Vector2(0f, -242f), new Vector2(720f, 118f), new Color(0.16f, 0.30f, 0.28f, 0.96f), false, true);
-            UiText("RewHdr", rewCard.transform, L("KAZANILAN ÖRNEK ÖDÜLÜ", "SAMPLES EARNED"), new Vector2(0f, 28f), new Vector2(680f, 30f), 22, mint, TextAnchor.MiddleCenter, false);
+            UiText("RewHdr", rewCard.transform, L("Kazanılan örnek", "Samples earned"), new Vector2(0f, 28f), new Vector2(680f, 30f), 22, mint, TextAnchor.MiddleCenter, false);
             rewardText = UiText("RewVal", rewCard.transform, "+" + finalReward + L(" örnek", " samples"), new Vector2(0f, -18f), new Vector2(680f, 54f), 46, gold, TextAnchor.MiddleCenter, true);
 
             // Actions: Restart / Next / Endless + Main Menu

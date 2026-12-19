@@ -44,7 +44,7 @@ namespace Genesis {
     }
     Image ActionKey(string title,int icon,float x,float y,float w,float h,Action action,bool highlight=false){
         var a=Box(content,new Vector2(x,y),new Vector2(w,h),highlight?Color.white:new Color(.48f,.66f,.8f));
-        if(!binding)a.sprite=valve;else if((panel=="upgrade" || panel=="genes") && icon>=8)a.color=highlight?Color.white:new Color(.48f,.66f,.8f);
+        if(!binding)a.sprite=valve;else if(panel=="genes" && icon>=8)a.color=highlight?new Color(.23f,.43f,.40f):new Color(.13f,.25f,.30f);
         var b=GetOrAdd<Button>(a.gameObject);b.targetGraphic=a;b.onClick.AddListener(()=>{Sound();action();});GetOrAdd<TouchValve>(a.gameObject);
         if(icon>=0)Picture(a.transform,glyph[icon],title==""?0:-w*.31f,0,h*.45f,h*.45f,highlight?gold:mint);
         if(title!="")Label(a.transform,title,new Vector2(icon>=0?w*.065f:0,0),new Vector2(w*.8f,h),Mathf.RoundToInt(Mathf.Min(highlight?44:35,h*.36f)),white);

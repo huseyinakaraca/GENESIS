@@ -270,3 +270,9 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Üç savaş prefabında kartlar ve yetenek kontrolleri Edit Mode’da düzenlenebilir. Yeteneklerin dokunma alanı genişletildi. Düğme basışı sahaya hedefleme olarak gitmiyor. Bekleme süresinde maliyet yazısının yerini sayaç alıyor.
 - Var olan referans ve metin önbellekleri korunuyor. VerifyAbilities geçti. Üç biyomda 12 yetenek dokunma alanı, hedefleme, deste geçişi ve sayaç görünürlüğü Play Mode’da doğrulandı. 15 ekran bağı Edit Mode’da geçti. Console’da hata veya uyarı görülmedi.
 - Görüntüler Captures/Battle_Premium.png ve Captures/Battle_Premium_EditMode.png dosyalarında.
+
+## Premium alt ekranlar
+- Biyom seçimi, koleksiyon ve tür detayı, çekirdek gelişimi ve savaş içi evrim, başarımlar, ansiklopedi, ayarlar ve zafer/yenilgi ekranları ortak lacivert yüzeyler, turkuaz kontroller, altın vurgular ve daha sade tipografiyle güncellendi. Ana menü ve savaş HUD’u kapsam dışında kaldı.
+- Ekran prefablarındaki Editable presentation katmanı Edit Mode’da tam yerleşimi gösterir. Konum, boyut ve tipografi çalışma zamanında yeniden kullanılır. Palet GenesisPagePresentation bileşeninde, canlı değerler ile kilit ve ödül durumları mevcut oyun kodundadır.
+- Play Mode’da kampanya ve Sonsuz Mod başlatma, koleksiyon detayı ve kilitli melez, çekirdek geliştirmesi, bir kez ödül alma, altı ansiklopedi sekmesi, dil ve ses ayarları, evrim seçimi ve sonuç geçişleri doğrulandı. Oyuncu kaydı değişmedi, Console hata/uyarı sorgusu boş döndü. Edit Mode ekran bağları 15/15 doğrulandı.
+- Captures altında on ekranın dikey Play Mode görüntüsü ve ansiklopedinin Edit Mode önizlemesi var. Görüntüler kilit, ödül ve sonuç durumlarını göstermek için geçici test verileriyle alındı.
