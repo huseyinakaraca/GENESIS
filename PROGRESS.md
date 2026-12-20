@@ -276,3 +276,34 @@ Genesis-before-biomes.zip değişiklik öncesi yedektir. Yeni illüstrasyon üre
 - Ekran prefablarındaki Editable presentation katmanı Edit Mode’da tam yerleşimi gösterir. Konum, boyut ve tipografi çalışma zamanında yeniden kullanılır. Palet GenesisPagePresentation bileşeninde, canlı değerler ile kilit ve ödül durumları mevcut oyun kodundadır.
 - Play Mode’da kampanya ve Sonsuz Mod başlatma, koleksiyon detayı ve kilitli melez, çekirdek geliştirmesi, bir kez ödül alma, altı ansiklopedi sekmesi, dil ve ses ayarları, evrim seçimi ve sonuç geçişleri doğrulandı. Oyuncu kaydı değişmedi, Console hata/uyarı sorgusu boş döndü. Edit Mode ekran bağları 15/15 doğrulandı.
 - Captures altında on ekranın dikey Play Mode görüntüsü ve ansiklopedinin Edit Mode önizlemesi var. Görüntüler kilit, ödül ve sonuç durumlarını göstermek için geçici test verileriyle alındı.
+
+
+## Görsel Geri Bildirim ve Atmosfer İyileştirmeleri (`main` dalı, `de431d3` üzeri)
+Codex'in premium ana menü, 15 ekran, savaş HUD'u, kanal/menzil göstergesi, boss girişi ve yetenek HUD önbellek iyileştirmeleri birebir korunarak mevcut havuz (`Rent`/`Release`/`SpawnVfx`) ve mevcut görsellerle 6 bağımsız görev yerel commit'ler halinde eklendi. Hiçbir yeni görsel indirilmedi veya üretilmedi, oyun dengesi değiştirilmedi, GitHub'a push/pull/fetch yapılmadı.
+
+1. **Düşman ölüm parçalanması ve enerji dağılımı (`b24df7c`) — `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`:**
+   - Inspector grubu: `Death fragmentation VFX` (`deathFragmentCount`, `deathBurstScale`, `deathDispersionRadius`).
+   - Düşman rengi/biyom vurgulu `vfxDissolve` çekirdeği, additive `membrane` şok halkası, havuzlanmış eğrisel biyolojik parçacıklar (bossta +3) ve 2 yükselen enerji izi.
+2. **Akıcı DNA kazanım animasyonu (`bafbeb3`) — `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`, `GenesisBattle.Roster.cs`:**
+   - Inspector grubu: `DNA gain VFX` (`dnaOrbCount`, `dnaOrbDuration`, `dnaOrbArc`, `dnaOrbColor`).
+   - Düşman ölümü, dalga bonusu ve geri dönüştürmede kavisli altın enerji küreleri üst-sol DNA göstergesine süzülüp küçük varış parlaması üretir (`testing` modunda sessiz, havuz baskısında sıfır-GC korumalı).
+3. **Çekirdek hasar tepkisi ve düşük can uyarısı (`744c6b6`) — `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`, `GenesisBattle.Combat.cs`, `GenesisBattle.Skin.cs`, `GenesisBattle.Hud.cs`:**
+   - Inspector grubu: `Core damage & low-HP warning` (`coreHitShake`, `coreHitFlashDuration`, `lowHpThresholdRatio`, `lowHpPulseStrength`).
+   - Kalkan emiliminde camgöbeği kırılma halkası + parçacıklar; doğrudan can hasarında kızıl şok dalgası, çekirdek sıkışma tepkisi ve mevcut `UpdateEntranceShake` ile sıfırlanan mikro-sarsıntı. Düşük canda hafif kırmızı aura ve `hpFill` nabzı.
+4. **Ayırt edilebilir birleşme, melezleme ve evrim animasyonları (`da7412a`) — `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`, `GenesisBattle.UI.cs`:**
+   - Inspector grubu: `Merge & evolution VFX` (`mergeVfxScale`, `hybridVfxScale`, `evolutionVfxScale`, `mergeTrailDuration`).
+   - Saf birleşme: 2 kaynak→hedef izi + sınıf renkli yaprakçıklar (Sv.5 altın çift halka). Melez füzyon: çift renkli sarmal izler, ters dönen `vfxFusion` + 6 yörünge kıvılcımı + hafif sarsıntı. Gen evrimi: dal rengine göre içe toplanıp dışa açılan DNA parçacıkları.
+5. **Dalga tamamlama geri bildirimi (`f5b5ed5`) — `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`:**
+   - Inspector grubu: `Wave clear VFX` (`waveClearDuration`, `waveClearScale`, `waveClearSparkCount`).
+   - Çekirdekten yayılan turkuaz-altın genişleme halkası, yükselen kutlama kıvılcımları ve kompakt dokunmayı engellemeyen `ShowWaveBanner` bildirimi.
+6. **Performans dostu organik biyom arka plan hareketi (son commit) — `GenesisBattle.Atmosphere.cs`, `GenesisBattle.Skin.cs`:**
+   - Inspector grubu: `Biome background motion` (`bgMotionIntensity`, `bgParallaxAmplitude`, `bgBreathingAmplitude`, `bgVeilOpacityScale`).
+   - Üç biyoma özgü yumuşak kayma, `1,08×` taşma payı içinde kalan nefes ölçeklemesi ve çok hafif açısal salınım; `cachedAuraSr` ile kare başı `GetComponent` kaldırıldı.
+
+### Doğrulama (Play Mode, `Assets/Genesis/Genesis.unity`, Console 0 hata / 0 uyarı)
+- `ValidateScreensReport()`: **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- `VerifyCombat()`: **OK** (`0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`).
+- `VerifyBiomes()`: **OK** (Abisal / Volkanik / Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
+- `VerifyAbilities()`: **OK** (`4 abilities`, sınırlar ve duraklatma uyumu).
+- `MeasurePerf()`: **`BuyTime=0,053 ms, BuyGC=0 B, Sim120 avg=0,011 ms, p95=0,014 ms, SimGC=0,0 B/tick, DrawCalls=15`**.
+- `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).

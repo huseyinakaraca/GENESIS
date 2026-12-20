@@ -4,8 +4,19 @@ namespace Genesis
 {
     public sealed partial class GenesisBattle
     {
+        [Header("Biome background motion")]
+        [SerializeField, Range(0f, 2f)] float bgMotionIntensity = 1f;
+        [SerializeField, Range(0f, 0.35f)] float bgParallaxAmplitude = 0.14f;
+        [SerializeField, Range(0f, 0.05f)] float bgBreathingAmplitude = 0.018f;
+        [SerializeField, Range(0f, 2f)] float bgVeilOpacityScale = 1f;
+
         const int AtmoMoteCount = 18;
         const int AtmoVeilCount = 2;
+
+        SpriteRenderer driftSr;
+        Sprite lastDriftSprite;
+        Vector3 driftBaseScale = Vector3.one;
+        SpriteRenderer cachedAuraSr;
 
         Transform atmoRoot;
         Transform[] atmoMotes;
@@ -122,6 +133,45 @@ namespace Genesis
             }
         }
 
+        void AnimateBackgroundMotion(float z)
+        {
+            if (!drift) return;
+            if (!driftSr) driftSr = drift.GetComponent<SpriteRenderer>();
+            if (driftSr && driftSr.sprite != lastDriftSprite)
+            {
+                lastDriftSprite = driftSr.sprite;
+                driftBaseScale = drift.localScale;
+            }
+            float m = bgMotionIntensity;
+            float px = bgParallaxAmplitude * m;
+            float br = bgBreathingAmplitude * m;
+
+            if (atmoRegion == 1)
+            {
+                // Volcanic Rift: subtle warm thermal rise & steady heat breathing
+                drift.localPosition = new Vector3(px * 0.72f * Mathf.Sin(z * 0.22f), px * 0.92f * Mathf.Sin(z * 0.31f), -5f);
+                float breath = 1f + br * (0.5f + 0.5f * Mathf.Sin(z * 0.95f));
+                drift.localScale = driftBaseScale * breath;
+                drift.localRotation = Quaternion.Euler(0f, 0f, 0.30f * m * Mathf.Sin(z * 0.24f));
+            }
+            else if (atmoRegion == 2)
+            {
+                // Crystal Colony: serene harmonic breathing & gentle crystalline sway
+                drift.localPosition = new Vector3(px * 0.65f * Mathf.Sin(z * 0.15f), px * 0.75f * Mathf.Cos(z * 0.13f), -5f);
+                float breath = 1f + br * (0.5f + 0.5f * Mathf.Sin(z * 0.52f));
+                drift.localScale = driftBaseScale * breath;
+                drift.localRotation = Quaternion.Euler(0f, 0f, 0.40f * m * Mathf.Sin(z * 0.18f));
+            }
+            else
+            {
+                // Abyssal Current: calm underwater drift & soft membrane breathing
+                drift.localPosition = new Vector3(px * 0.85f * Mathf.Sin(z * 0.19f), px * 1.05f * Mathf.Cos(z * 0.16f), -5f);
+                float breath = 1f + br * (0.5f + 0.5f * Mathf.Sin(z * 0.62f));
+                drift.localScale = driftBaseScale * breath;
+                drift.localRotation = Quaternion.Euler(0f, 0f, 0.55f * m * Mathf.Sin(z * 0.14f));
+            }
+        }
+
         void AnimateAtmosphere(float z)
         {
             if (!atmoBuilt || !world || !world.activeSelf) return;
@@ -143,9 +193,9 @@ namespace Genesis
                 }
                 atmoVeils[0].transform.localPosition = new Vector3(-1.2f + 0.55f * Mathf.Sin(z * 0.42f), 1.4f + 0.45f * Mathf.Cos(z * 0.33f), -3.8f);
                 atmoVeils[1].transform.localPosition = new Vector3(1.2f + 0.55f * Mathf.Cos(z * 0.37f), -1.6f + 0.45f * Mathf.Sin(z * 0.29f), -3.8f);
-                float hPulse = 0.08f + 0.04f * Mathf.Sin(z * 1.8f);
-                atmoVeils[0].color = new Color(1.00f, 0.34f, 0.10f, hPulse);
-                atmoVeils[1].color = new Color(1.00f, 0.62f, 0.18f, hPulse * 0.8f);
+                float hPulse = (0.08f + 0.04f * Mathf.Sin(z * 1.8f)) * bgVeilOpacityScale;
+                atmoVeils[0].color = new Color(1.00f, 0.34f, 0.10f, Mathf.Clamp01(hPulse));
+                atmoVeils[1].color = new Color(1.00f, 0.62f, 0.18f, Mathf.Clamp01(hPulse * 0.8f));
             }
             else if (atmoRegion == 2)
             {
@@ -163,11 +213,11 @@ namespace Genesis
                     float sc = atmoSize[i] * (0.75f + 0.65f * glint);
                     atmoMotes[i].localScale = new Vector3(sc, sc, 1f);
                 }
-                float cPulse = 0.08f + 0.05f * Mathf.Sin(z * 1.05f);
+                float cPulse = (0.08f + 0.05f * Mathf.Sin(z * 1.05f)) * bgVeilOpacityScale;
                 atmoVeils[0].transform.localPosition = new Vector3(-0.9f + 0.35f * Mathf.Sin(z * 0.22f), 2.0f + 0.30f * Mathf.Cos(z * 0.19f), -3.8f);
                 atmoVeils[1].transform.localPosition = new Vector3(0.9f + 0.35f * Mathf.Cos(z * 0.24f), -1.8f + 0.30f * Mathf.Sin(z * 0.21f), -3.8f);
-                atmoVeils[0].color = new Color(0.62f, 0.38f, 1.00f, cPulse);
-                atmoVeils[1].color = new Color(0.45f, 0.86f, 1.00f, cPulse * 0.88f);
+                atmoVeils[0].color = new Color(0.62f, 0.38f, 1.00f, Mathf.Clamp01(cPulse));
+                atmoVeils[1].color = new Color(0.45f, 0.86f, 1.00f, Mathf.Clamp01(cPulse * 0.88f));
             }
             else
             {
@@ -186,9 +236,9 @@ namespace Genesis
                 }
                 atmoVeils[0].transform.localPosition = new Vector3(-1.3f + 0.65f * Mathf.Sin(z * 0.26f), 1.6f + 0.55f * Mathf.Cos(z * 0.21f), -3.8f);
                 atmoVeils[1].transform.localPosition = new Vector3(1.3f + 0.65f * Mathf.Cos(z * 0.23f), -1.6f + 0.55f * Mathf.Sin(z * 0.18f), -3.8f);
-                float aPulse = 0.09f + 0.04f * Mathf.Sin(z * 0.9f);
-                atmoVeils[0].color = new Color(0.10f, 0.72f, 0.76f, aPulse);
-                atmoVeils[1].color = new Color(0.18f, 0.62f, 0.92f, aPulse * 0.75f);
+                float aPulse = (0.09f + 0.04f * Mathf.Sin(z * 0.9f)) * bgVeilOpacityScale;
+                atmoVeils[0].color = new Color(0.10f, 0.72f, 0.76f, Mathf.Clamp01(aPulse));
+                atmoVeils[1].color = new Color(0.18f, 0.62f, 0.92f, Mathf.Clamp01(aPulse * 0.75f));
             }
         }
     }

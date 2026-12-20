@@ -111,7 +111,7 @@ namespace Genesis {
     void AnimateSkin(){
         float z=visualTime;
         plankton.localPosition=new Vector3(.23f*Mathf.Sin(z*.37f),.42f*Mathf.Cos(z*.19f),-3);
-        drift.localPosition=new Vector3(.11f*Mathf.Sin(z*.18f),.15f*Mathf.Cos(z*.16f),-5);
+        AnimateBackgroundMotion(z);
         if(fade && fade.alpha<1)fade.alpha=Mathf.Clamp01((z-changed)*5);
         if(hero){hero.localScale=Vector3.one*(1+.045f*Mathf.Sin(z*1.7f));hero.localRotation=Quaternion.Euler(0,0,z*3);for(int j=0;j<3;j++)if(floaters[j])floaters[j].anchoredPosition=origins[j]+new Vector2(22*Mathf.Sin(z*.65f+j),21*Mathf.Cos(z*.8f+j));}
         if(!world.activeSelf)return;
@@ -123,12 +123,12 @@ namespace Genesis {
         float coreRecoil=hitPulse>0f ? -0.18f*Mathf.Sin(hitPulse*Mathf.PI) : 0f;
         core.transform.localScale=Vector3.one*(2.19f+.09f*Mathf.Sin(z*beatFreq)+coreRecoil);
         aura.localScale=Vector3.one*(3.5f+.52f*Mathf.Sin(z*beatFreq-.6f)+hitPulse*0.65f);
-        var auraSr=aura.GetComponent<SpriteRenderer>();
-        if(auraSr){
-            if(!auraBaseCached){auraBaseColor=auraSr.color;auraBaseCached=true;}
+        if(!cachedAuraSr && aura) cachedAuraSr=aura.GetComponent<SpriteRenderer>();
+        if(cachedAuraSr){
+            if(!auraBaseCached){auraBaseColor=cachedAuraSr.color;auraBaseCached=true;}
             float lowWave=lowHp ? (0.45f+0.55f*Mathf.Sin(z*4.2f))*lowHpPulseStrength : 0f;
             float warnT=Mathf.Clamp01(Mathf.Max(hitPulse*0.85f, lowWave));
-            auraSr.color=warnT>0.001f ? Color.Lerp(auraBaseColor, new Color(1f,0.22f,0.18f,Mathf.Max(auraBaseColor.a,0.52f)), warnT) : auraBaseColor;
+            cachedAuraSr.color=warnT>0.001f ? Color.Lerp(auraBaseColor, new Color(1f,0.22f,0.18f,Mathf.Max(auraBaseColor.a,0.52f)), warnT) : auraBaseColor;
         }
         for(int i=0;i<units.Length;i++){
             var u=units[i];if(u==null)continue;
