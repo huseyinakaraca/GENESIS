@@ -26,7 +26,67 @@ namespace Genesis
             frame=Rect("Portrait frame",go.transform,Vector2.zero,new Vector2(1080,1920));
             ResizeUI();
         }
-        void ResizeUI(){ if(!scaler)return;scaler.scaleFactor=playRect.width/1080;frame.anchoredPosition=(playRect.center-new Vector2(sw,sh)*.5f)/scaler.scaleFactor; }
+        void ResizeUI()
+        {
+            if (!scaler) return;
+            scaler.scaleFactor = playRect.width / 1080f;
+            frame.anchoredPosition = (playRect.center - new Vector2(sw, sh) * .5f) / scaler.scaleFactor;
+            ApplyMenuHeight();
+        }
+
+        // Preserve authored widths and sizes while distributing vertical space inside the safe area.
+        readonly System.Collections.Generic.List<MenuElement> menuElements = new();
+
+        struct MenuElement
+        {
+            public RectTransform rect;
+            public Vector2 position, size;
+            public bool viewport, backdrop;
+        }
+
+        void CaptureMenuLayout()
+        {
+            menuElements.Clear();
+            if (!content || (phase == Phase.Battle && panel == "")) return;
+            var page = premiumPageRoot ? premiumPageRoot : content;
+            foreach (Transform child in page)
+            {
+                if (child is not RectTransform rect || !rect.gameObject.activeSelf ||
+                    rect.anchorMin != Vector2.one * .5f || rect.anchorMax != rect.anchorMin) continue;
+                menuElements.Add(new MenuElement
+                {
+                    rect = rect,
+                    position = rect.anchoredPosition,
+                    size = rect.sizeDelta,
+                    viewport = rect.TryGetComponent<ScrollRect>(out _),
+                    backdrop = rect.name == "Backdrop" ||
+                        (rect.sizeDelta.x >= 1079f && rect.sizeDelta.y >= 1919f &&
+                         Mathf.Abs(rect.anchoredPosition.y) < 1f && rect.TryGetComponent<Image>(out var img) && !img.sprite)
+                });
+            }
+            ApplyMenuHeight();
+        }
+
+        void ApplyMenuHeight()
+        {
+            if (!scaler || scaler.scaleFactor <= 0f) return;
+            float safeHeight = safe.height > 0f ? safe.height : sh;
+            float extra = Mathf.Max(0f, safeHeight / scaler.scaleFactor - 1920f);
+            foreach (var element in menuElements)
+            {
+                if (!element.rect) continue;
+                var pos = element.position;
+                var size = element.size;
+                if (element.backdrop) size.y += extra;
+                else if (element.viewport) size.y += extra * .78f;
+                pos.y += Mathf.Clamp(pos.y / 1920f, -.5f, .5f) * extra;
+                element.rect.anchoredPosition = pos;
+                element.rect.sizeDelta = size;
+            }
+            if (hero)
+                for (int i = 0; i < floaters.Length; i++)
+                    if (floaters[i]) origins[i] = floaters[i].anchoredPosition;
+        }
         RectTransform Rect(string name,Transform parent,Vector2 pos,Vector2 size)
         {
             if(binding!=null){
@@ -109,6 +169,7 @@ namespace Genesis
 
         void RefreshUI()
         {
+            menuElements.Clear();
             if(!SelectView())return;
             premiumPage = binding ? binding.GetComponent<GenesisPagePresentation>() : null;
             premiumPageRoot = null;
@@ -119,6 +180,7 @@ namespace Genesis
             else if(phase==Phase.Paused) PauseUI();
             else BattleUI();
             FinishPremiumPage();
+            CaptureMenuLayout();
             premiumPage = null;
             if(binding && binding.nodes!=null && cursor!=binding.nodes.Length)
                 Debug.LogWarning("[GenesisScreen] Node count mismatch on '"+binding.name+"': consumed "+cursor+" / "+binding.nodes.Length);

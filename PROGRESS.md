@@ -360,3 +360,9 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 - Savaş sonucu, örnek ödülü ve yeni başarımlar tek kayıt adımında yazılır. Başarım ödülü alındığında bakiye ve alınmış bayrağı birlikte kaydedilir. Mevcut ödül değerleri ve prefab yerleşimleri korundu.
 - Play Mode’da bir Kâbus zaferi aynı anda beş başarım açtı. Sonuç ekranından menüye ve Başarımlar ekranına geçiş, dalga uyarısı sırasında bekleme, kayıt yeniden yükleme, beş düğmede çift tıklama ve kayıt sonrası yeniden alma denemeleri geçti. Kampanya 55, başarımlar 210 örneği bir kez verdi. Oyuncu kaydı değişmedi ve 15 ekranın 416 bağlantısı doğrulandı.
 - Builds/Android/GENESIS-Test-03.apk (41.623.936 bayt) çevrim dışı Gradle ayarıyla üretildi. Derleme 0 hata ve 1 Diagnostics Data sembol uyarısı verdi. APK imzası, 16 KB hizalama, ARM64 ve dikey ekran doğrulandı.
+
+## Android menü oranları ve uygulama simgesi
+- Menü öğeleri, Edit Mode yerleşiminden alınan konumları güvenli alandaki ek yüksekliğe dağıtıyor. Görseller ve düğmeler kendi boyutlarını koruyor. Başarımlar ve ansiklopedi kaydırma alanları uzuyor. Savaş HUD’u mevcut 9:16 oyun alanını kullanıyor.
+- Play Mode’da 9:16, 9:19.5 ve 9:20 oranları asimetrik Safe Area ile Türkçe ve İngilizce simüle edildi. 15 ekran için 90 görünüm ve 416 prefab bağlantısı doğrulandı. Oyuncu kaydı aynı kaldı.
+- Android Adaptive Icon için mevcut altın çekirdeğin şeffaf ön planı ve lacivert arka planı altı yoğunlukta ayarlandı. Son APK manifesti doğru simgeyi gösteriyor. Katmanlar, APK imzası, ARM64 ve 16 KB hizalama doğrulandı.
+- Builds/Android/GENESIS-Test-04.apk (41.953.504 bayt) çevrim dışı derlendi. Son derleme 0 hata ve 1 Diagnostics Data sembol uyarısı verdi. Fiziksel cihaz testi bekliyor.
