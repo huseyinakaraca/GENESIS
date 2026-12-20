@@ -467,3 +467,45 @@ Tüm denge değerleri Inspector (`GenesisBattle` ve `Assets/Genesis/Data/*.asset
 - `MeasurePerf()`: **`BuyTime=0,001 ms, BuyGC=0 B, Sim120 avg=0,005 ms, p95=0,012 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
 - **Gerçek kayıt (çıkış sonrası):** **`ALL_5_KEYS_IDENTICAL=True`**, **`SIG_OK=True BAK_OK=True`** (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
 - `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Mobil Performans Optimizasyonu (`main` dalı, `78a6a69` üzeri, 4 bağımsız commit)
+Görsel kalite, ses kalitesi, oyun dengesi, 15 ekranın düzenlenebilirliği (`416` düğüm) ve kayıt sistemi korunarak 4 bağımsız yerel commit oluşturuldu *(APK, internet veya GitHub işlemi yapılmadı)*.
+
+1. **Kullanılmayan eski sesler ve tembel biyom ambiyansı (`6bcb7d3`) — `GenesisBattle.cs`, `GenesisBattle.Hud.cs`, `GenesisBattle.Audio.cs`:**
+   - Ölü `BuildAmbience()` (`Pelagic ambience`, 690 KB), `ping` (`Nucleus chime`), `MakeSounds()` / `Signal 0..3`, `Tone(int)`, `SynthMiniBossWarn()` (63 KB), `SynthFinalBossRoar()` (100 KB) ve çift `ApplyVisualCatalog()` çağrısı kaldırıldı.
+   - `MiniBossWarn` ve `BossRoar` olayları doğrudan biyoma özgü giriş kliplerine yönlendirildi; Android/iOS titreşim desteği `PlaySfx()` içine taşındı.
+   - Biyom ambiyansları `GetOrSynthBiomeAmbience()` ile yalnızca ilgili biyoma girildiğinde üretilip önbelleğe alınır.
+2. **Eski doku ve atlas denetimi / import optimizasyonu (`7b83781`) — `Resources/Genesis/*.png.meta`:**
+   - GUID denetiminde `Resources/Genesis` altındaki 4 dokunun (`Abyss`, `Tissue`, `Nucleus`, `Interface`) tamamının `Sprite00..09` ve 15 ekran prefabı tarafından kullanıldığı, `Art/Runtime` altındaki 2 adaptif simge dosyasının ise `ProjectSettings` tarafından kullanıldığı doğrulandı; aktif hiçbir kaynak silinmedi.
+   - `Interface.png` (`1024×1024`) mipmap'leri kapatıldı (`11 → 1`); Android ASTC geçersiz kılmaları eklendi (`Interface`/`Nucleus`: `ASTC_4x4`, `Abyss`/`Tissue`: `ASTC_6x6`, `Abyss` UV uyumu için `2048` korundu).
+3. **`GenesisScreen` kök klon sızıntısı ve yinelenen UI katmanları (`1969427`) — `GenesisScreen.cs`, `GenesisBattle.UI.cs`, `GenesisBattle.Biomes.cs`, `GenesisBattle.Endless.cs`:**
+   - `activeScreenRoot` ve `cachedBattleRoot` izlemesiyle menü geçişlerinde ve biyom/dil değişimlerinde tüm ekran klonu eksiksiz yok edilir.
+   - `FinishPremiumPage()` içinde çalışma zamanı klonunda gizlenen eski `binding.nodes` kopyaları yok edilir (prefab varlığına dokunulmaz). *(Not: `GenesisScreen` bileşeni doğrudan `Layout` üzerinde olduğundan `premiumPageRoot` koruma düzeltmesi Commit 4'te `GenesisBattle.UI.cs` içinde tamamlandı.)*
+4. **HUD metin/renk önbelleklemesi ve son kıyaslama (son commit) — `GenesisBattle.Hud.cs`, `GenesisBattle.UIExpansion.cs`, `GenesisBattle.Skin.cs`, `GenesisBattle.UI.cs`:**
+   - `SetGraphicColor()` ve `SetTextIfChanged()` ile değişmeyen `toast`, `resources`, `status`, `countdown`, `battleCoreValue`, `bossName`, `hpFill`, `waveFill`, `bossFill`, yetenek düğmeleri, `cachedAuraSr` ve kart renkleri kare başına yeniden çizim tetiklemez; `menuAchDot` yalnızca maske değiştiğinde (`achievementUnlockedMask & ~achievementClaimedMask`) güncellenir.
+
+### Optimizasyon Öncesi / Sonrası Karşılaştırma (`Assets/Genesis/Genesis.unity`, Windows Editor Play Mode)
+| Ölçüm | Önce (`78a6a69`) | Sonra | Değişim |
+|---|---:|---:|---:|
+| Başlangıç ses klibi sayısı | `49` | `39` | **`-10` klip (`-%20,4`)** |
+| Başlangıç ses belleği | `4.830,3 KB` | `2.454,3 KB` | **`-2.376,0 KB` (`-%49,2`)** |
+| Kaçınılan başlangıç ses sentezi CPU | `87,4 ms` | `0 ms` (tembel/kaldırıldı) | **`-87,4 ms`** |
+| Oyun dokuları belleği (`76` doku) | `92,20 MB` | `84,11 MB` | **`-8,10 MB` (`-%8,8`)** |
+| 4 `Resources/Genesis` dokusu | `28.548 KB` (`Interface mips=11`) | `20.258 KB` (`mips=1`, ASTC) | **`-8.290 KB` (`-%29,0`)** |
+| 8 ekran geçişi sonrası `frame` çocuğu | `4 → 13` (sızıntı) | `3` (`1` aktif) | **`-%76,9` (sızıntı giderildi)** |
+| Toplam UI `Graphic` (pasif dahil) | `985` | `41` | **`-%95,8`** |
+| `UpdateHUD` (değişimsiz çağrı) | `0,002 ms / 0,0 B` | `0,001 ms / 0,0 B` | **`-%50` CPU** |
+| `TickHud+Exp` | `0,002 ms/f, 0,0 B/f` | `0,002 ms/f, 0,0 B/f` | Sabit (sıfır 60 FPS kirlenme) |
+| `MeasurePerf` | `Buy 0,051 ms / 0 B`, `Sim 0,064 ms / 0 B` | `Buy 0,051 ms / 0 B`, `Sim 0,069 ms / 0 B` | `0 B` GC korundu |
+| `DrawCalls` (`MeasurePerf`) | `8–14` | `14` | Aynı aralıkta |
+
+*Not: `UnityAlloc`/`GCHeap` değerleri Editor Play Mode genel anlık görüntüsüdür; fiziksel Android cihazda VRAM/açılış/FPS ölçümü ayrıca beklenmektedir.*
+
+### Doğrulama (Play Mode, Console 0 hata / 0 uyarı)
+- **Canlı UI doğrulaması (`11` görünüm):** `Menu=32, Biomes=56, Settings=36, Collection=82, Upgrade=81, Ach=228, Enc=61, Pause=8, Won=39, Lost=39, Battle=60` (hepsi canlı).
+- **`VerifyBalanceMatrix()`:** `MB_SINGLE=OK | META_CAP=OK | NORMAL_L0 3/3 Won | HARD_L0_NAIVE 3/3 Lost | HARD_MID_STRAT 3/3 Won | NM_L0_STRAT 3/3 Lost | NM_MAX_STRAT 3/3 Won | ENDLESS_MID W16–W17`.
+- **`VerifySaveIsolation()`:** **`OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)`**.
+- **`ValidateScreensReport()`:** **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- **Gerçek kayıt (çıkış sonrası):** **`ALL_5_KEYS_IDENTICAL=True`**, **`SIG_OK=True BAK_OK=True`** (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
+- `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).

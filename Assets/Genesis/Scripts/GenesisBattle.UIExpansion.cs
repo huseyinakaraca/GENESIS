@@ -35,6 +35,7 @@ namespace Genesis
 
         // ---- Main Menu extra button toast badge ----
         GameObject menuAchDot;
+        int hudLastAchDotMask = -1;
 
         // ---- Wave Banner & Achievement Toast & Target Hint ----
         RectTransform waveBannerRt;
@@ -195,18 +196,18 @@ namespace Genesis
                 bool targeting = targetingAbility == i;
                 Color tint = abilityTints[i];
 
-                abilityCostText[i].color = HudTint(abilityCostText[i], abilityEnergy >= AbilityCost(i) ? gold : new Color(1f, 0.5f, 0.46f));
+                SetGraphicColor(abilityCostText[i], HudTint(abilityCostText[i], abilityEnergy >= AbilityCost(i) ? gold : new Color(1f, 0.5f, 0.46f)));
 
                 SetAbilityVisible(abilityGlowObjects[i], ready || targeting);
                 if (targeting)
-                    abilityReadyGlow[i].color = HudTint(abilityReadyGlow[i], new Color(1f, 0.84f, 0.28f, 0.38f + 0.25f * pulseGlow));
+                    SetGraphicColor(abilityReadyGlow[i], HudTint(abilityReadyGlow[i], new Color(1f, 0.84f, 0.28f, 0.38f + 0.25f * pulseGlow)));
                 else if (ready)
-                    abilityReadyGlow[i].color = HudTint(abilityReadyGlow[i], new Color(tint.r, tint.g, tint.b, 0.18f + 0.16f * pulseGlow));
+                    SetGraphicColor(abilityReadyGlow[i], HudTint(abilityReadyGlow[i], new Color(tint.r, tint.g, tint.b, 0.18f + 0.16f * pulseGlow)));
 
-                abilityBtnBg[i].color = HudTint(abilityBtnBg[i], targeting
+                SetGraphicColor(abilityBtnBg[i], HudTint(abilityBtnBg[i], targeting
                     ? new Color(0.32f, 0.28f, 0.08f, 0.96f)
-                    : ready ? Color.Lerp(bioSlate, tint, 0.19f) : new Color(.075f,.13f,.18f,1f));
-                abilityBtnIcon[i].color = HudTint(abilityBtnIcon[i], targeting ? gold : ready ? tint : new Color(0.45f, 0.56f, 0.62f, 0.72f));
+                    : ready ? Color.Lerp(bioSlate, tint, 0.19f) : new Color(.075f,.13f,.18f,1f)));
+                SetGraphicColor(abilityBtnIcon[i], HudTint(abilityBtnIcon[i], targeting ? gold : ready ? tint : new Color(0.45f, 0.56f, 0.62f, 0.72f)));
 
                 bool onCooldown = cooldown > .05f;
                 SetAbilityVisible(abilityCooldownObjects[i], onCooldown);
@@ -1071,9 +1072,17 @@ namespace Genesis
                 endRecordBadgeRt.localScale = Vector3.one * s;
             }
 
-            // Keep MainMenu trophy claim dot up-to-date
+            // Keep MainMenu trophy claim dot synced only when achievement masks change
             if (phase == Phase.Menu && panel == "" && menuAchDot)
-                menuAchDot.SetActive(HasClaimableAchievement());
+            {
+                int claimMask = save.achievementUnlockedMask & ~save.achievementClaimedMask;
+                if (claimMask != hudLastAchDotMask)
+                {
+                    hudLastAchDotMask = claimMask;
+                    bool claimable = HasClaimableAchievement();
+                    if (menuAchDot.activeSelf != claimable) menuAchDot.SetActive(claimable);
+                }
+            }
         }
     }
 }

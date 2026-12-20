@@ -38,19 +38,51 @@ namespace Genesis {
     void Fill(Image a,float value){a.rectTransform.localScale=new Vector3(Mathf.Clamp01(value),1,1);}
     Color HudTint(Graphic element, Color state) => hudDesign ? hudDesign.Tint(element, state) : state;
 
+    static void SetGraphicColor(Graphic g, Color c) { if (g && g.color != c) g.color = c; }
+    static void SetTextIfChanged(Text t, ref string cache, string value)
+    {
+        if (t && !string.Equals(cache, value, System.StringComparison.Ordinal))
+        {
+            cache = value;
+            t.text = value;
+        }
+    }
+    string hudLastToast, hudLastBoss;
+    int hudLastWave = -1, hudLastDna = -1, hudLastCap = -1, hudLastHp = -1, hudLastMaxHp = -1, hudLastShield = -1, hudLastCountSec = -2;
+    bool hudLastWaveActive, hudLastEndless, hudLastEnglish, hudRewardScaling;
+    Lesson hudLastLesson = (Lesson)(-1);
+    float hudLastWaveFill = -1f, hudLastBossFill = -1f, hudLastHpFill = -1f;
+    void ResetHudCaches()
+    {
+        hudLastToast = hudLastBoss = null;
+        hudLastWave = hudLastDna = hudLastCap = hudLastHp = hudLastMaxHp = hudLastShield = -1;
+        hudLastCountSec = -2;
+        hudLastLesson = (Lesson)(-1);
+        hudLastWaveFill = hudLastBossFill = hudLastHpFill = -1f;
+        hudRewardScaling = false;
+    }
+
     void TickHud(){
         if(phase!=Phase.Battle || panel!=""|| !toast)return;
         if(visualTime<noticeUntil){
-            toast.text=note;toast.transform.localScale=Vector3.one*(1+.08f*Mathf.Sin(Mathf.Clamp01((visualTime-noticeUntil+2.2f)*4)*Mathf.PI));
-        }else if(toast.text!="")toast.text="";
+            SetTextIfChanged(toast, ref hudLastToast, note);
+            toast.transform.localScale=Vector3.one*(1+.08f*Mathf.Sin(Mathf.Clamp01((visualTime-noticeUntil+2.2f)*4)*Mathf.PI));
+        }else if(hudLastToast!=""){SetTextIfChanged(toast, ref hudLastToast, "");toast.transform.localScale=Vector3.one;}
         float r=Mathf.Clamp01((visualTime-rewardAt)*2.4f);
-        resources.transform.localScale=Vector3.one*(1+.16f*Mathf.Sin(r*Mathf.PI));
+        if(r<1f){
+            hudRewardScaling=true;
+            resources.transform.localScale=Vector3.one*(1+.16f*Mathf.Sin(r*Mathf.PI));
+        }else if(hudRewardScaling){
+            hudRewardScaling=false;
+            resources.transform.localScale=Vector3.one;
+        }
         if(dnaWarnTimer>0f){
             dnaWarnTimer=Mathf.Max(0f,dnaWarnTimer-Time.unscaledDeltaTime);
             float wt=Mathf.Clamp01(dnaWarnTimer/0.38f);
-            resources.color=HudTint(resources, Color.Lerp(gold,new Color(1f,.32f,.28f),wt));
-            resources.rectTransform.localScale*=1f+0.08f*Mathf.Sin(wt*Mathf.PI);
-        }else if(resources.color!=gold) resources.color=HudTint(resources, gold);
+            SetGraphicColor(resources, HudTint(resources, Color.Lerp(gold,new Color(1f,.32f,.28f),wt)));
+            resources.rectTransform.localScale=Vector3.one*(1f+0.08f*Mathf.Sin(wt*Mathf.PI));
+            hudRewardScaling=true;
+        }else SetGraphicColor(resources, HudTint(resources, gold));
         for(int i=0;i<3;i++){
             if(cardWarn[i]>0f && cards[i]){
                 cardWarn[i]=Mathf.Max(0f,cardWarn[i]-Time.unscaledDeltaTime);
@@ -61,16 +93,17 @@ namespace Genesis {
                 }else{
                     float shake=Mathf.Sin(wt*Mathf.PI*5f)*10f*wt;
                     cards[i].rectTransform.anchoredPosition=cardBasePos[i]+new Vector2(shake,0f);
-                    cards[i].color=HudTint(cards[i], Color.Lerp(new Color(0.24f,0.30f,0.36f,0.72f),new Color(0.85f,0.28f,0.26f,0.92f),wt));
+                    SetGraphicColor(cards[i], HudTint(cards[i], Color.Lerp(new Color(0.24f,0.30f,0.36f,0.72f),new Color(0.85f,0.28f,0.26f,0.92f),wt)));
                 }
             }
         }
-        coreArt.color=Color.Lerp(new Color(1,.25f,.22f),coreDesignColor,(visualTime-hurtAt)*3);
+        Color coreCol=Color.Lerp(new Color(1,.25f,.22f),coreDesignColor,(visualTime-hurtAt)*3);
+        if(coreArt.color!=coreCol)coreArt.color=coreCol;
         if(hpFill){
             if(IsCoreLowHp()){
                 float lw=(0.45f+0.55f*Mathf.Sin(visualTime*5.2f))*lowHpPulseStrength;
-                hpFill.color=HudTint(hpFill, Color.Lerp(mint,new Color(1f,.36f,.30f),lw));
-            }else if(hpFill.color!=mint) hpFill.color=HudTint(hpFill, mint);
+                SetGraphicColor(hpFill, HudTint(hpFill, Color.Lerp(mint,new Color(1f,.36f,.30f),lw)));
+            }else SetGraphicColor(hpFill, HudTint(hpFill, mint));
         }
         Enemy activeMini=null;
         for(int i=0;i<enemies.Count;i++){if(enemies[i].alive && enemies[i].miniBoss){activeMini=enemies[i];break;}}
@@ -78,38 +111,59 @@ namespace Genesis {
         bool show=showFinal || activeMini!=null;
         if(bossName.gameObject.activeSelf!=show){bossName.gameObject.SetActive(show);bossFill.transform.parent.gameObject.SetActive(show);}
         if(showFinal){
-            bossName.text=L("YIRTICI","PREDATOR");
-            Fill(bossFill,boss.hp/boss.max);bossFill.color=HudTint(bossFill, pulse<=1?gold:new Color(1,.4f,.37f));
+            SetTextIfChanged(bossName, ref hudLastBoss, L("YIRTICI","PREDATOR"));
+            float bfVal=Mathf.Clamp01(boss.hp/boss.max);
+            if(Mathf.Abs(bfVal-hudLastBossFill)>0.0005f){hudLastBossFill=bfVal;Fill(bossFill,bfVal);}
+            SetGraphicColor(bossFill, HudTint(bossFill, pulse<=1?gold:new Color(1,.4f,.37f)));
         }else if(activeMini!=null){
-            bossName.text=MiniBossName(region,activeMini.miniVariant);
-            Fill(bossFill,activeMini.hp/activeMini.max);bossFill.color=HudTint(bossFill, activeMini.miniWarn>0?gold:MiniBossTone(region));
+            SetTextIfChanged(bossName, ref hudLastBoss, MiniBossName(region,activeMini.miniVariant));
+            float mfVal=Mathf.Clamp01(activeMini.hp/activeMini.max);
+            if(Mathf.Abs(mfVal-hudLastBossFill)>0.0005f){hudLastBossFill=mfVal;Fill(bossFill,mfVal);}
+            SetGraphicColor(bossFill, HudTint(bossFill, activeMini.miniWarn>0?gold:MiniBossTone(region)));
         }
-        Fill(waveFill,waveActive?(float)(spawned-enemies.Count)/Mathf.Max(1,waveCount):wave==0?0:1);
+        float wfVal=Mathf.Clamp01(waveActive?(float)(spawned-enemies.Count)/Mathf.Max(1,waveCount):wave==0?0:1);
+        if(Mathf.Abs(wfVal-hudLastWaveFill)>0.0005f){hudLastWaveFill=wfVal;Fill(waveFill,wfVal);}
     }
     void UpdateHUD(){
         if(!status || !hpFill || !status.gameObject.activeInHierarchy)return;
-        status.text=endlessMode?(L("DALGA  ","WAVE  ")+wave+" ∞"):(L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves);
-        resources.text=dna+" DNA"+(dna>=Cap?L(" · DOLU"," · FULL"):"");
-        countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):
-            waveActive?L("Dalga ilerliyor","Wave in progress"):
-            L("Yeni dalga  ","Next wave  ")+Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer))+" s";
+        bool langChanged=hudLastEnglish!=save.english;
+        hudLastEnglish=save.english;
+        if(langChanged || hudLastWave!=wave || hudLastEndless!=endlessMode){
+            hudLastWave=wave; hudLastEndless=endlessMode;
+            status.text=endlessMode?(L("DALGA  ","WAVE  ")+wave+" ∞"):(L("DALGA  ","WAVE  ")+wave+" / "+TotalWaves);
+        }
+        int curCap=Cap;
+        if(langChanged || hudLastDna!=dna || hudLastCap!=curCap){
+            hudLastDna=dna; hudLastCap=curCap;
+            resources.text=dna+" DNA"+(dna>=curCap?L(" · DOLU"," · FULL"):"");
+        }
+        int countSec=waveActive?-1:(lesson!=Lesson.None?-2:Mathf.CeilToInt(Mathf.Max(0,nextWaveTimer)));
+        if(langChanged || hudLastLesson!=lesson || hudLastWaveActive!=waveActive || hudLastCountSec!=countSec){
+            hudLastLesson=lesson; hudLastWaveActive=waveActive; hudLastCountSec=countSec;
+            countdown.text=lesson!=Lesson.None?L("Hazırlık","Practice"):
+                waveActive?L("Dalga ilerliyor","Wave in progress"):
+                L("Yeni dalga  ","Next wave  ")+countSec+" s";
+        }
         int maxHealth=coreHealth+GetUpgradeLevel(0)*2;
-        if(battleCoreValue)
-            battleCoreValue.text=L("ÇEKİRDEK  ","CORE  ")+Mathf.Max(0,hp)+" / "+maxHealth+(shield>0?"  +"+shield:"");
-
+        if(langChanged || hudLastHp!=hp || hudLastMaxHp!=maxHealth || hudLastShield!=shield){
+            hudLastHp=hp; hudLastMaxHp=maxHealth; hudLastShield=shield;
+            if(battleCoreValue)
+                battleCoreValue.text=L("ÇEKİRDEK  ","CORE  ")+Mathf.Max(0,hp)+" / "+maxHealth+(shield>0?"  +"+shield:"");
+            float hpf=Mathf.Clamp01((float)hp/maxHealth);
+            if(Mathf.Abs(hpf-hudLastHpFill)>0.0005f){hudLastHpFill=hpf;Fill(hpFill,hpf);}
+        }
         for(int i=0;i<3;i++) ApplyCardAffordabilityVisual(i);
-        Fill(hpFill,(float)hp/(coreHealth+GetUpgradeLevel(0)*2));
     }
     void ApplyCardAffordabilityVisual(int i){
         if(i<0||i>=3||!cards[i])return;
         int sid=DeckSpeciesIndex(i);
         var sp=(sid>=0 && sid<species.Length)?species[sid]:null;
         bool afford=sp && dna>=sp.cost;
-        if(costs[i]) costs[i].color=HudTint(costs[i], afford?gold:new Color(1f,.44f,.40f,1f));
-        if(titles[i]) titles[i].color=HudTint(titles[i], afford?white:new Color(.66f,.72f,.76f,.85f));
-        if(portraits[i]) portraits[i].color=HudTint(portraits[i], afford?Color.white:new Color(.48f,.52f,.58f,.78f));
+        if(costs[i]) SetGraphicColor(costs[i], HudTint(costs[i], afford?gold:new Color(1f,.44f,.40f,1f)));
+        if(titles[i]) SetGraphicColor(titles[i], HudTint(titles[i], afford?white:new Color(.66f,.72f,.76f,.85f)));
+        if(portraits[i]) SetGraphicColor(portraits[i], HudTint(portraits[i], afford?Color.white:new Color(.48f,.52f,.58f,.78f)));
         if(cardWarn[i]<=0f)
-            cards[i].color=HudTint(cards[i], buying==sid?new Color(.25f,.47f,.43f,1f):afford?new Color(.16f,.29f,.33f,1f):new Color(.12f,.19f,.24f,.86f));
+            SetGraphicColor(cards[i], HudTint(cards[i], buying==sid?new Color(.25f,.47f,.43f,1f):afford?new Color(.16f,.29f,.33f,1f):new Color(.12f,.19f,.24f,.86f)));
     }
     readonly Text[] levels=new Text[8];
     readonly Image[] badges=new Image[8], cards=new Image[3], portraits=new Image[3];
@@ -186,6 +240,7 @@ namespace Genesis {
             hudDesign.StyleHud(priorityBtnBg.rectTransform);
             StyleNotifications();
         }
+        ResetHudCaches();
         SyncBattle();
     }
     static void Visible(Component c,bool v){if(c.gameObject.activeSelf!=v)c.gameObject.SetActive(v);}

@@ -131,7 +131,8 @@ namespace Genesis {
             if(!auraBaseCached){auraBaseColor=cachedAuraSr.color;auraBaseCached=true;}
             float lowWave=lowHp ? (0.45f+0.55f*Mathf.Sin(z*4.2f))*lowHpPulseStrength : 0f;
             float warnT=Mathf.Clamp01(Mathf.Max(hitPulse*0.85f, lowWave));
-            cachedAuraSr.color=warnT>0.001f ? Color.Lerp(auraBaseColor, new Color(1f,0.22f,0.18f,Mathf.Max(auraBaseColor.a,0.52f)), warnT) : auraBaseColor;
+            Color targetAura = warnT>0.001f ? Color.Lerp(auraBaseColor, new Color(1f,0.22f,0.18f,Mathf.Max(auraBaseColor.a,0.52f)), warnT) : auraBaseColor;
+            if(cachedAuraSr.color!=targetAura) cachedAuraSr.color=targetAura;
         }
         for(int i=0;i<units.Length;i++){
             var u=units[i];if(u==null)continue;

@@ -158,44 +158,23 @@ namespace Genesis
 
         void FinishPremiumPage()
         {
-            if (premiumPage && premiumPageRoot)
+            if (!premiumPage || !premiumPageRoot) return;
+            premiumPage.ApplyLayout(premiumPageRoot, binding, panel == "collection" && detail >= 6);
+            // Destroy duplicate legacy node clones on the live runtime instance (prefab asset untouched).
+            // Never destroy premiumPageRoot or any non-node runtime child (GenesisScreen sits directly on Layout).
+            if (binding && binding.nodes != null)
             {
-                premiumPage.ApplyLayout(premiumPageRoot, binding, panel == "collection" && detail >= 6);
-                // Destroy duplicate legacy node clones on the live runtime instance (prefab asset untouched)
-                if (binding && binding.nodes != null)
+                for (int i = 0; i < binding.nodes.Length; i++)
                 {
-                    for (int i = 0; i < binding.nodes.Length; i++)
+                    var node = binding.nodes[i];
+                    if (node && node.parent == content && node != premiumPageRoot)
                     {
-                        var node = binding.nodes[i];
-                        if (node && node.parent == content)
-                        {
-                            node.gameObject.SetActive(false);
-                            Destroy(node.gameObject);
-                        }
-                    }
-                }
-                UiBox("Header accent", premiumPageRoot, new Vector2(0f, 910f), new Vector2(130f, 3f), premiumPage.Accent, false);
-            }
-            // Strip preview-only / duplicate backdrop siblings on the runtime clone
-            if (binding)
-            {
-                bool isPremium = premiumPage && premiumPageRoot;
-                for (int i = binding.transform.childCount - 1; i >= 0; i--)
-                {
-                    var child = binding.transform.GetChild(i);
-                    if (binding.IsEssentialRuntimeChild(child)) continue;
-                    if (isPremium)
-                    {
-                        child.gameObject.SetActive(false);
-                        Destroy(child.gameObject);
-                    }
-                    else if (binding.background && child == binding.background.transform && child.childCount == 0)
-                    {
-                        child.gameObject.SetActive(false);
-                        Destroy(child.gameObject);
+                        node.gameObject.SetActive(false);
+                        Destroy(node.gameObject);
                     }
                 }
             }
+            UiBox("Header accent", premiumPageRoot, new Vector2(0f, 910f), new Vector2(130f, 3f), premiumPage.Accent, false);
         }
 
 
