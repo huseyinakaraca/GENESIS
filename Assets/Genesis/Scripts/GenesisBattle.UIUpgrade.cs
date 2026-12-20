@@ -409,20 +409,23 @@ namespace Genesis
             ClearDynamicChild(content, "DynamicSettings");
 
             var root = UiRect("DynamicSettings", content, Vector2.zero, new Vector2(1080f, 1920f));
-            UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), new Color(0.01f, 0.042f, 0.075f, 1f), true, false);
+            var bd = UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), Color.clear, false, false);
+            bd.enabled = false;
 
-            UiText("Title", root, L("Ayarlar", "Settings"), new Vector2(0f, 821f), new Vector2(960f, 92f), 58, white, TextAnchor.MiddleCenter, true);
-            UiText("Subtitle", root, L("Ses, dil ve geri bildirim", "Audio, language and feedback"), new Vector2(0f, 746f), new Vector2(900f, 44f), 28, mint, TextAnchor.MiddleCenter, false);
+            var sTitle = UiText("Title", root, L("Ayarlar", "Settings"), new Vector2(0f, 821f), new Vector2(960f, 92f), 58, white, TextAnchor.MiddleCenter, true);
+            sTitle.resizeTextForBestFit = true; sTitle.resizeTextMinSize = 36; sTitle.resizeTextMaxSize = 58;
+            var sSub = UiText("Subtitle", root, L("Ses, dil ve geri bildirim", "Audio, language and feedback"), new Vector2(0f, 746f), new Vector2(900f, 44f), 28, mint, TextAnchor.MiddleCenter, false);
+            sSub.resizeTextForBestFit = true; sSub.resizeTextMinSize = 18; sSub.resizeTextMaxSize = 28;
             UiBox("Divider", root, new Vector2(0f, 688f), new Vector2(820f, 2f), new Color(0.37f, 0.95f, 0.82f, 0.45f), false, false);
 
-            BuildSettingRow(root, 4, L("Dil", "Language"), save.english ? "English" : "Türkçe", true, 476f, () =>
+            BuildSettingRow(root, 4, L("Dil", "Language"), save.english ? "English" : "Türkçe", true, 436f, () =>
             {
                 save.english = !save.english;
                 Persist();
                 uiDirty = true;
             }, "TR / EN");
 
-            BuildSettingRow(root, 8, L("Müzik", "Music"), L("Ortam melodisi", "Ambient melody"), !save.muteMusic, 196f, () =>
+            BuildSettingRow(root, 8, L("Müzik", "Music"), L("Ortam melodisi", "Ambient melody"), !save.muteMusic, 204f, () =>
             {
                 save.muteMusic = !save.muteMusic;
                 if (ambience)
@@ -434,21 +437,21 @@ namespace Genesis
                 uiDirty = true;
             });
 
-            BuildSettingRow(root, 9, L("Efektler", "Effects"), L("Savaş ve arayüz sesleri", "Combat and UI audio"), save.sound, -84f, () =>
+            BuildSettingRow(root, 9, L("Efektler", "Effects"), L("Savaş ve arayüz sesleri", "Combat and UI audio"), save.sound, -28f, () =>
             {
                 save.sound = !save.sound;
                 Persist();
                 uiDirty = true;
             });
 
-            BuildSettingRow(root, 10, L("Titreşim", "Vibration"), L("Dalga ve hasar bildirimi", "Wave and impact haptics"), save.haptic, -364f, () =>
+            BuildSettingRow(root, 10, L("Titreşim", "Vibration"), L("Dalga ve hasar bildirimi", "Wave and impact haptics"), save.haptic, -260f, () =>
             {
                 save.haptic = !save.haptic;
                 Persist();
                 uiDirty = true;
             });
 
-            BuildBackPill(root, -790f, () => { panel = ""; branch = -1; uiDirty = true; });
+            BuildBackPill(root, -810f, () => { panel = ""; branch = -1; uiDirty = true; });
         }
 
         void BuildSettingRow(Transform parent, int iconIdx, string title, string subtitle, bool on, float y, Action onClick, string customBadge = null)
@@ -464,13 +467,16 @@ namespace Genesis
                 on ? new Color(0.16f, 0.46f, 0.48f, 0.95f) : new Color(0.12f, 0.20f, 0.26f, 0.95f), false, true);
             UiIconImg("Icon", iconFrame.transform, iconIdx, Vector2.zero, 64f, on ? mint : new Color(0.62f, 0.74f, 0.80f));
 
-            UiText("Title", card.transform, title, new Vector2(-10f, 20f), new Vector2(440f, 48f), 36, white, TextAnchor.MiddleLeft, false);
-            UiText("Sub", card.transform, subtitle, new Vector2(-10f, -26f), new Vector2(440f, 38f), 24, on ? mint : new Color(0.62f, 0.74f, 0.78f), TextAnchor.MiddleLeft, false);
+            var rt = UiText("Title", card.transform, title, new Vector2(-10f, 20f), new Vector2(440f, 48f), 36, white, TextAnchor.MiddleLeft, false);
+            rt.resizeTextForBestFit = true; rt.resizeTextMinSize = 22; rt.resizeTextMaxSize = 36;
+            var rs = UiText("Sub", card.transform, subtitle, new Vector2(-10f, -26f), new Vector2(440f, 38f), 24, on ? mint : new Color(0.62f, 0.74f, 0.78f), TextAnchor.MiddleLeft, false);
+            rs.resizeTextForBestFit = true; rs.resizeTextMinSize = 16; rs.resizeTextMaxSize = 24;
 
             var pill = UiBox("TogglePill", card.transform, new Vector2(290f, 0f), new Vector2(182f, 70f),
                 on ? new Color(0.18f, 0.62f, 0.56f, 0.98f) : bioOff, false, true);
             string badgeLabel = customBadge ?? (on ? L("Açık", "On") : L("Kapalı", "Off"));
-            UiText("Badge", pill.transform, badgeLabel, Vector2.zero, new Vector2(168f, 58f), 26, on ? Color.white : new Color(0.75f, 0.82f, 0.86f), TextAnchor.MiddleCenter, false);
+            var rb = UiText("Badge", pill.transform, badgeLabel, Vector2.zero, new Vector2(168f, 58f), 26, on ? Color.white : new Color(0.75f, 0.82f, 0.86f), TextAnchor.MiddleCenter, false);
+            rb.resizeTextForBestFit = true; rb.resizeTextMinSize = 17; rb.resizeTextMaxSize = 26;
         }
 
         void BuildBackPill(Transform parent, float y, Action onClick)
@@ -492,7 +498,8 @@ namespace Genesis
             ClearDynamicChild(content, "DynamicArchive");
 
             var root = UiRect("DynamicArchive", content, Vector2.zero, new Vector2(1080f, 1920f));
-            UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), new Color(0.008f, 0.038f, 0.070f, 1f), true, false);
+            var bd = UiBox("Backdrop", root, Vector2.zero, new Vector2(1080f, 1920f), Color.clear, false, false);
+            bd.enabled = false;
 
             if (detail < 0) BuildArchiveGrid(root);
             else BuildArchiveDetail(root, detail);
@@ -547,7 +554,8 @@ namespace Genesis
                     img.preserveAspect = true;
                 }
                 string name = exists ? (save.english ? species[i].englishName : species[i].turkishName) : "—";
-                UiText("Name", card.transform, name, new Vector2(0f, -64f), new Vector2(286f, 42f), 32, white, TextAnchor.MiddleCenter, false);
+                var bn = UiText("Name", card.transform, name, new Vector2(0f, -64f), new Vector2(286f, 42f), 32, white, TextAnchor.MiddleCenter, false);
+                bn.resizeTextForBestFit = true; bn.resizeTextMinSize = 20; bn.resizeTextMaxSize = 32;
                 string sub = exists ? species[i].cost + " DNA" : L("Yakında", "Soon");
                 UiText("Cost", card.transform, sub, new Vector2(0f, -100f), new Vector2(286f, 32f), 26, gold, TextAnchor.MiddleCenter, false);
             }
@@ -588,7 +596,8 @@ namespace Genesis
                 }
 
                 string hName = unlocked ? HybridName(h) : "???";
-                UiText("Name", card.transform, hName, new Vector2(0f, -60f), new Vector2(286f, 38f), 30, unlocked ? white : new Color(0.68f, 0.76f, 0.80f), TextAnchor.MiddleCenter, unlocked);
+                var hn = UiText("Name", card.transform, hName, new Vector2(0f, -60f), new Vector2(286f, 38f), 30, unlocked ? white : new Color(0.68f, 0.76f, 0.80f), TextAnchor.MiddleCenter, unlocked);
+                hn.resizeTextForBestFit = true; hn.resizeTextMinSize = 20; hn.resizeTextMaxSize = 30;
                 string recipe = HybridRecipe(h);
                 var rText = UiText("Recipe", card.transform, recipe, new Vector2(0f, -98f), new Vector2(292f, 34f), 22, unlocked ? mint : gold, TextAnchor.MiddleCenter, false);
                 rText.resizeTextForBestFit = true;
@@ -596,8 +605,9 @@ namespace Genesis
                 rText.resizeTextMaxSize = 21;
             }
 
-            UiText("Hint", root, L("Detay, istatistik ve Lv1–Lv5 görünüm için bir karta dokun", "Tap any card for stats, recipe and Lv1–Lv5 preview"),
+            var ah = UiText("Hint", root, L("Detay, istatistik ve Lv1–Lv5 görünüm için bir karta dokun", "Tap any card for stats, recipe and Lv1–Lv5 preview"),
                 new Vector2(0f, -634f), new Vector2(960f, 40f), 24, new Color(0.66f, 0.88f, 0.86f, 0.88f), TextAnchor.MiddleCenter, false);
+            ah.resizeTextForBestFit = true; ah.resizeTextMinSize = 17; ah.resizeTextMaxSize = 24;
         }
 
         void BuildArchiveDetail(Transform root, int id)
@@ -613,7 +623,8 @@ namespace Genesis
             {
                 var sp = species[id];
                 string sName = save.english ? sp.englishName : sp.turkishName;
-                UiText("Title", root, sName + "   /   " + L("Temel Tür", "Base Species"), new Vector2(0f, 756f), new Vector2(960f, 72f), 48, gold, TextAnchor.MiddleCenter, true);
+                var dTitle = UiText("Title", root, sName + "   /   " + L("Temel Tür", "Base Species"), new Vector2(0f, 756f), new Vector2(960f, 72f), 48, gold, TextAnchor.MiddleCenter, true);
+                dTitle.resizeTextForBestFit = true; dTitle.resizeTextMinSize = 32; dTitle.resizeTextMaxSize = 48;
 
                 // Hero portrait frame
                 var heroCard = UiBox("HeroFrame", root, new Vector2(0f, 480f), new Vector2(390f, 390f),
@@ -647,28 +658,33 @@ namespace Genesis
 
                 // Stats card
                 var statsCard = UiBox("Stats", root, new Vector2(0f, -198f), new Vector2(940f, 290f), bioSlate, false, true);
-                UiText("StatHeaders", statsCard.transform,
+                var sh = UiText("StatHeaders", statsCard.transform,
                     L("Maliyet          Hasar          Atış/sn          Menzil", "Cost          Damage          Hits/s          Range"),
                     new Vector2(0f, 82f), new Vector2(880f, 40f), 26, mint, TextAnchor.MiddleCenter, false);
+                sh.resizeTextForBestFit = true; sh.resizeTextMinSize = 17; sh.resizeTextMaxSize = 26;
                 string vals = sp.cost + " DNA          " + sp.damage.ToString("0.#") + "          " + (1f / Mathf.Max(0.1f, sp.interval)).ToString("0.00") + "          " + sp.range.ToString("0.##");
-                UiText("StatValues", statsCard.transform, vals, new Vector2(0f, 22f), new Vector2(880f, 52f), 34, white, TextAnchor.MiddleCenter, false);
+                var sv = UiText("StatValues", statsCard.transform, vals, new Vector2(0f, 22f), new Vector2(880f, 52f), 34, white, TextAnchor.MiddleCenter, false);
+                sv.resizeTextForBestFit = true; sv.resizeTextMinSize = 22; sv.resizeTextMaxSize = 34;
 
                 string trait = SpeciesTraitLine(id, sp);
-                UiText("Trait", statsCard.transform, trait, new Vector2(0f, -54f), new Vector2(860f, 76f), 26, gold, TextAnchor.MiddleCenter, false);
+                var trTxt = UiText("Trait", statsCard.transform, trait, new Vector2(0f, -54f), new Vector2(860f, 76f), 26, gold, TextAnchor.MiddleCenter, false);
+                trTxt.resizeTextForBestFit = true; trTxt.resizeTextMinSize = 18; trTxt.resizeTextMaxSize = 26;
 
                 // Matching hybrid recipes
                 string hybHint = BuildMatchingHybridLine(id);
                 UiText("HybHeader", root, L("İlgili melez tarifleri", "Hybrid recipes using this species"),
                     new Vector2(0f, -432f), new Vector2(920f, 40f), 26, mint, TextAnchor.MiddleCenter, false);
-                UiText("HybList", root, hybHint, new Vector2(0f, -514f), new Vector2(940f, 96f), 26, white, TextAnchor.MiddleCenter, false);
+                var hlTxt = UiText("HybList", root, hybHint, new Vector2(0f, -514f), new Vector2(940f, 96f), 26, white, TextAnchor.MiddleCenter, false);
+                hlTxt.resizeTextForBestFit = true; hlTxt.resizeTextMinSize = 18; hlTxt.resizeTextMaxSize = 26;
             }
             else
             {
                 int h = Mathf.Clamp(id - 6, 0, 5);
                 bool unlocked = (save.hybrids & (1 << h)) != 0;
 
-                UiText("Title", root, (unlocked ? HybridName(h) : "???") + "   /   " + L("Melez", "Hybrid"),
+                var hdTitle = UiText("Title", root, (unlocked ? HybridName(h) : "???") + "   /   " + L("Melez", "Hybrid"),
                     new Vector2(0f, 756f), new Vector2(960f, 72f), 48, gold, TextAnchor.MiddleCenter, true);
+                hdTitle.resizeTextForBestFit = true; hdTitle.resizeTextMinSize = 32; hdTitle.resizeTextMaxSize = 48;
 
                 var heroCard = UiBox("HeroFrame", root, new Vector2(0f, 406f), new Vector2(460f, 460f),
                     unlocked ? bioTeal : bioLocked, false, true);
@@ -691,13 +707,16 @@ namespace Genesis
                 var infoCard = UiBox("InfoCard", root, new Vector2(0f, -72f), new Vector2(940f, 340f), bioSlate, false, true);
                 UiText("Status", infoCard.transform, unlocked ? L("KEŞFEDİLDİ", "DISCOVERED") : L("KİLİTLİ", "LOCKED"),
                     new Vector2(0f, 114f), new Vector2(860f, 42f), 28, unlocked ? mint : gold, TextAnchor.MiddleCenter, true);
-                UiText("Note", infoCard.transform, unlocked ? HybridNote(h) : L("Bu melezi görmek için aşağıdaki tarifi birleştir.", "Merge the recipe below to unlock this hybrid."),
+                var noteTxt = UiText("Note", infoCard.transform, unlocked ? HybridNote(h) : L("Bu melezi görmek için aşağıdaki tarifi birleştir.", "Merge the recipe below to unlock this hybrid."),
                     new Vector2(0f, 40f), new Vector2(860f, 84f), 30, white, TextAnchor.MiddleCenter, false);
+                noteTxt.resizeTextForBestFit = true; noteTxt.resizeTextMinSize = 20; noteTxt.resizeTextMaxSize = 30;
                 UiText("RecipeLbl", infoCard.transform, L("Tarif", "Recipe"), new Vector2(0f, -44f), new Vector2(860f, 34f), 24, mint, TextAnchor.MiddleCenter, false);
-                UiText("RecipeVal", infoCard.transform, HybridRecipe(h), new Vector2(0f, -96f), new Vector2(860f, 48f), 32, gold, TextAnchor.MiddleCenter, false);
+                var recTxt = UiText("RecipeVal", infoCard.transform, HybridRecipe(h), new Vector2(0f, -96f), new Vector2(860f, 48f), 32, gold, TextAnchor.MiddleCenter, false);
+                recTxt.resizeTextForBestFit = true; recTxt.resizeTextMinSize = 20; recTxt.resizeTextMaxSize = 32;
 
-                UiText("Tip", root, L("Eş seviyede iki uyumlu canlıyı birleştir. Hedef yuva ana gövde olur.", "Merge two equal-tier compatible units. The target niche stays as base."),
+                var tipTxt = UiText("Tip", root, L("Eş seviyede iki uyumlu canlıyı birleştir. Hedef yuva ana gövde olur.", "Merge two equal-tier compatible units. The target niche stays as base."),
                     new Vector2(0f, -388f), new Vector2(900f, 74f), 26, new Color(0.72f, 0.90f, 0.88f), TextAnchor.MiddleCenter, false);
+                tipTxt.resizeTextForBestFit = true; tipTxt.resizeTextMinSize = 18; tipTxt.resizeTextMaxSize = 26;
             }
         }
 

@@ -53,7 +53,7 @@ namespace Genesis {
     }
     readonly Vector2[] origins=new Vector2[3];
     void Change(){
-        world.SetActive(phase!=Phase.Menu);
+        world.SetActive(phase==Phase.Battle || phase==Phase.Paused);
         string key=phase+panel;
         if(screenKey!=key){screenKey=key;changed=visualTime;fade.alpha=0;}
     }
@@ -65,17 +65,17 @@ namespace Genesis {
         for(int i=0;i<3;i++)floaters[i]=Picture(content,cells[i],i==1?355:-366,i==0?328:i==1?40:-94,105+i*20,105+i*20,new Color(.7f,1,1,.52f)).rectTransform;
         for(int i=0;i<3;i++)origins[i]=floaters[i].anchoredPosition;
         string bestWave = L("En iyi dalga ", "Best wave ") + save.best;
-        Title(bestWave, -757, 28, white, -210, 390);
-        ActionKey(L("Biyom seç","Select biome"),1,0,-236,836,133,()=>{panel="biomes";uiDirty=true;},true);
-        ActionKey(L("Koleksiyon","Collection"),2,-215,-411,404,111,()=>{panel="collection";uiDirty=true;});
-        ActionKey(L("Evrim","Evolution"),3,215,-411,404,111,()=>{panel="upgrade";uiDirty=true;});
-        ActionKey(L("Ayarlar","Settings"),4,286,-583,263,106,()=>{panel="settings";uiDirty=true;});
+        Title(bestWave, -744, 28, white, -210, 390);
+        ActionKey(L("Biyom seç","Select biome"),1,0,-242,836,130,()=>{panel="biomes";uiDirty=true;},true);
+        ActionKey(L("Koleksiyon","Collection"),2,-215,-404,404,111,()=>{panel="collection";uiDirty=true;});
+        ActionKey(L("Evrim","Evolution"),3,215,-404,404,111,()=>{panel="upgrade";uiDirty=true;});
+        ActionKey(L("Ayarlar","Settings"),4,286,-554,263,106,()=>{panel="settings";uiDirty=true;});
         string samples = save.samples + L(" örnek", " samples");
-        Title(samples, -757, 28, gold, 210, 390);
-        var achievements = ActionKey(L("Başarımlar","Achievements"),6,-286,-583,263,106,()=>{panel="achievements";uiDirty=true;});
+        Title(samples, -744, 28, gold, 210, 390);
+        var achievements = ActionKey(L("Başarımlar","Achievements"),6,-286,-554,263,106,()=>{panel="achievements";uiDirty=true;});
         menuAchDot = Picture(achievements.transform,glow,108,32,22,22,gold).gameObject;
         menuAchDot.SetActive(HasClaimableAchievement());
-        ActionKey(L("Ansiklopedi","Codex"),2,0,-583,263,106,()=>{panel="encyclopedia";uiDirty=true;});
+        ActionKey(L("Ansiklopedi","Codex"),2,0,-554,263,106,()=>{panel="encyclopedia";uiDirty=true;});
     }
     static Sprite barPixel;
     Transform Health(Transform root){

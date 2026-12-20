@@ -759,7 +759,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 762}
+  m_AnchoredPosition: {x: 0, y: 766}
   m_SizeDelta: {x: 920, y: 42}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &241726538517744295
@@ -1556,8 +1556,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -246, y: -290}
-  m_SizeDelta: {x: 464, y: 356}
+  m_AnchoredPosition: {x: -246, y: -396}
+  m_SizeDelta: {x: 464, y: 364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8412010358636586710
 CanvasRenderer:
@@ -2324,14 +2324,14 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2026570695585605502}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
-  m_RaycastTarget: 1
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -2466,8 +2466,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 246, y: 486}
-  m_SizeDelta: {x: 464, y: 356}
+  m_AnchoredPosition: {x: 246, y: 384}
+  m_SizeDelta: {x: 464, y: 364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4786981247859322226
 CanvasRenderer:
@@ -3869,8 +3869,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 246, y: 98}
-  m_SizeDelta: {x: 464, y: 356}
+  m_AnchoredPosition: {x: 246, y: -6}
+  m_SizeDelta: {x: 464, y: 364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8461524487344270369
 CanvasRenderer:
@@ -6093,7 +6093,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -826}
+  m_AnchoredPosition: {x: 0, y: -820}
   m_SizeDelta: {x: 520, y: 122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3819597171297030980
@@ -6232,8 +6232,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -246, y: 98}
-  m_SizeDelta: {x: 464, y: 356}
+  m_AnchoredPosition: {x: -246, y: -6}
+  m_SizeDelta: {x: 464, y: 364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8048655742513039538
 CanvasRenderer:
@@ -6551,8 +6551,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -246, y: 486}
-  m_SizeDelta: {x: 464, y: 356}
+  m_AnchoredPosition: {x: -246, y: 384}
+  m_SizeDelta: {x: 464, y: 364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6795278962166897503
 CanvasRenderer:
@@ -7322,8 +7322,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 246, y: -290}
-  m_SizeDelta: {x: 464, y: 356}
+  m_AnchoredPosition: {x: 246, y: -396}
+  m_SizeDelta: {x: 464, y: 364}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7456374618272378672
 CanvasRenderer:
@@ -9073,7 +9073,7 @@ MonoBehaviour:
   - graphic: {fileID: 4816308971007488187}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5975215825763590757}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9093,7 +9093,7 @@ MonoBehaviour:
   - graphic: {fileID: 8976137583806338683}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5656991216971414864}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9108,7 +9108,7 @@ MonoBehaviour:
   - graphic: {fileID: 617319831415644924}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 362577569, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8413292463892649173}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -9123,42 +9123,42 @@ MonoBehaviour:
   - graphic: {fileID: 2156202957903400520}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7394387228432270653}
     color: {r: 0.1324, g: 0.36980003, b: 0.3558, a: 0.98}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 6468253374728232658}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4612334230386761516}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1956213772077029936}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: e33b256140f113e4482408eb0e506af5, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5837896973901524268}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 2191424225229345290}
     color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8508233452488446132}
     color: {r: 0.1324, g: 0.36980003, b: 0.3558, a: 0.98}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 2145779253582797355}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -9168,7 +9168,7 @@ MonoBehaviour:
   - graphic: {fileID: 3938999985165460842}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3703032015383251604}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9178,12 +9178,12 @@ MonoBehaviour:
   - graphic: {fileID: 716515375516229302}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: -1007666254, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1794448335255353232}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: c307c8e83c402df419947f77481caa57, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 272118487977875229}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9198,17 +9198,17 @@ MonoBehaviour:
   - graphic: {fileID: 2815775187692708880}
     color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5559993908248650341}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7693367035993667508}
     color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 2407273314508943270}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9218,17 +9218,17 @@ MonoBehaviour:
   - graphic: {fileID: 26601513432519854}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1338548021418129025}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5599504932562609996}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7374474661032476004}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9238,42 +9238,42 @@ MonoBehaviour:
   - graphic: {fileID: 3095489495494016526}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 2142847801, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5437124042956877899}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1186639313422087886}
     color: {r: 0.1324, g: 0.36980003, b: 0.3558, a: 0.98}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3839712400509072598}
     color: {r: 0.1324, g: 0.36980003, b: 0.3558, a: 0.98}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 193088470824013340}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4933054122205605150}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 454599900342159484}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: 679328a7bb503da4bbe0276a2d766323, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7686688860056300498}
     color: {r: 0.1, g: 0.85, b: 0.76, a: 0.23}
     sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3482985128885995662}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9288,22 +9288,22 @@ MonoBehaviour:
   - graphic: {fileID: 4344169753513039728}
     color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1811089446921712982}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1848958944362885519}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 2092992998140638954}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 999399689362261303}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9313,7 +9313,7 @@ MonoBehaviour:
   - graphic: {fileID: 2819983388811910050}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 455af66d796969a4ca75ce32d9e5e374, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3729214616990108436}
     color: {r: 0.84, g: 0.94, b: 0.92, a: 1}
@@ -9323,17 +9323,17 @@ MonoBehaviour:
   - graphic: {fileID: 1206361967473379173}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3751078811411112885}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8829592594507903841}
     color: {r: 0.1324, g: 0.36980003, b: 0.3558, a: 0.98}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8833496406514361791}
     color: {r: 0.84, g: 0.94, b: 0.92, a: 1}
@@ -9343,7 +9343,7 @@ MonoBehaviour:
   - graphic: {fileID: 3104019030421569187}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 6952392412335270836}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9353,22 +9353,22 @@ MonoBehaviour:
   - graphic: {fileID: 8339497116140155311}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: e7fae74d53588a6478c90f880aaa891b, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 193971595790046250}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 6230337544747894752}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: a4765f26237391540a59d22aa3a9adc8, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1669428713968297686}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4312251682546558890}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9378,17 +9378,17 @@ MonoBehaviour:
   - graphic: {fileID: 8806842427954373014}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 1261806769, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7973731408572489502}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1034377551510262163}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4420352696944959144}
     color: {r: 0.84, g: 0.94, b: 0.92, a: 1}
@@ -9398,7 +9398,7 @@ MonoBehaviour:
   - graphic: {fileID: 8962210303125474103}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1334635206483690648}
     color: {r: 0.84, g: 0.94, b: 0.92, a: 1}
@@ -9413,22 +9413,22 @@ MonoBehaviour:
   - graphic: {fileID: 5407219481252976003}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4408576269679924360}
     color: {r: 0.2056, g: 0.4466, b: 0.4246, a: 0.9928}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 647929118861982431}
     color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8621375430474370838}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4568774780366047070}
     color: {r: 0.84, g: 0.94, b: 0.92, a: 1}
@@ -9443,22 +9443,22 @@ MonoBehaviour:
   - graphic: {fileID: 4015471145523361463}
     color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4908777046764809333}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 6821455687868900688}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3620774350195045916}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7720334251242538253}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9468,12 +9468,12 @@ MonoBehaviour:
   - graphic: {fileID: 5164394400188972939}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8325523552043677363}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8591472458976374604}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
@@ -9483,7 +9483,7 @@ MonoBehaviour:
   - graphic: {fileID: 6557136475168395533}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 990814518447798610}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -9493,7 +9493,7 @@ MonoBehaviour:
   - graphic: {fileID: 6833449779887339387}
     color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4270272505350009071}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9503,17 +9503,17 @@ MonoBehaviour:
   - graphic: {fileID: 2091494048426812571}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3703399949874047772}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: ac922c3f38fc9894886a3c266e75a51e, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3723553837668608574}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5919170305589923091}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -9523,7 +9523,7 @@ MonoBehaviour:
   - graphic: {fileID: 5480319761176691927}
     color: {r: 0.1324, g: 0.36980003, b: 0.3558, a: 0.98}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5260964928048246831}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9538,27 +9538,27 @@ MonoBehaviour:
   - graphic: {fileID: 7657103873794708606}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: 578e7fa1b18f79340b8cbd7ca8d5a8f4, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 7114189364217509880}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: -497952087, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 5354202423933187719}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8182407397256343309}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: -966090124, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 6194248994534215881}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1961537931063991742}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -9573,12 +9573,12 @@ MonoBehaviour:
   - graphic: {fileID: 2852871425801742575}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3643548704847879763}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 974927977532484873}
     color: {r: 0.84, g: 0.94, b: 0.92, a: 1}
@@ -9588,7 +9588,7 @@ MonoBehaviour:
   - graphic: {fileID: 3077994398014640058}
     color: {r: 0.006, g: 0.048, b: 0.086, a: 0.86}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 1284079685589561011}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9598,12 +9598,12 @@ MonoBehaviour:
   - graphic: {fileID: 5734544508182658659}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 8964559813969957045}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: cf0b9d13db34aef43a63adb3d6662884, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 2869912704531749089}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -9623,23 +9623,24 @@ MonoBehaviour:
   - graphic: {fileID: 5223270379394756819}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 4726354245337741456}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: 69ecb2f019ca5c24e8246c53fd1bd800, type: 2}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 3835779515676512289}
     color: {r: 0.24, g: 0.33, b: 0.39, a: 0.95}
     sprite: {fileID: 0}
-    text: ''
+    text: 
     fontSize: 0
   - graphic: {fileID: 592094654019437869}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text: ''
+    text: 
     fontSize: 0
+  hudTemplates: {fileID: 0}
   layout: {fileID: 7243070669195261596}
   background: {fileID: 2819983388811910050}
   nucleus: {fileID: 0}
@@ -9733,11 +9734,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisPagePresentation
   preview: {fileID: 6123607763362053494}
-  backdrop: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
+  backdrop: {r: 0, g: 0, b: 0, a: 0}
   surface: {r: 0.1, g: 0.17, b: 0.21, a: 1}
   primary: {r: 0.22, g: 0.47, b: 0.43, a: 1}
   foreground: {r: 0.88, g: 0.94, b: 0.93, a: 1}
   accent: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+  hybridDetail: {fileID: 0}
 --- !u!1 &8440324228270660575
 GameObject:
   m_ObjectHideFlags: 0
@@ -10159,7 +10161,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 828}
+  m_AnchoredPosition: {x: 0, y: 832}
   m_SizeDelta: {x: 980, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4379579914519613141

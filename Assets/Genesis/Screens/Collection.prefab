@@ -134,7 +134,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -210,14 +210,14 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 167151176153207572}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
-  m_RaycastTarget: 1
+  m_Color: {r: 0, g: 0, b: 0, a: 0}
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -754,7 +754,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2149,17 +2149,17 @@ MonoBehaviour:
   - graphic: {fileID: 2590607141701055077}
     color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
     sprite: {fileID: 0}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4753798925182365297}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1225504103975900292}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: e7fae74d53588a6478c90f880aaa891b, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4507476972859742655}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -2189,17 +2189,17 @@ MonoBehaviour:
   - graphic: {fileID: 8973263642463877336}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5730583174094235502}
     color: {r: 0.09514, g: 0.226916, b: 0.22296, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 3657473971589181930}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
     sprite: {fileID: 0}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4829176699627938777}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -2209,7 +2209,7 @@ MonoBehaviour:
   - graphic: {fileID: 8673953990947437050}
     color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 2237914255725555787}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2229,27 +2229,27 @@ MonoBehaviour:
   - graphic: {fileID: 7725494165585700945}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6048621949046604050}
     color: {r: 0.0892, g: 0.14299999, b: 0.1884, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 9031391356371260682}
     color: {r: 0.04, g: 0.32, b: 0.37, a: 0.62}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4983610922894894758}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 8be379e6f9c627a4f88ea5463802611c, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4243430669517857914}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5173395049332275917}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -2259,12 +2259,12 @@ MonoBehaviour:
   - graphic: {fileID: 7739707220147228451}
     color: {r: 0.0892, g: 0.14299999, b: 0.1884, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 8750044129692995910}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: baf36fd3cd94fc3478539ead99f1c523, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6259163051724706691}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2274,7 +2274,7 @@ MonoBehaviour:
   - graphic: {fileID: 4746845497250823516}
     color: {r: 0.098596, g: 0.22864401, b: 0.259248, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 405526777324059255}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2284,7 +2284,7 @@ MonoBehaviour:
   - graphic: {fileID: 3695713553966475001}
     color: {r: 0.02, g: 0.05, b: 0.08, a: 0.96}
     sprite: {fileID: 21300000, guid: 594073f930df5754aabad5439e7caade, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7144679047404862303}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -2319,17 +2319,17 @@ MonoBehaviour:
   - graphic: {fileID: 9140096912037014953}
     color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1699680749226721812}
     color: {r: 0.135748, g: 0.178532, b: 0.278256, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7951672616996646351}
     color: {r: 0.04, g: 0.32, b: 0.37, a: 0.62}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4689164498901819253}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
@@ -2339,42 +2339,42 @@ MonoBehaviour:
   - graphic: {fileID: 2170039419493697887}
     color: {r: 0.2056, g: 0.4466, b: 0.4246, a: 0.9928}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4694967261421763528}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 8c69ba6247b557f47b77be66e550212e, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5912116484550952127}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: f5390ece675016a4daea3760d4d7feac, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5898629906406810165}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 2142847801, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 8319396697709782081}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 455af66d796969a4ca75ce32d9e5e374, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6619610706995302777}
     color: {r: 0, g: 0, b: 0, a: 1}
     sprite: {fileID: 21300000, guid: bf6bc233e6dd2514182af2da93f08268, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1709026010654810804}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: ee03d5ef5884f004aa7caa1d5cf844eb, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7791243189957446655}
     color: {r: 0.114148006, g: 0.23037201, b: 0.219504, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4665057657316370663}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
@@ -2389,7 +2389,7 @@ MonoBehaviour:
   - graphic: {fileID: 8399211825853783942}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4206257507775268012}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2409,12 +2409,12 @@ MonoBehaviour:
   - graphic: {fileID: 1856027465111863803}
     color: {r: 0, g: 0, b: 0, a: 1}
     sprite: {fileID: 21300000, guid: 8e1490f841b3f0344bf92e9fda6a9235, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4750663140612738566}
     color: {r: 0.04, g: 0.32, b: 0.37, a: 0.62}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 8233806544922374618}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -2424,7 +2424,7 @@ MonoBehaviour:
   - graphic: {fileID: 1397631755884564071}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 702d3f2c1cf82174a8f7156b788c455c, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 945917534776558364}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -2459,7 +2459,7 @@ MonoBehaviour:
   - graphic: {fileID: 7683629885408514888}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: bf6bc233e6dd2514182af2da93f08268, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7949002917974249281}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
@@ -2469,7 +2469,7 @@ MonoBehaviour:
   - graphic: {fileID: 5134402012161634031}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: b0abf69b353cdbd4d8fe6c14be6742e4, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4578924086626711557}
     color: {r: 0.68, g: 0.76, b: 0.8, a: 1}
@@ -2489,42 +2489,42 @@ MonoBehaviour:
   - graphic: {fileID: 6325789701931228712}
     color: {r: 0.006, g: 0.048, b: 0.086, a: 0.86}
     sprite: {fileID: 0}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 530600449018718627}
     color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1013508279968367935}
     color: {r: 0, g: 0, b: 0, a: 1}
     sprite: {fileID: 21300000, guid: 8be379e6f9c627a4f88ea5463802611c, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 3531088786051958765}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 1afe23a9fddfc19438f3386208a0db02, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1703307113422670835}
     color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 201711907242350350}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 8e1490f841b3f0344bf92e9fda6a9235, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1520183893046271962}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 301834597a1192b4588c71a24274c161, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 247815289273896167}
     color: {r: 0.04, g: 0.32, b: 0.37, a: 0.62}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5941810253694430153}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2554,17 +2554,17 @@ MonoBehaviour:
   - graphic: {fileID: 8961915891315401031}
     color: {r: 0, g: 0, b: 0, a: 1}
     sprite: {fileID: 21300000, guid: 8be379e6f9c627a4f88ea5463802611c, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 3316726251023131156}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: c4072719eab7a254dbe576426ee3c390, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6560446559292151059}
     color: {r: 0, g: 0, b: 0, a: 1}
     sprite: {fileID: 21300000, guid: 8e1490f841b3f0344bf92e9fda6a9235, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4631864285018403727}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -2574,7 +2574,7 @@ MonoBehaviour:
   - graphic: {fileID: 8775332744668896029}
     color: {r: 0.157348, g: 0.182852, b: 0.203952, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 8285447614889673508}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
@@ -2589,7 +2589,7 @@ MonoBehaviour:
   - graphic: {fileID: 795750997341334208}
     color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 3134920523932673244}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2604,42 +2604,42 @@ MonoBehaviour:
   - graphic: {fileID: 8108454910310034126}
     color: {r: 0.088228, g: 0.23037201, b: 0.26529598, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5103971969546182059}
     color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5593775399940696101}
     color: {r: 0, g: 0, b: 0, a: 1}
     sprite: {fileID: 21300000, guid: bf6bc233e6dd2514182af2da93f08268, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6237997648126054034}
     color: {r: 0.04, g: 0.32, b: 0.37, a: 0.62}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 3359526871353001654}
     color: {r: 0.1054, g: 0.27260002, b: 0.318, a: 0.94}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5685754213148045364}
     color: {r: 0.02, g: 0.05, b: 0.08, a: 0.96}
     sprite: {fileID: 21300000, guid: dedc6e337b8113e4890d2f67434392ab, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 5769493429473950963}
     color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 1359870099303817554}
     color: {r: 0.04, g: 0.32, b: 0.37, a: 0.62}
     sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 872499341691522082}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2654,12 +2654,12 @@ MonoBehaviour:
   - graphic: {fileID: 8731423331924125200}
     color: {r: 0.0892, g: 0.14299999, b: 0.1884, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7412178074921581557}
     color: {r: 0.02, g: 0.05, b: 0.08, a: 0.96}
     sprite: {fileID: 21300000, guid: 9a90c8139af2d464da4d1a8aa1580cd7, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4380803487389491481}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -2674,17 +2674,17 @@ MonoBehaviour:
   - graphic: {fileID: 7616621556851045774}
     color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6459610554396577629}
     color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6914952696639952999}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 2177726088241539646}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2694,17 +2694,17 @@ MonoBehaviour:
   - graphic: {fileID: 1596121181093863804}
     color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 6637730406670795330}
     color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 4478693184574749137}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7452469903286523724}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2714,17 +2714,17 @@ MonoBehaviour:
   - graphic: {fileID: 3396794630969595919}
     color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 7324454456598103881}
     color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 3027454617609483232}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 1635973242, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
-    text:
+    text: 
     fontSize: 0
   - graphic: {fileID: 8225228175781028354}
     color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -2831,7 +2831,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisPagePresentation
   preview: {fileID: 2329096413843915864}
-  backdrop: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
+  backdrop: {r: 0, g: 0, b: 0, a: 0}
   surface: {r: 0.1, g: 0.17, b: 0.21, a: 1}
   primary: {r: 0.22, g: 0.47, b: 0.43, a: 1}
   foreground: {r: 0.88, g: 0.94, b: 0.93, a: 1}
@@ -5099,7 +5099,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
@@ -5249,7 +5249,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
@@ -5324,7 +5324,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -5399,7 +5399,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.77, b: 0.39, a: 1}
@@ -5479,7 +5479,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.114148006, g: 0.23037201, b: 0.219504, a: 0.96}
@@ -5509,7 +5509,7 @@ MonoBehaviour:
   m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b781cd1d87e16240867685558b063da, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.TouchValve
 --- !u!114 &5399631783956493678
 MonoBehaviour:
@@ -5521,7 +5521,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -5768,7 +5768,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.77, b: 0.39, a: 1}
@@ -6155,7 +6155,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}
@@ -7597,7 +7597,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
@@ -7822,7 +7822,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
@@ -7973,7 +7973,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.0622, g: 0.1214, b: 0.16139999, a: 0.9}
@@ -9242,7 +9242,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
   m_Material: {fileID: 0}
   m_Color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
@@ -10000,7 +10000,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.77, b: 0.39, a: 1}
@@ -10075,7 +10075,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.0541, g: 0.09872, b: 0.13008, a: 0.92}

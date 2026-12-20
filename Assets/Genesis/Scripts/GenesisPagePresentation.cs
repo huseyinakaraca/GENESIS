@@ -6,7 +6,7 @@ namespace Genesis
     public sealed class GenesisPagePresentation : MonoBehaviour
     {
         [SerializeField] RectTransform preview;
-        [SerializeField] Color backdrop = new Color(.025f, .066f, .100f, .91f);
+        [SerializeField] Color backdrop = new Color(0f, 0f, 0f, 0f);
         [SerializeField] Color surface = new Color(.10f, .17f, .21f, 1f);
         [SerializeField] Color primary = new Color(.22f, .47f, .43f, 1f);
         [SerializeField] Color foreground = new Color(.88f, .94f, .93f);
@@ -34,6 +34,14 @@ namespace Genesis
                 text.color = accent;
             text.fontStyle = emphasis || text.fontSize >= 36 ? FontStyle.Bold : FontStyle.Normal;
             text.lineSpacing = 1.10f;
+            if (!text.TryGetComponent<Outline>(out var outline)) outline = text.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color(.01f, .03f, .055f, .82f);
+            outline.effectDistance = new Vector2(1.2f, -1.2f);
+            outline.useGraphicAlpha = true;
+            if (!text.TryGetComponent<Shadow>(out var shadow)) shadow = text.gameObject.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, .58f);
+            shadow.effectDistance = new Vector2(1.5f, -2.0f);
+            shadow.useGraphicAlpha = true;
         }
 
         [SerializeField] RectTransform hybridDetail;

@@ -121,9 +121,12 @@ namespace Genesis
                     text.lineSpacing = label.lineSpacing;
                     text.horizontalOverflow = label.horizontalOverflow;
                     text.verticalOverflow = label.verticalOverflow;
-                    text.resizeTextForBestFit = label.resizeTextForBestFit && !customSizes.Contains(label);
-                    text.resizeTextMinSize = label.resizeTextMinSize;
-                    text.resizeTextMaxSize = label.resizeTextMaxSize;
+                    text.resizeTextForBestFit = (label.resizeTextForBestFit || text.resizeTextForBestFit) && !customSizes.Contains(label);
+                    if (label.resizeTextForBestFit)
+                    {
+                        text.resizeTextMinSize = label.resizeTextMinSize;
+                        text.resizeTextMaxSize = label.resizeTextMaxSize;
+                    }
                     if (customLabels.TryGetValue(label, out var caption))
                     {
                         customLabels[text] = caption;

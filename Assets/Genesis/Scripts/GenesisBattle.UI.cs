@@ -34,14 +34,18 @@ namespace Genesis
             ApplyMenuHeight();
         }
 
-        // Preserve authored widths and sizes while distributing vertical space inside the safe area.
+        // Preserve authored groups and sizes while distributing vertical space inside the safe area.
         readonly System.Collections.Generic.List<MenuElement> menuElements = new();
+        MenuLayoutMode menuLayoutMode;
+
+        enum MenuZone { Center, Top, Bottom, Hero, Viewport, FullscreenScrim }
+        enum MenuLayoutMode { Standard, MainMenu, Scroll, Results, Pause, Adaptation }
 
         struct MenuElement
         {
             public RectTransform rect;
             public Vector2 position, size;
-            public bool viewport, backdrop;
+            public MenuZone zone;
         }
 
         void CaptureMenuLayout()
@@ -49,19 +53,79 @@ namespace Genesis
             menuElements.Clear();
             if (!content || (phase == Phase.Battle && panel == "")) return;
             var page = premiumPageRoot ? premiumPageRoot : content;
+
+            bool isMainMenu = phase == Phase.Menu && panel == "";
+            bool isPause = phase == Phase.Paused;
+            bool isAdaptation = panel == "genes";
+            bool isResults = phase == Phase.Won || phase == Phase.Lost;
+            bool isScroll = false;
+
+            foreach (Transform child in page)
+            {
+                if (child is RectTransform r && r.gameObject.activeSelf && r.TryGetComponent<ScrollRect>(out _))
+                {
+                    isScroll = true;
+                    break;
+                }
+            }
+
+            menuLayoutMode = isMainMenu ? MenuLayoutMode.MainMenu
+                : isPause ? MenuLayoutMode.Pause
+                : isAdaptation ? MenuLayoutMode.Adaptation
+                : isResults ? MenuLayoutMode.Results
+                : isScroll ? MenuLayoutMode.Scroll
+                : MenuLayoutMode.Standard;
+
             foreach (Transform child in page)
             {
                 if (child is not RectTransform rect || !rect.gameObject.activeSelf ||
                     rect.anchorMin != Vector2.one * .5f || rect.anchorMax != rect.anchorMin) continue;
+
+                bool isBackdrop = rect.name == "Backdrop" ||
+                    (rect.sizeDelta.x >= 1079f && rect.sizeDelta.y >= 1919f &&
+                     Mathf.Abs(rect.anchoredPosition.y) < 1f && rect.TryGetComponent<Image>(out var bImg) && !bImg.sprite);
+
+                if (isBackdrop)
+                {
+                    if (isPause || isAdaptation)
+                    {
+                        menuElements.Add(new MenuElement
+                        {
+                            rect = rect,
+                            position = rect.anchoredPosition,
+                            size = rect.sizeDelta,
+                            zone = MenuZone.FullscreenScrim
+                        });
+                    }
+                    else if (rect.TryGetComponent<Image>(out var bgImg))
+                    {
+                        bgImg.enabled = false;
+                        bgImg.raycastTarget = false;
+                    }
+                    continue;
+                }
+
+                MenuZone zone;
+                float py = rect.anchoredPosition.y;
+                if (rect.TryGetComponent<ScrollRect>(out _))
+                    zone = MenuZone.Viewport;
+                else if (isPause)
+                    zone = MenuZone.Center;
+                else if (isMainMenu)
+                    zone = py >= 460f ? MenuZone.Top : py > -120f ? MenuZone.Hero : MenuZone.Bottom;
+                else if (isResults)
+                    zone = py >= 670f ? MenuZone.Top : py <= -420f ? MenuZone.Bottom : MenuZone.Center;
+                else if (isScroll)
+                    zone = py >= 620f ? MenuZone.Top : py <= -740f ? MenuZone.Bottom : MenuZone.Center;
+                else
+                    zone = py >= 680f ? MenuZone.Top : py <= -740f ? MenuZone.Bottom : MenuZone.Center;
+
                 menuElements.Add(new MenuElement
                 {
                     rect = rect,
                     position = rect.anchoredPosition,
                     size = rect.sizeDelta,
-                    viewport = rect.TryGetComponent<ScrollRect>(out _),
-                    backdrop = rect.name == "Backdrop" ||
-                        (rect.sizeDelta.x >= 1079f && rect.sizeDelta.y >= 1919f &&
-                         Mathf.Abs(rect.anchoredPosition.y) < 1f && rect.TryGetComponent<Image>(out var img) && !img.sprite)
+                    zone = zone
                 });
             }
             ApplyMenuHeight();
@@ -70,16 +134,56 @@ namespace Genesis
         void ApplyMenuHeight()
         {
             if (!scaler || scaler.scaleFactor <= 0f) return;
+            float scale = scaler.scaleFactor;
             float safeHeight = safe.height > 0f ? safe.height : sh;
-            float extra = Mathf.Max(0f, safeHeight / scaler.scaleFactor - 1920f);
+            float extra = Mathf.Max(0f, safeHeight / scale - 1920f);
+            float halfExtra = extra * 0.5f;
+
+            float topShift, botShift, heroShift = 0f, viewportGrow = 0f;
+            if (menuLayoutMode == MenuLayoutMode.MainMenu)
+            {
+                topShift = Mathf.Min(halfExtra * 0.65f, 150f);
+                heroShift = Mathf.Min(halfExtra * 0.10f, 24f);
+                botShift = Mathf.Min(halfExtra * 0.65f, 150f);
+            }
+            else if (menuLayoutMode == MenuLayoutMode.Scroll)
+            {
+                float edgeShift = halfExtra * 0.85f;
+                topShift = edgeShift;
+                botShift = edgeShift;
+                viewportGrow = edgeShift * 2f;
+            }
+            else
+            {
+                float edgeShift = Mathf.Min(halfExtra * 0.60f, 130f);
+                topShift = edgeShift;
+                botShift = edgeShift;
+            }
+
             foreach (var element in menuElements)
             {
                 if (!element.rect) continue;
                 var pos = element.position;
                 var size = element.size;
-                if (element.backdrop) size.y += extra;
-                else if (element.viewport) size.y += extra * .78f;
-                pos.y += Mathf.Clamp(pos.y / 1920f, -.5f, .5f) * extra;
+                switch (element.zone)
+                {
+                    case MenuZone.FullscreenScrim:
+                        size = new Vector2(sw / scale + 16f, sh / scale + 16f);
+                        pos = -frame.anchoredPosition;
+                        break;
+                    case MenuZone.Top:
+                        pos.y += topShift;
+                        break;
+                    case MenuZone.Hero:
+                        pos.y += heroShift;
+                        break;
+                    case MenuZone.Bottom:
+                        pos.y -= botShift;
+                        break;
+                    case MenuZone.Viewport:
+                        size.y += viewportGrow;
+                        break;
+                }
                 element.rect.anchoredPosition = pos;
                 element.rect.sizeDelta = size;
             }
