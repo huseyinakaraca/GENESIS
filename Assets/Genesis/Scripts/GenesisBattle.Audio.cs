@@ -106,10 +106,8 @@ namespace Genesis
             for (int i = 0; i < lastHybridSfxAt.Length; i++) lastHybridSfxAt[i] = -10f;
             for (int i = 0; i < lastEventSfxAt.Length; i++) lastEventSfxAt[i] = -10f;
 
+            // Lazily synthesized per biome so startup only builds the active biome's 8s loop
             biomeAmbienceClips = new AudioClip[BiomeAmbienceCount];
-            biomeAmbienceClips[0] = SynthAbyssalAmbience();
-            biomeAmbienceClips[1] = SynthVolcanicAmbience();
-            biomeAmbienceClips[2] = SynthCrystalAmbience();
 
             // 6 distinct species attack tones
             speciesAttackClips = new AudioClip[SpeciesSfxCount];
@@ -149,8 +147,7 @@ namespace Genesis
             eventSfxClips[(int)SfxEvent.Fusion]       = SynthHybridFusion();
             eventSfxClips[(int)SfxEvent.ShieldForm]   = SynthShieldForm();
             eventSfxClips[(int)SfxEvent.ShieldBreak]  = SynthShieldBreak();
-            eventSfxClips[(int)SfxEvent.MiniBossWarn] = SynthMiniBossWarn();
-            eventSfxClips[(int)SfxEvent.BossRoar]     = SynthFinalBossRoar();
+            // MiniBossWarn & BossRoar route to biome-specific entrance clips in PlaySfx()
             eventSfxClips[(int)SfxEvent.BioPulse]     = SynthAbilityBioPulse();
             eventSfxClips[(int)SfxEvent.ChronoSpore]  = SynthAbilityChronoSpore();
             eventSfxClips[(int)SfxEvent.CoreShield]   = SynthAbilityCoreShield();
@@ -169,13 +166,25 @@ namespace Genesis
             ApplyBiomeAmbience(region);
         }
 
+        AudioClip GetOrSynthBiomeAmbience(int idx)
+        {
+            if (biomeAmbienceClips == null || idx < 0 || idx >= biomeAmbienceClips.Length) return null;
+            if (!biomeAmbienceClips[idx])
+            {
+                biomeAmbienceClips[idx] = idx == 1 ? SynthVolcanicAmbience()
+                    : idx == 2 ? SynthCrystalAmbience()
+                    : SynthAbyssalAmbience();
+            }
+            return biomeAmbienceClips[idx];
+        }
+
         public void ApplyBiomeAmbience(int biomeRegion)
         {
             if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
             if (!ambience || biomeAmbienceClips == null) return;
 
             int idx = Mathf.Clamp(biomeRegion, 0, BiomeAmbienceCount - 1);
-            var targetClip = biomeAmbienceClips[idx];
+            var targetClip = GetOrSynthBiomeAmbience(idx);
             if (!targetClip) return;
 
             if (currentAmbienceBiome != idx || ambience.clip != targetClip)
@@ -335,6 +344,12 @@ namespace Genesis
             if (visualTime - lastEventSfxAt[idx] < minGap) return;
             lastEventSfxAt[idx] = visualTime;
 
+            if (ev == SfxEvent.MiniBossWarn || ev == SfxEvent.BossRoar)
+            {
+                PlayBossEntranceSfx(region, ev == SfxEvent.BossRoar);
+                return;
+            }
+
             var clip = eventSfxClips[idx];
             if (!clip) return;
 
@@ -361,6 +376,11 @@ namespace Genesis
             bool isUi = ev == SfxEvent.UiClick || ev == SfxEvent.MenuTransition || ev == SfxEvent.Denied;
             float groupScale = isUi ? uiVolumeScale : (ev == SfxEvent.Attack ? attackVolumeScale : eventVolumeScale);
             sfxSource.PlayOneShot(clip, Mathf.Clamp01(vol * groupScale * masterSfxVolume));
+#if UNITY_ANDROID || UNITY_IOS
+            if (save.haptic && !Application.isEditor &&
+                (ev == SfxEvent.CoreDamage || ev == SfxEvent.Evolve || ev == SfxEvent.Fusion || ev == SfxEvent.Victory || ev == SfxEvent.Defeat))
+                Handheld.Vibrate();
+#endif
         }
 
         // ---- Procedural Clip Builders (Seamless loops + crisp SFX, zero allocations at runtime) ----
@@ -833,37 +853,6 @@ namespace Genesis
                 d[i] = shards * env * 0.28f;
             }
             return MakeClip("SFX_ShieldBreak", d);
-        }
-
-        static AudioClip SynthMiniBossWarn()
-        {
-            int n = (int)(AudioSampleRate * 0.72f);
-            var d = new float[n];
-            for (int i = 0; i < n; i++)
-            {
-                float t = (float)i / AudioSampleRate;
-                float gate = t < 0.28f ? 1f : (t > 0.36f ? 1f : 0f);
-                float f = t < 0.32f ? 220f : 277.18f;
-                float env = Mathf.Min(1f, t * 40f) * Mathf.Exp(-t * 2.4f) * gate;
-                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * f * 2f * t)) * env * 0.28f;
-            }
-            return MakeClip("SFX_MiniBossWarn", d);
-        }
-
-        static AudioClip SynthFinalBossRoar()
-        {
-            int n = (int)(AudioSampleRate * 1.15f);
-            var d = new float[n];
-            float lp = 0f;
-            for (int i = 0; i < n; i++)
-            {
-                float t = (float)i / AudioSampleRate;
-                float env = Mathf.Min(1f, t * 14f) * Mathf.Exp(-t * 2.1f);
-                float f = Mathf.Lerp(120f, 48f, t / 1.15f) + 6f * Mathf.Sin(2f * Mathf.PI * 14f * t);
-                lp += (PseudoNoise(i) - lp) * 0.08f;
-                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.6f + AudioMath.TanhSafe(Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) * 1.8f) * 0.25f + lp * 0.55f) * env * 0.38f;
-            }
-            return MakeClip("SFX_FinalBossRoar", d);
         }
 
         static AudioClip SynthMiniBossAbyss()

@@ -4,31 +4,12 @@ namespace Genesis {
  public sealed partial class GenesisBattle {
     int buying=-1,shield,detail=-1;
     Enemy boss;
-    float noticeUntil,hurtAt=-5,rewardAt=-5,lastBeat,dnaWarnTimer;
+    float noticeUntil,hurtAt=-5,rewardAt=-5,dnaWarnTimer;
     readonly float[] cardWarn=new float[3];
     readonly Vector2[] cardBasePos=new Vector2[3];
     Text[] costs=new Text[3];Image waveFill,hpFill,bossFill,ghost;
     Text toast,bossName,battleCoreValue;
     string note;
-    AudioClip[] sounds=new AudioClip[4];
-    void MakeSounds(){
-        for(int j=0;j<4;j++){
-            float hz=new float[]{360,920,480,130}[j];
-            var a=new float[j==2?16538:5512];
-            for(int i=0;i<a.Length;i++){
-                float t=i/22050f;
-                float phase=hz*t*(1+(j==3?-.9f:j==0?-1.4f:.65f)*t)*Mathf.PI*2;
-                a[i]=.13f*Mathf.Min(1,t*140)*Mathf.Exp(-t*(j==2?5:19))*(Mathf.Sin(phase)+.38f*Mathf.Sin(phase*1.5f));
-            }
-            sounds[j]=AudioClip.Create("Signal "+j,a.Length,1,22050,false);sounds[j].SetData(a,0);
-        }
-    }
-    void Tone(int j){if(testing)return;
-        if(save.sound && (j!=0||visualTime-lastBeat>.09f)){audioSource.PlayOneShot(sounds[j],j==0?.2f:.68f);if(j==0)lastBeat=visualTime;}
-#if UNITY_ANDROID || UNITY_IOS
-        if(save.haptic && j>=2 && !Application.isEditor)Handheld.Vibrate();
-#endif
-    }
     void Notify(string text){note=text;noticeUntil=visualTime+2.2f;}
     Unit Partner(Unit a){foreach(var u in units)if(u!=null&&u!=a&&Vector2.Distance(a.go.transform.position,u.go.transform.position)<3.7f)return u;return null;}
     void WarnInsufficientDna(int slotIndex=-1){

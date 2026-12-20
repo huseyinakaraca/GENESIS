@@ -217,7 +217,6 @@ namespace Genesis
         GameObject world, core, selectionHalo;
         SpriteRenderer coreArt;
         AudioSource audioSource, ambience;
-        AudioClip ping;
         int dna, hp, wave, spawned, waveCount, selected = -1, mergeFrom = -1, earned;
         float spawnTimer, nextWaveTimer, visualTime;
         bool waveActive, fast;
@@ -282,7 +281,7 @@ namespace Genesis
             if(battleView && battleView.channel && battleView.channel.Route.Length>=2)
                 Route=(Vector2[])battleView.channel.Route.Clone();
             if(battleView && battleView.nucleus)Route[Route.Length-1]=battleView.nucleus.rectTransform.anchoredPosition/120;
-            originalBoard=battleView;ApplyVisualCatalog();OverrideArt();BuildPath();
+            originalBoard=battleView;OverrideArt();BuildPath();
             LoadSkin(); world = new GameObject("Abyss ecosystem");
             var bgGo = Art("Pelagic membrane",backdrop,Vector2.zero,-5,null);
             if(backdrop) bgGo.transform.localScale = Vector3.one * Mathf.Max(1, 9f / backdrop.bounds.size.x);
@@ -308,10 +307,8 @@ namespace Genesis
             selectionHalo.GetComponent<SpriteRenderer>().color=new Color(.25f,1,.8f,.85f);
             selectionHalo.SetActive(false);
             audioSource=gameObject.AddComponent<AudioSource>(); audioSource.playOnAwake=false;
-            var samples=new float[2205];
-            for(int i=0;i<samples.Length;i++) { float t=i/22050f; samples[i]=Mathf.Sin(2*Mathf.PI*(640*t+900*t*t))*Mathf.Exp(-t*42)*.18f; }
-            ping=AudioClip.Create("Nucleus chime",samples.Length,1,22050,false); ping.SetData(samples,0);
-            BuildAmbience();MakeSounds();BuildUpgrade2Audio();ApplyBiomeAmbience(region);
+            ambience=gameObject.AddComponent<AudioSource>(); ambience.loop=true; ambience.playOnAwake=false;
+            BuildUpgrade2Audio();ApplyBiomeAmbience(region);
             BuildPlankton();BuildAtmosphere();
             for(int j=0;j<40;j++)Rent(Vector2.zero,Color.clear,0,false,.01f); for(int i=0;i<14;i++){var e=CreateEnemy();e.go.SetActive(false);pool.Push(e);}
             EnsureEventSystem(); PrepareRange();PrepareEnhancedRange();BuildUI(); WarmViews(); phase=Phase.Menu; RefreshUI(); uiDirty=false;
@@ -413,19 +410,6 @@ namespace Genesis
             ApplyAtmosphereBiome(region);
             ApplyBiomeAmbience(region);
             Place(0,0,false); dna=startPool; selected=-1;
-        }
-        void BuildAmbience()
-        {
-            const int rate=22050, count=rate*8;
-            var data=new float[count];float[] notes={440,659.25f,880,554.37f,329.63f,493.88f,659.25f,415.3f};
-            for(int i=0;i<count;i++) {
-                float t=(float)i/rate, swell=.65f+.35f*Mathf.Cos(2*Mathf.PI*t/4);
-                float u=t%1f;float bell=Mathf.Sin(2*Mathf.PI*notes[(int)t]*u)*Mathf.Sin(Mathf.PI*u)*Mathf.Exp(-3*u);
-                data[i]=.17f*bell+.035f*swell*(Mathf.Sin(2*Mathf.PI*110*t)+.48f*Mathf.Sin(2*Mathf.PI*165*t)+.24f*Mathf.Sin(2*Mathf.PI*220*t));
-            }
-            var clip=AudioClip.Create("Pelagic ambience",count,1,rate,false); clip.SetData(data,0);
-            ambience=gameObject.AddComponent<AudioSource>(); ambience.clip=clip; ambience.loop=true; ambience.volume=.35f;
-            if(!save.muteMusic) ambience.Play();
         }
         void Place(int slot,int type,bool charge=true)
         {
