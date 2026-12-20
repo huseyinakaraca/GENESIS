@@ -490,7 +490,7 @@ namespace Genesis
             float fxDt = phase==Phase.Battle && panel=="" ? Time.deltaTime*(fast?2:1) : phase==Phase.Paused ? 0f : Time.unscaledDeltaTime;
             UpdateEntranceShake(Time.unscaledDeltaTime);
             AdvanceEffects(fxDt);
-            if(uiDirty) { RefreshUI(); uiDirty=false; } TickHud(); TickUIUpgrade(); TickUIExpansion(fxDt);
+            if(uiDirty) { RefreshUI(); uiDirty=false; } TickHud(); TickUIUpgrade(); TickUIExpansion(fxDt); TickAudio(Time.unscaledDeltaTime);
         }
         void Simulate(float dt){
                 stats.battleDuration+=dt;

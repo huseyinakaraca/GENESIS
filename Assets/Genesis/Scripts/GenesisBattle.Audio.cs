@@ -48,6 +48,15 @@ namespace Genesis
         float[] lastEventSfxAt;
         float lastBossEntranceSfxAt = -10f;
         AudioSource sfxSource;
+        AudioSource[] attackVoices;
+        float[] recentAttackTimes;
+        int recentAttackCursor;
+        int attackVoiceCursor;
+        int attackPitchStep;
+        float lastGlobalAttackAt = -10f;
+        float ambienceDuckTimer;
+        float ambienceDuckLevel = 1f;
+        static readonly float[] AttackPitchPattern = { 0f, 0.55f, -0.45f, 0.95f, -0.85f };
         int currentAmbienceBiome = -1;
         bool upgrade2AudioBuilt;
 
@@ -60,6 +69,22 @@ namespace Genesis
             {
                 sfxSource = audioSource ? audioSource : gameObject.AddComponent<AudioSource>();
                 sfxSource.playOnAwake = false;
+            }
+            if (attackVoices == null)
+            {
+                attackVoices = new AudioSource[4];
+                for (int i = 0; i < attackVoices.Length; i++)
+                {
+                    var vs = gameObject.AddComponent<AudioSource>();
+                    vs.playOnAwake = false;
+                    vs.loop = false;
+                    attackVoices[i] = vs;
+                }
+            }
+            if (recentAttackTimes == null)
+            {
+                recentAttackTimes = new float[12];
+                for (int i = 0; i < recentAttackTimes.Length; i++) recentAttackTimes[i] = -10f;
             }
 
             lastSpeciesSfxAt = new float[SpeciesSfxCount];
@@ -181,27 +206,71 @@ namespace Genesis
             }
             if (testing || save == null || !save.sound) return;
             if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
-            if (!sfxSource || hybridAttackClips == null) return;
+            if (hybridAttackClips == null) return;
 
             if (visualTime - lastHybridSfxAt[hybridId] < 0.085f) return;
             lastHybridSfxAt[hybridId] = visualTime;
 
             var clip = hybridAttackClips[hybridId];
-            if (clip) sfxSource.PlayOneShot(clip, hybridId == 4 ? 0.25f : 0.21f);
+            if (clip) PlayPooledAttackClip(clip, hybridId == 4 ? 0.25f : 0.21f);
         }
 
         public void PlayAttackSfx(int speciesType)
         {
             if (testing || save == null || !save.sound) return;
             if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
-            if (!sfxSource || speciesAttackClips == null) return;
+            if (speciesAttackClips == null) return;
 
             int idx = Mathf.Clamp(speciesType, 0, SpeciesSfxCount - 1);
             if (visualTime - lastSpeciesSfxAt[idx] < 0.085f) return;
             lastSpeciesSfxAt[idx] = visualTime;
 
             var clip = speciesAttackClips[idx];
-            if (clip) sfxSource.PlayOneShot(clip, idx == 4 ? 0.24f : 0.19f);
+            if (clip) PlayPooledAttackClip(clip, idx == 4 ? 0.24f : 0.19f);
+        }
+
+        void PlayPooledAttackClip(AudioClip clip, float baseVol)
+        {
+            if (!clip || attackVoices == null || recentAttackTimes == null) return;
+            if (visualTime - lastGlobalAttackAt < 0.032f) return;
+
+            int recent = 0;
+            for (int i = 0; i < recentAttackTimes.Length; i++)
+                if (visualTime - recentAttackTimes[i] < 0.24f) recent++;
+
+            if (recent >= 4) return;
+
+            lastGlobalAttackAt = visualTime;
+            recentAttackTimes[recentAttackCursor] = visualTime;
+            recentAttackCursor = (recentAttackCursor + 1) % recentAttackTimes.Length;
+
+            float atten = 1f / Mathf.Sqrt(1f + recent * 0.65f);
+            float pitchOffset = AttackPitchPattern[attackPitchStep % AttackPitchPattern.Length] * 0.065f;
+            attackPitchStep++;
+
+            var voice = attackVoices[attackVoiceCursor];
+            attackVoiceCursor = (attackVoiceCursor + 1) % attackVoices.Length;
+            voice.pitch = 1f + pitchOffset;
+            voice.volume = Mathf.Clamp01(baseVol * atten);
+            voice.clip = clip;
+            voice.Play();
+        }
+
+        public void TickAudio(float unscaledDt)
+        {
+            if (!upgrade2AudioBuilt || !ambience) return;
+            if (ambienceDuckTimer > 0f)
+            {
+                ambienceDuckTimer = Mathf.Max(0f, ambienceDuckTimer - unscaledDt);
+                ambienceDuckLevel = Mathf.MoveTowards(ambienceDuckLevel, 0.42f, unscaledDt * 4.5f);
+            }
+            else if (ambienceDuckLevel < 0.999f)
+            {
+                ambienceDuckLevel = Mathf.MoveTowards(ambienceDuckLevel, 1f, unscaledDt * 0.85f);
+            }
+            int idx = Mathf.Clamp(currentAmbienceBiome < 0 ? region : currentAmbienceBiome, 0, BiomeAmbienceCount - 1);
+            float targetVol = idx == 1 ? 0.30f : idx == 2 ? 0.32f : 0.34f;
+            ambience.volume = targetVol * ambienceDuckLevel;
         }
 
         public void PlayBossEntranceSfx(int biomeRegion, bool isFinalBoss)
@@ -211,6 +280,7 @@ namespace Genesis
             if (!sfxSource) return;
             if (visualTime - lastBossEntranceSfxAt < 0.25f) return;
             lastBossEntranceSfxAt = visualTime;
+            ambienceDuckTimer = isFinalBoss ? 1.8f : 1.1f;
 
             int idx = Mathf.Clamp(biomeRegion, 0, BiomeAmbienceCount - 1);
             var bank = isFinalBoss ? finalBossEntranceClips : miniBossEntranceClips;
@@ -253,7 +323,7 @@ namespace Genesis
                 case SfxEvent.WaveClear: vol = 0.60f; break;
                 case SfxEvent.CoreDamage: vol = 0.62f; break;
                 case SfxEvent.Victory:
-                case SfxEvent.Defeat:
+                case SfxEvent.Defeat: ambienceDuckTimer = 2.0f; vol = 0.72f; break;
                 case SfxEvent.BossRoar: vol = 0.72f; break;
                 case SfxEvent.Achievement:
                 case SfxEvent.Fusion:
