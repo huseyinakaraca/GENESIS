@@ -426,6 +426,61 @@ namespace Genesis
             }
         }
 
+        [Header("DNA gain VFX")]
+        [SerializeField, Range(1, 5)] int dnaOrbCount = 2;
+        [SerializeField, Range(0.25f, 1f)] float dnaOrbDuration = 0.50f;
+        [SerializeField, Range(0f, 0.6f)] float dnaOrbArc = 0.24f;
+        [SerializeField] Color dnaOrbColor = new Color(1f, 0.84f, 0.34f, 0.95f);
+
+        Vector2 DnaHudWorldPoint()
+        {
+            if (cam)
+            {
+                Rect pr = cam.pixelRect;
+                if (pr.width > 10f && pr.height > 10f)
+                {
+                    Vector3 sp = new Vector3(pr.x + pr.width * 0.14f, pr.y + pr.height * 0.935f, Mathf.Abs(cam.transform.position.z));
+                    return cam.ScreenToWorldPoint(sp);
+                }
+            }
+            return new Vector2(-3.1f, 6.85f);
+        }
+
+        void PlayDnaGainVfx(Vector2 fromWorld, int amount)
+        {
+            if (testing || amount <= 0 || !world || free.Count <= 2) return;
+            int desired = amount >= 10 ? dnaOrbCount : Mathf.Min(dnaOrbCount, 1 + amount / 5);
+            int count = Mathf.Clamp(Mathf.Min(desired, free.Count - 2), 1, 5);
+            Vector2 dest = DnaHudWorldPoint();
+            Color coreGold = Color.Lerp(dnaOrbColor, Color.white, 0.25f);
+            for (int i = 0; i < count; i++)
+            {
+                float offsetAngle = (i - (count - 1) * 0.5f) * 0.9f;
+                Vector2 start = fromWorld + new Vector2(Mathf.Cos(offsetAngle), Mathf.Sin(offsetAngle)) * 0.16f;
+                float dur = dnaOrbDuration * (0.92f + i * 0.08f);
+                var orb = Rent(start, i == 0 ? coreGold : dnaOrbColor, 0.32f, true, dur);
+                orb.art.sprite = glow;
+                orb.to = dest;
+                orb.bend = (i % 2 == 0 ? 1f : -1f) * dnaOrbArc * (0.8f + i * 0.18f);
+                orb.startScale = 0.34f;
+                orb.endScale = 0.14f;
+                orb.delay = i * 0.045f;
+                orb.art.enabled = orb.delay <= 0f;
+                if (vfxAddMat) orb.art.sharedMaterial = vfxAddMat;
+            }
+            if (free.Count > 1)
+            {
+                var pop = Rent(dest, dnaOrbColor, 0.18f, false, 0.22f);
+                pop.art.sprite = visuals && visuals.vfxSpawn ? visuals.vfxSpawn : glow;
+                pop.startScale = 0.18f;
+                pop.endScale = 0.85f;
+                pop.spin = 120f;
+                pop.delay = dnaOrbDuration * 0.86f;
+                pop.art.enabled = false;
+                if (vfxAddMat) pop.art.sharedMaterial = vfxAddMat;
+            }
+        }
+
         void PlayBossShockVfx(Vector2 from, Vector2 to)
         {
             if (visuals && visuals.vfxBurst)

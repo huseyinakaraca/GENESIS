@@ -334,7 +334,9 @@ namespace Genesis
             recycleConfirmSlot = -1;
 
             Credit(refund);
+            rewardAt = visualTime;
             stats.unitsRecycled++;
+            PlayDnaGainVfx(pos, refund);
             PlayDissolveVfx(pos, false);
             PlaySfx(SfxEvent.Recycle);
             Tone(1);
