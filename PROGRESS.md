@@ -572,3 +572,44 @@ Mevcut görsel tasarım, oyun dengesi, paket kimliği (`com.DefaultCompany.GENES
 - **Lisans dosyası:** `LICENSE` / `LICENSE.md` **eksik** (yayın/GitHub öncesi karar bekliyor).
 - **Büyük izlenen dosyalar (`> 2 MB`):** `GalleryOnly/Biomes/BG_*.png` (~28,3 MB), `Runtime/Biomes/BG_*.png` (~13,4 MB), `ArtSources/Cells.png` (2,27 MB), `Resources/Genesis/Nucleus.png` (2,52 MB), `Assets/Settings/Lit2DSceneTemplate.scenetemplate` (3,94 MB).
 - **Yayın öncesi kullanıcı onayı bekleyenler:** kalıcı paket kimliği (`com.DefaultCompany.GENESIS` yerine), release keystore & `.aab`, `LICENSE`, gizlilik politikası / mağaza görselleri, GitHub push/release ve isteğe bağlı `INTERNET` izni sadeleştirmesi.
+
+
+## Responsive UI Düzeltmeleri, Arka Plan Uyumu, Adaptif Simge ve `GENESIS-Test-06.apk` (`main` dalı, `ae43568` üzeri)
+Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu dikdörtgen arka plan ve koyu simge sorunları kökünden düzeltildi *(oyun mekanikleri, denge, kayıtlar ve özgün hücre/görsel varlıkları korundu; GitHub push yapılmadı)*.
+
+### 1. Grup tabanlı responsive yerleşim ve alt menü arka planları
+- **Kök neden:** `GenesisBattle.UI.cs` içindeki `ApplyMenuHeight()` her alt nesnenin Y konumunu birbirinden bağımsız kaydırıyordu (`pos.y += clamp(y/1920, -0.5, 0.5) * extra`). Uzun ekranlarda Ana Menü konsolu `Biyom seç` ve istatistiklerden farklı hızda kayıyor, Biyomlar/Evrim/Ayarlar kartları gereksiz açılıyordu. Ayrıca 9 alt menüde `1080×1920` koyu `Backdrop` katmanı (`RGBA(0.025, 0.066, 0.100, 0.910)`) çentik/navigasyon alanlarında keskin sınır oluşturuyordu.
+- **Düzeltmeler:**
+  - `GenesisBattle.UI.cs`: `MenuZone` (`Center`, `Top`, `Bottom`, `Hero`, `Viewport`, `FullscreenScrim`) ve `MenuLayoutMode` ile ilişkili öğeler tek blok halinde hareket ettirilir (Ana Menü konsolu tamamen tek blok; Biyomlar/Evrim/Ayarlar/Koleksiyon kart blokları sabit). `Pause` ve `Adaptation` karartmaları fiziksel tam ekranı (`sw/scale + 16 × sh/scale + 16`, `-frame.anchoredPosition`) kaplar; 9 alt menüde `Backdrop` görüntüsü kapatıldı.
+  - `GenesisBattle.Skin.cs`: `world` yalnız `Battle`/`Paused` durumunda aktif (`Victory`/`Defeat` temiz arka planlı); `MenuUI` yedek koordinatları yeni konsol düzeniyle eşitlendi.
+  - `GenesisPagePresentation.cs` & `GenesisScreen.cs`: varsayılan `backdrop` şeffaf; serbest metinlere ince `Outline`/`Shadow` eklendi; `ApplyDesign()` özel `fontSize` düzenlemesi yoksa C# tarafındaki `resizeTextForBestFit` ayarını artık ezmiyor (`Achievements` EN `Desc` taşması giderildi).
+  - `GenesisBattle.UIUpgrade.cs` & `GenesisBattle.UIExpansion.cs`: `Biomes` (`340 / -42 / -424`, `h=356`, `gap=26`, `Back=-820`), `Evolution` (`384 / -6 / -396`, `h=364`, `gap=26`, `Back=-820`), `Settings` (`436 / 204 / -28 / -260`, `gap=70`, `Back=-810`), tüm TR/EN etiketlere `bestFit` ve `TickAchievementToast` için Safe Area Y ayarı eklendi.
+  - **Düzenlenebilir prefablar (`Assets/Genesis/Screens/*.prefab`):** `MainMenu.prefab` konsol içi dikey hizası ve 9 `GenesisPagePresentation` prefabının `backdrop`/önizleme değerleri `binding.nodes` sırasına dokunmadan eşitlendi (`15/15`, `416` düğüm).
+
+### 2. Android Adaptif Uygulama Simgesi
+- `Assets/Genesis/Art/Runtime/UI/GenesisAdaptiveForeground.png` (altın çekirdek hücre, güvenli bölge `%59,3`) **değiştirilmedi**.
+- `Assets/Genesis/Art/Runtime/UI/GenesisAdaptiveBackground.png` (`432×432`, GUID `a22ed81d8d3809c45997e2375eac0421` korundu) siyaha yakın `#040F1C` yerine yumuşak biyolojik turkuaz radyal geçiş (`#2EC8BA → #179698 → #0B5662`) ile yenilendi.
+
+### 3. Doğrulama (`Assets/Genesis/Genesis.unity`, Play Mode, Console 0 hata / 0 uyarı)
+- **160 kontrollü responsive denetim** (15 ekran / 16 durum × 5 oran [`9:16`, `9:19.5`, `9:20`, `9:21`, Xiaomi `1220×2712`] × TR/EN): **`CHECKS=160 ISSUES=0`**, **`PREFS_IDENTICAL=True`**.
+  - `MainMenu@Xiaomi`: `topPad=43 botPad=58` (tüm 11 konsol öğesi `Surface` içinde).
+  - `Biomes@Xiaomi`: `h=356/356/356`, `gaps=26/26`.
+  - `Evolution@Xiaomi`: `h=364/364/364`, `gaps=26/26`.
+  - `Settings@Xiaomi`: `h=162`, `gaps=70/70/70`.
+- **`ValidateScreensReport()`:** `15/15 screens, 416 nodes verified (3 board parity OK)`.
+- **`VerifyMobileUxAndCopy()`:** `OK (back 7/7, auto-pause OK, unified ability warns OK, TR/EN copy 100% synced, asyncAmb enqueue=0,025ms upload=1,121ms)`.
+- **`VerifySaveIsolation()`:** `OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)`.
+- **`VerifyAspectRatiosReport()`:** `4/4 safe centered zero-overflow`.
+- **`VerifyBalanceMatrix()`:** `MB_SINGLE=OK | META_CAP=OK | NORMAL_L0 3/3 Won | HARD_L0_NAIVE 3/3 Lost | HARD_MID_STRAT 3/3 Won | NM_L0_STRAT 0/3 | NM_MID_STRAT 2/3 | NM_MAX_STRAT 3/3 Won | ENDLESS_MID W16–W17`.
+- **`MeasurePerf()`:** `BuyTime=0,000ms, BuyGC=0B, Sim120 avg=0,005ms, p95=0,011ms, SimGC=0,0B/tick, DrawCalls=15`.
+- **Gerçek Editor kaydı:** `samples=380`, `version=2` sağlam.
+
+### 4. `GENESIS-Test-06.apk` ve Fiziksel Xiaomi (`2406APNFAG`, Android 16) Testi
+- **APK:** `Builds/Android/GENESIS-Test-06.apk` (`38.186.550` bayt, `50,5 sn`, `Build Finished, Result: Success.`, `Diagnostics Data` uyarısı yok).
+- **Doğrulama:** `apksigner` **v2 geçerli** (SHA-256 `cdfc5487...55ae1cde5`), `zipalign -c -P 16 4` **exit `0`**, `com.DefaultCompany.GENESIS` `1.0 (1)`, `minSdkVersion='26'`, `targetSdkVersion='36'`, `arm64-v8a` / `libil2cpp.so` (`50.687.792` bayt), adaptif simge `res/Qu.xml`.
+- **Cihaz kurulumu ve çalışma:** `adb install -r` **`Success`** (cihaz kaydı korundu: `209 örnek`, `En iyi dalga 8`). PID `15802` açıldı, `FATAL EXCEPTION` / `CRASH`: **0** (`TOTAL PSS: 319.182 KB` ilk açılış, `408.477 KB` aktif dönüş). `logcat`'te bilinen zararsız `Bloom` shader strip bilgisi ve Play Asset Delivery yokluğu (`AssetPackManager`) mesajı mevcut.
+- **Gerçek cihaz ekran görüntüleri (`Captures/`):**
+  - `Device_Test06_MainMenu.png`: dengeli konsol, `Biyom seç` içeride, kenardan kenara kesintisiz arka plan.
+  - `Device_Test06_Biomes.png`: koyu dikdörtgen çerçeve yok, 3 eşit kart, düzenli boşluk, `Geri` güvenli alanda.
+  - `Device_Test06_Launcher.png`: yumuşak turkuaz adaptif simge, kırpılma ve siyah zemin yok.
+- **Sınır:** Xiaomi HyperOS güvenlik politikası `adb shell input tap/keyevent` (`INJECT_EVENTS`) çağrılarını engellediği için diğer alt ekranların (`Evrim`, `Ayarlar`, `Koleksiyon`, `Başarımlar`, `Ansiklopedi`, `Savaş`, `Duraklatma`, `Adaptasyon`, `Zafer/Yenilgi`) gerçek cihaz görüntüleri otomasyonla alınamadı; bu ekranlar 160 kontrollü Play Mode denetiminde doğrulandı.
