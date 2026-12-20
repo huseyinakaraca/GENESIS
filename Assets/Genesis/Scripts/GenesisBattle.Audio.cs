@@ -27,14 +27,15 @@ namespace Genesis
             Merge = 18,
             DnaGain = 19,
             CoreDamage = 20,
-            WaveClear = 21
+            WaveClear = 21,
+            MenuTransition = 22
         }
 
         const int AudioSampleRate = 22050;
         const int SpeciesSfxCount = 6;
         const int HybridSfxCount = 6;
         const int BiomeAmbienceCount = 3;
-        const int EventSfxCount = 22;
+        const int EventSfxCount = 23;
 
         AudioClip[] biomeAmbienceClips;
         AudioClip[] speciesAttackClips;
@@ -125,7 +126,8 @@ namespace Genesis
             eventSfxClips[(int)SfxEvent.Merge]        = SynthMerge();
             eventSfxClips[(int)SfxEvent.DnaGain]      = SynthDnaGain();
             eventSfxClips[(int)SfxEvent.CoreDamage]   = SynthCoreDamage();
-            eventSfxClips[(int)SfxEvent.WaveClear]    = SynthWaveClear();
+            eventSfxClips[(int)SfxEvent.WaveClear]      = SynthWaveClear();
+            eventSfxClips[(int)SfxEvent.MenuTransition] = SynthMenuTransition();
 
             ApplyBiomeAmbience(region);
         }
@@ -229,6 +231,7 @@ namespace Genesis
                 : ev == SfxEvent.DnaGain ? 0.075f
                 : ev == SfxEvent.Attack ? 0.085f
                 : ev == SfxEvent.UiClick ? 0.045f
+                : ev == SfxEvent.MenuTransition ? 0.14f
                 : ev == SfxEvent.ShieldForm || ev == SfxEvent.ShieldBreak ? 0.12f
                 : 0.10f;
 
@@ -242,6 +245,7 @@ namespace Genesis
             switch (ev)
             {
                 case SfxEvent.UiClick: vol = 0.34f; break;
+                case SfxEvent.MenuTransition: vol = 0.28f; break;
                 case SfxEvent.Attack: vol = 0.19f; break;
                 case SfxEvent.Kill: vol = 0.24f; break;
                 case SfxEvent.DnaGain: vol = 0.22f; break;
@@ -609,15 +613,36 @@ namespace Genesis
 
         static AudioClip SynthUiClick()
         {
-            int n = (int)(AudioSampleRate * 0.06f);
+            // Tactile organic water-glass tap
+            int n = (int)(AudioSampleRate * 0.075f);
             var d = new float[n];
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float env = Mathf.Min(1f, t * 350f) * Mathf.Exp(-t * 58f);
-                d[i] = Mathf.Sin(2f * Mathf.PI * (780f + 420f * t * 10f) * t) * env * 0.22f;
+                float env = Mathf.Min(1f, t * 520f) * Mathf.Exp(-t * 52f);
+                float body = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(620f, 1080f, Mathf.Clamp01(t / 0.035f)) * t);
+                float glass = Mathf.Sin(2f * Mathf.PI * 1960f * t) * 0.28f * Mathf.Exp(-t * 78f);
+                d[i] = (body * 0.72f + glass) * env * 0.28f;
             }
             return MakeClip("SFX_UiClick", d);
+        }
+
+        static AudioClip SynthMenuTransition()
+        {
+            // Airy soft bioluminescent swell-whoosh for premium screen transitions
+            int n = (int)(AudioSampleRate * 0.26f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float u = t / 0.26f;
+                float env = Mathf.Sin(Mathf.PI * u);
+                lp += (PseudoNoise(i) - lp) * Mathf.Lerp(0.05f, 0.24f, u);
+                float tone = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(329.63f, 659.25f, u) * t) * 0.28f;
+                d[i] = (lp * 0.55f + tone) * env * 0.26f;
+            }
+            return MakeClip("SFX_MenuTransition", d);
         }
 
         static AudioClip SynthKillTick()
@@ -923,40 +948,51 @@ namespace Genesis
 
         static AudioClip SynthVictory()
         {
-            int n = (int)(AudioSampleRate * 1.25f);
+            // Warm layered major-9th organic victory fanfare with harmonic shimmer
+            int n = (int)(AudioSampleRate * 1.45f);
             var d = new float[n];
-            float[] notes = { 523.25f, 659.25f, 783.99f, 1046.5f };
+            float[] notes = { 523.25f, 659.25f, 783.99f, 987.77f, 1174.66f };
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
                 float sig = 0f;
                 for (int k = 0; k < notes.Length; k++)
                 {
-                    float dt = t - k * 0.14f;
+                    float dt = t - k * 0.11f;
                     if (dt > 0f)
-                        sig += (Mathf.Sin(2f * Mathf.PI * notes[k] * dt) + 0.28f * Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * dt)) * Mathf.Exp(-dt * 2.8f) * 0.24f;
+                    {
+                        float env = Mathf.Min(1f, dt * 80f) * Mathf.Exp(-dt * 2.2f);
+                        sig += (Mathf.Sin(2f * Mathf.PI * notes[k] * dt) * 0.62f
+                            + Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * dt) * 0.22f) * env * 0.20f;
+                    }
                 }
-                d[i] = sig;
+                float sub = Mathf.Sin(2f * Mathf.PI * 130.81f * t) * Mathf.Min(1f, t * 12f) * Mathf.Exp(-t * 1.5f) * 0.16f;
+                d[i] = sig + sub;
             }
             return MakeClip("SFX_Victory", d);
         }
 
         static AudioClip SynthDefeat()
         {
-            int n = (int)(AudioSampleRate * 1.10f);
+            // Atmospheric descending minor bio-dissolve with gentle sub tail
+            int n = (int)(AudioSampleRate * 1.35f);
             var d = new float[n];
-            float[] notes = { 293.66f, 246.94f, 196.00f, 146.83f };
+            float lp = 0f;
+            float[] notes = { 293.66f, 261.63f, 220.00f, 146.83f };
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
                 float sig = 0f;
                 for (int k = 0; k < notes.Length; k++)
                 {
-                    float dt = t - k * 0.20f;
+                    float dt = t - k * 0.19f;
                     if (dt > 0f)
-                        sig += Mathf.Sin(2f * Mathf.PI * notes[k] * dt) * Mathf.Exp(-dt * 3.0f) * 0.25f;
+                        sig += (Mathf.Sin(2f * Mathf.PI * notes[k] * dt) * 0.72f + Mathf.Sin(2f * Mathf.PI * notes[k] * 0.5f * dt) * 0.25f)
+                            * Mathf.Min(1f, dt * 35f) * Mathf.Exp(-dt * 2.3f) * 0.22f;
                 }
-                d[i] = sig;
+                lp += (PseudoNoise(i) - lp) * 0.04f;
+                float tail = lp * 0.16f * Mathf.Exp(-t * 1.8f);
+                d[i] = sig + tail;
             }
             return MakeClip("SFX_Defeat", d);
         }

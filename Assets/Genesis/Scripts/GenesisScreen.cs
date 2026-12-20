@@ -51,10 +51,13 @@ namespace Genesis
                 SyncBattle();
                 return false;
             }
+            bool hadContent=content!=null;
             if(content){
                 content.gameObject.SetActive(false);
                 if(content!=cachedBattle)Destroy(content.gameObject);
             }
+            if(hadContent && !testing && !fight && phase!=Phase.Won && phase!=Phase.Lost)
+                PlaySfx(SfxEvent.MenuTransition);
             if(cachedBattle && hudEnglish!=save.english){
                 Destroy(cachedBattle.gameObject);cachedBattle=null;
             }

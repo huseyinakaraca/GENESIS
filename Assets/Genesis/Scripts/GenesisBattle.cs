@@ -631,7 +631,6 @@ namespace Genesis
         {
             if(phase!=Phase.Battle || (won && !bossKilled))return;
             PlaySfx(won?SfxEvent.Victory:SfxEvent.Defeat);
-            Tone(won?2:3);
             phase=won?Phase.Won:Phase.Lost;
             RecordEndStats();
             if(won){
@@ -650,7 +649,7 @@ namespace Genesis
         }
         bool testing;
         void Persist() { if(testing)return; save.version=CurrentSaveVersion; PlayerPrefs.SetString("genesis.save",JsonUtility.ToJson(save)); PlayerPrefs.Save(); }
-        void Sound() { if(!testing && save.sound && audioSource && ping) audioSource.PlayOneShot(ping,.6f); }
+        void Sound() { PlaySfx(SfxEvent.UiClick); }
         void WorldInput()
         {
             bool pressed=false; Vector2 pos=Vector2.zero;
