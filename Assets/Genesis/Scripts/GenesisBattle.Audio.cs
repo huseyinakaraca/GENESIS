@@ -31,6 +31,18 @@ namespace Genesis
             MenuTransition = 22
         }
 
+        [Header("Audio mix & tuning")]
+        [SerializeField, Range(0f, 1.5f)] float masterSfxVolume = 1f;
+        [SerializeField, Range(0f, 1.5f)] float attackVolumeScale = 1f;
+        [SerializeField, Range(0f, 1.5f)] float uiVolumeScale = 1f;
+        [SerializeField, Range(0f, 1.5f)] float eventVolumeScale = 1f;
+        [SerializeField, Range(0f, 0.2f)] float attackPitchVariation = 0.065f;
+        [SerializeField, Range(1, 8)] int maxSimultaneousAttacks = 4;
+        [SerializeField, Range(0f, 1f)] float abyssalAmbienceVolume = 0.34f;
+        [SerializeField, Range(0f, 1f)] float volcanicAmbienceVolume = 0.30f;
+        [SerializeField, Range(0f, 1f)] float crystalAmbienceVolume = 0.32f;
+        [SerializeField, Range(0.75f, 1.25f)] float ambiencePitchScale = 1f;
+
         const int AudioSampleRate = 22050;
         const int SpeciesSfxCount = 6;
         const int HybridSfxCount = 6;
@@ -172,7 +184,9 @@ namespace Genesis
                 ambience.clip = targetClip;
                 ambience.loop = true;
             }
-            ambience.volume = idx == 1 ? 0.30f : idx == 2 ? 0.32f : 0.34f;
+            float baseAmbVol = idx == 1 ? volcanicAmbienceVolume : idx == 2 ? crystalAmbienceVolume : abyssalAmbienceVolume;
+            ambience.volume = baseAmbVol * ambienceDuckLevel;
+            ambience.pitch = ambiencePitchScale;
 
             if (save != null && !save.muteMusic)
             {
@@ -238,20 +252,20 @@ namespace Genesis
             for (int i = 0; i < recentAttackTimes.Length; i++)
                 if (visualTime - recentAttackTimes[i] < 0.24f) recent++;
 
-            if (recent >= 4) return;
+            if (recent >= Mathf.Clamp(maxSimultaneousAttacks, 1, 8)) return;
 
             lastGlobalAttackAt = visualTime;
             recentAttackTimes[recentAttackCursor] = visualTime;
             recentAttackCursor = (recentAttackCursor + 1) % recentAttackTimes.Length;
 
             float atten = 1f / Mathf.Sqrt(1f + recent * 0.65f);
-            float pitchOffset = AttackPitchPattern[attackPitchStep % AttackPitchPattern.Length] * 0.065f;
+            float pitchOffset = AttackPitchPattern[attackPitchStep % AttackPitchPattern.Length] * attackPitchVariation;
             attackPitchStep++;
 
             var voice = attackVoices[attackVoiceCursor];
             attackVoiceCursor = (attackVoiceCursor + 1) % attackVoices.Length;
-            voice.pitch = 1f + pitchOffset;
-            voice.volume = Mathf.Clamp01(baseVol * atten);
+            voice.pitch = Mathf.Clamp(1f + pitchOffset, 0.7f, 1.35f);
+            voice.volume = Mathf.Clamp01(baseVol * atten * attackVolumeScale * masterSfxVolume);
             voice.clip = clip;
             voice.Play();
         }
@@ -269,8 +283,21 @@ namespace Genesis
                 ambienceDuckLevel = Mathf.MoveTowards(ambienceDuckLevel, 1f, unscaledDt * 0.85f);
             }
             int idx = Mathf.Clamp(currentAmbienceBiome < 0 ? region : currentAmbienceBiome, 0, BiomeAmbienceCount - 1);
-            float targetVol = idx == 1 ? 0.30f : idx == 2 ? 0.32f : 0.34f;
+            float targetVol = idx == 1 ? volcanicAmbienceVolume : idx == 2 ? crystalAmbienceVolume : abyssalAmbienceVolume;
             ambience.volume = targetVol * ambienceDuckLevel;
+            if (!Mathf.Approximately(ambience.pitch, ambiencePitchScale)) ambience.pitch = ambiencePitchScale;
+        }
+
+        void OnValidate()
+        {
+            maxSimultaneousAttacks = Mathf.Clamp(maxSimultaneousAttacks, 1, 8);
+            if (Application.isPlaying && upgrade2AudioBuilt && ambience)
+            {
+                int idx = Mathf.Clamp(currentAmbienceBiome < 0 ? region : currentAmbienceBiome, 0, BiomeAmbienceCount - 1);
+                float targetVol = idx == 1 ? volcanicAmbienceVolume : idx == 2 ? crystalAmbienceVolume : abyssalAmbienceVolume;
+                ambience.volume = targetVol * ambienceDuckLevel;
+                ambience.pitch = ambiencePitchScale;
+            }
         }
 
         public void PlayBossEntranceSfx(int biomeRegion, bool isFinalBoss)
@@ -285,7 +312,7 @@ namespace Genesis
             int idx = Mathf.Clamp(biomeRegion, 0, BiomeAmbienceCount - 1);
             var bank = isFinalBoss ? finalBossEntranceClips : miniBossEntranceClips;
             if (bank == null || idx >= bank.Length || !bank[idx]) return;
-            sfxSource.PlayOneShot(bank[idx], isFinalBoss ? 0.78f : 0.60f);
+            sfxSource.PlayOneShot(bank[idx], Mathf.Clamp01((isFinalBoss ? 0.78f : 0.60f) * eventVolumeScale * masterSfxVolume));
         }
 
         public void PlaySfx(SfxEvent ev)
@@ -331,7 +358,9 @@ namespace Genesis
                 case SfxEvent.MiniBossWarn: vol = 0.58f; break;
                 default: vol = 0.52f; break;
             }
-            sfxSource.PlayOneShot(clip, vol);
+            bool isUi = ev == SfxEvent.UiClick || ev == SfxEvent.MenuTransition || ev == SfxEvent.Denied;
+            float groupScale = isUi ? uiVolumeScale : (ev == SfxEvent.Attack ? attackVolumeScale : eventVolumeScale);
+            sfxSource.PlayOneShot(clip, Mathf.Clamp01(vol * groupScale * masterSfxVolume));
         }
 
         // ---- Procedural Clip Builders (Seamless loops + crisp SFX, zero allocations at runtime) ----

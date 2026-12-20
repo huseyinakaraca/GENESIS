@@ -307,3 +307,26 @@ Codex'in premium ana menü, 15 ekran, savaş HUD'u, kanal/menzil göstergesi, bo
 - `VerifyAbilities()`: **OK** (`4 abilities`, sınırlar ve duraklatma uyumu).
 - `MeasurePerf()`: **`BuyTime=0,053 ms, BuyGC=0 B, Sim120 avg=0,011 ms, p95=0,014 ms, SimGC=0,0 B/tick, DrawCalls=15`**.
 - `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Prosedürel Ses Kalitesi Güncellemesi (`main` dalı, `f5d0d29` üzeri)
+Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yalnızca yerel prosedürel ses sentezleme sistemiyle 8 görev bağımsız yerel commit'ler halinde tamamlandı *(internetten ses/paket indirilmedi, SWARM başlatılmadı, GitHub'a push/pull/fetch yapılmadı)*.
+
+1. **6 temel savunma canlısına ayrışık saldırı sesleri (`1204aa2`) — `GenesisBattle.Audio.cs`, `GenesisBattle.cs`:** `Silyum` (yüksek voltaj FM), `Spor Zırhı` (organik pop-thump), `Vesper` (kristal çan/fısıltı), `Venom` (asit cızırtısı/kabarcık), `Burst` (derin magma gümlemesi), `Guardian` (sıcak rezonant çan akoru); gereksiz eski `Tone(0)` kaldırıldı.
+2. **6 melez canlıya özgün saldırı sesleri (`3056d08`) — `GenesisBattle.Audio.cs`, `GenesisBattle.cs`:** `Mira`, `Lümen`, `Aster`, `BioShield`, `FrostBomb`, `LifeSeed` için 6 ayrı klip (`PlayUnitAttackSfx`).
+3. **Zenginleştirilmiş 8 sn kesintisiz biyom ambiyansları (`6d892d7`) — `GenesisBattle.Audio.cs`:** Döngü geçiş yumuşatmalı (`ApplyLoopCrossfade`) `Ambience_Abyssal`, `Ambience_Volcanic`, `Ambience_Crystal`.
+4. **Biyoma özgü mini-boss ve final boss giriş sesleri (`1483f4e`) — `GenesisBattle.Audio.cs`, `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`:** 3 mini-boss (sonar / magma korna / kristal alarm) ve 3 final boss giriş klibi doğrudan `BeginBossEntrance` ile senkronlandı; çift tetikleme kaldırıldı.
+5. **Görsel efektlerle senkronlu olay sesleri (`36bb33e`) — `GenesisBattle.Audio.cs`, `GenesisBattle.Visuals.cs`, `GenesisBattle.cs`, `GenesisBattle.Combat.cs`, `GenesisBattle.UI.cs`, `GenesisBattle.Roster.cs`:** Yeni `Merge`, `DnaGain`, `CoreDamage`, `WaveClear` klipleri ve yükseltilmiş `Evolution`/`HybridFusion`; gereksiz eski `Tone(1/2/3)` yığılmaları temizlendi.
+6. **Premium menü, buton, zafer ve yenilgi sesleri (`209559a`) — `GenesisBattle.Audio.cs`, `GenesisBattle.cs`, `GenesisScreen.cs`:** `MenuTransition` (yumuşak geçiş), dokunsal `UiClick`, katmanlı majör-9 zafer fanfarı ve atmosferik minör yenilgi çözülmesi; `Sound()` ve `SelectView()` bağlandı.
+7. **Ses havuzu, dinamik kısma ve tekrar önleme (`90db992`) — `GenesisBattle.Audio.cs`, `GenesisBattle.cs`:** Sabit 4 kanallı `attackVoices` havuzu, kayan pencereli `1/sqrt(1+n·0,65)` dinamik kısma, 5 adımlı ardışık perde çeşitlendirme, boss/zafer/yenilgi anında `TickAudio` ile yumuşak ambiyans kısma (`burst20 → fired=3`, `ducked=0,42`).
+8. **Inspector ayarları (son commit) — `GenesisBattle.Audio.cs`:** `Audio mix & tuning` başlığı altında 10 canlı parametre (`masterSfxVolume`, `attackVolumeScale`, `uiVolumeScale`, `eventVolumeScale`, `attackPitchVariation`, `maxSimultaneousAttacks`, 3 biyom ambiyans seviyesi, `ambiencePitchScale`).
+
+### Doğrulama (`Assets/Genesis/Genesis.unity`, Play Mode, Console 0 hata / 0 uyarı)
+- Ses bankaları: `atk=6/6`, `hyb=6/6`, `amb=3/3`, `mb=3/3`, `fb=3/3`, `ev=23/23`, `voices=4/4`, `liveTuning=True`.
+- `ValidateScreensReport()`: `15/15 screens, 416 nodes verified (3 board parity OK)`.
+- `VerifyCombat()`: OK (`0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`).
+- `VerifyBiomes()`: OK (Abisal / Volkanik / Kristal üçü de `Won W8 kills 104 hp 14 boss 0`).
+- `VerifyAbilities()` ve `VerifyHybrids()`: OK.
+- `MeasurePerf()`: **`BuyTime=0,054 ms, BuyGC=0 B, Sim120 avg=0,011 ms, p95=0,012 ms, SimGC=0,0 B/tick, DrawCalls=15`**.
+- `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+- *Not:* Tüm ses ve ambiyanslar yerel olarak başlangıçta prosedürel üretilir; harici müzik/ses dosyası indirilmedi. Ayrıca ilk derlemede `GenesisBattle.cs` 1. satırında sehven yorumlanmış `//using System;` düzeltildi.
