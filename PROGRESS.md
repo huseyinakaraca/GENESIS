@@ -532,3 +532,43 @@ Mevcut tasarım, kayıtlar, oyun dengesi ve performans optimizasyonları korunar
 - **`ValidateScreensReport()`:** **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
 - **`MeasurePerf()`:** **`BuyTime=0,000 ms, BuyGC=0 B, Sim120 avg=0,004 ms, p95=0,012 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
 - **Çıkış sonrası:** `active=Assets/Genesis/Pages/01_Menu/MainMenu.unity`, **`SIG_OK=True BAK_OK=True`**, `Console 0/0`, `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Yayın Öncesi Son Hazırlıklar ve `GENESIS-Test-05.apk` (`main` dalı, `c9bab5e` üzeri)
+Mevcut görsel tasarım, oyun dengesi, paket kimliği (`com.DefaultCompany.GENESIS`), yayın imzası ve oyuncu kayıtları korunarak yayın öncesi son kontroller, temiz APK derlemesi ve fiziksel cihaz duman testi tamamlandı *(GitHub push/release yapılmadı, yeni mekanik eklenmedi)*.
+
+### 1. Diagnostics Data / Debug Symbols uyarısının kök nedeni ve çözümü
+- **İlk deneme:** `c9bab5e` commit'inde `ProjectSettings/UnityConnectSettings.asset` ve `ProjectSettings/ProjectSettings.asset` diskte kapatılmış ancak açık Unity Editor bellek içi nesnelerini güncellemediği için ilk `GENESIS-Test-05.apk` (`38.871.114` bayt) derlemesinde uyarı sürdü.
+- **Kesin çözüm:** `SerializedObject` ile bellek içi değerler (`UnityConnectSettings`: `m_Enabled`, `InsightsSettings.m_EngineDiagnosticsEnabled`, `UnityAnalyticsSettings.m_InitializeOnStartup`, `UnityAdsSettings.m_InitializeOnStartup`; `ProjectSettings`: `submitAnalytics`) `False` yapılıp `AssetDatabase.SaveAssets()` ile kaydedildi.
+- **Sonuç:** İkinci `GENESIS-Test-05.apk` derlemesi **0 hata ve 0 uyarı** ile tamamlandı (`Diagnostics Data / Debug Symbols` uyarısı tamamen kalktı). Derleme sonrası geçici `UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset`, `ProjectSettings.asset` (`preloadedAssets`/`m_SubKind`) ve satır sonu farkları temizlendi (`HEAD` içindeki tüm çevrim dışı bayraklar `0`).
+
+### 2. Play Mode ve Safe Area Doğrulamaları (`Assets/Genesis/Genesis.unity`, Console 0/0)
+- **Build Settings:** yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+- **Safe Area `Viewport(Rect)`:** `1080×1920`, `1080×2280`, `1220×2520` (asimetrik çentik/nav), `1536×2048` → **4/4 OK**.
+- **`ValidateScreensReport()`:** **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- **`VerifySaveIsolation()`:** **`OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)`**.
+- **`VerifyBalanceMatrix()`:** `MB_SINGLE=OK | META_CAP=OK (L0:65/100→L5:85/140) | NORMAL_L0 3/3 Won | HARD_L0_NAIVE 3/3 Lost | HARD_MID_STRAT 3/3 Won | NM_L0_STRAT 0/3 | NM_MID_STRAT 2/3 | NM_MAX_STRAT 3/3 Won | ENDLESS_MID W16–W17`.
+- **`VerifyMobileUxAndCopy()`:** **`OK (back 7/7, auto-pause OK, unified ability warns OK, TR/EN copy 100% synced, asyncAmb enqueue=0,168ms upload=1,078ms)`**.
+- **`MeasurePerf()`:** **`BuyTime=0,000 ms, BuyGC=0 B, Sim120 avg=0,005 ms, p95=0,013 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
+- **Gerçek kayıt:** `ALL_5_KEYS_IDENTICAL=True`, `SIG_OK=True BAK_OK=True` (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
+
+### 3. `GENESIS-Test-05.apk` Doğrulama Özeti
+- **Konum:** `Builds/Android/GENESIS-Test-05.apk` (`Development Build` kapalı, `Debug Symbols: Disabled`).
+- **Boyut:** **`38.067.302` bayt** (`GENESIS-Test-04.apk` `41.953.504` bayta göre **`-3.886.202` bayt / `-%9,3`**; önceki Diagnostics açık `Test-05` `38.871.114` bayta göre **`-803.812` bayt**).
+- **Yapılandırma:** `package='com.DefaultCompany.GENESIS'`, `versionName='1.0'`, `versionCode='1'`, `minSdkVersion='26'`, `targetSdkVersion='36'`, tek ABI `arm64-v8a` (`libil2cpp.so` `50.682.448` bayt, `armeabi-v7a`/`x86` yok).
+- **İmza ve hizalama:** `apksigner` **v2 geçerli** (`Android Debug`, SHA-256 `cdfc5487...55ae1cde5`, Test-04 ile aynı), `zipalign -c -P 16 4` **geçti** (`exit=0`).
+- **Derleme:** `Build Finished, Result: Success.` (**0 hata, 0 uyarı**, `129,5 sn`). *Not:* Birleştirilmiş manifestte `android.permission.INTERNET` izni hâlâ mevcut (Unity varsayılanı).
+
+### 4. Fiziksel Android Cihaz Duman Testi (`FEKJSCXKFMVKRO9H` / `Xiaomi 2406APNFAG`)
+- **Cihaz:** `degas_tr`, Android `16` (API `36`), `arm64-v8a`, `1220×2712`, `11.314 MB RAM`, `4 big / 4 little` çekirdek.
+- **Kurulum:** `adb install -r` → **`Success`** (mevcut cihaz verisi korundu, `lastUpdateTime=2026-12-20 20:08:33`).
+- **Başlatma ve yaşam döngüsü:** PID `11980` başarıyla açıldı (`GameActivity 4.4.0`, `Build type 'Release'`, `il2cpp`, `arm64-v8a`, `Stripping Enabled`). Çökme/istisna (`FATAL EXCEPTION`/`AndroidRuntime`/`CRASH`): **0**. Beklenen zararsız Unity 6 günlüğü: `ClassNotFoundException: com.google.android.play.core.assetpacks.AssetPackManager` (Play Asset Delivery çevrim dışı APK'da yok).
+- **Bellek (`dumpsys meminfo`, duraklatılmış/arka plan):** `TOTAL PSS: 320.004 KB` (`~312,5 MB`), `TOTAL RSS: 460.338 KB`, `Native Heap: 46.984 KB`, `Dalvik Heap: 2.964 KB`, `Graphics: 111.402 KB`.
+- **Dürüst sınır:** Cihaz kilitli/uyku modunda (`mWakefulness=Dozing`, `isKeyguardShowing=true`) olduğu için `APP_CMD_PAUSE`/`TERM_WINDOW`/`STOP`/`SAVE_STATE` hemen tetiklendi (`Total frames rendered: 0`; `logcat` içinde `APP_CMD_LOW_MEMORY(10)` da görüldü). Kilit açılmadığı için **ekran görüntüsü, dokunmatik giriş, Safe Area görsel kontrolü, ses, geri tuşu ve sürekli FPS/ısınma testleri bu oturumda cihazda yapılamadı**.
+
+### 5. GitHub Öncesi Denetim
+- **Gizli anahtar / kimlik bilgisi taraması (`Assets/Genesis/Scripts/*.cs`):** **0 eşleşme**.
+- **`.gitignore`:** `Library/`, `Temp/`, `Obj/`, `Build/`, `Builds/`, `Logs/`, `UserSettings/`, `Captures/`, `GENESIS_Visuals/`, `.utmp/`, `*.apk`, `*.aab`, `*.keystore`, `*.jks`, `*.zip` hariç tutuluyor.
+- **Lisans dosyası:** `LICENSE` / `LICENSE.md` **eksik** (yayın/GitHub öncesi karar bekliyor).
+- **Büyük izlenen dosyalar (`> 2 MB`):** `GalleryOnly/Biomes/BG_*.png` (~28,3 MB), `Runtime/Biomes/BG_*.png` (~13,4 MB), `ArtSources/Cells.png` (2,27 MB), `Resources/Genesis/Nucleus.png` (2,52 MB), `Assets/Settings/Lit2DSceneTemplate.scenetemplate` (3,94 MB).
+- **Yayın öncesi kullanıcı onayı bekleyenler:** kalıcı paket kimliği (`com.DefaultCompany.GENESIS` yerine), release keystore & `.aab`, `LICENSE`, gizlilik politikası / mağaza görselleri, GitHub push/release ve isteğe bağlı `INTERNET` izni sadeleştirmesi.
