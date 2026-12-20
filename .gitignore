@@ -43,6 +43,8 @@ ExportedObj/
 # Builds & packages
 *.apk
 *.aab
+*.keystore
+*.jks
 *.unitypackage
 *.app
 
