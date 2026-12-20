@@ -484,7 +484,7 @@ namespace Genesis
                 case 1:  return save.totalEvolutions >= 1;
                 case 2:  return HighestUnitTierOnBoard() >= 5;
                 case 3:  return PopCountBits(save.hybrids & HybridMaskAll) >= 6;
-                case 4:  return phase == Phase.Won && hp >= coreHealth + GetUpgradeLevel(0) * 2;
+                case 4:  return phase == Phase.Won && !stats.tookCoreDamage;
                 case 5:  return GetBiomeClearsMask(0) > 0;
                 case 6:  return GetBiomeClearsMask(1) > 0;
                 case 7:  return GetBiomeClearsMask(2) > 0;
@@ -545,7 +545,7 @@ namespace Genesis
                 case 1:  raw = save.totalEvolutions; break;
                 case 2:  raw = HighestUnitTierOnBoard(); break;
                 case 3:  raw = PopCountBits(save.hybrids & HybridMaskAll); break;
-                case 4:  raw = (phase == Phase.Won && hp >= coreHealth + GetUpgradeLevel(0) * 2) ? 1 : 0; break;
+                case 4:  raw = (phase == Phase.Won && !stats.tookCoreDamage) ? 1 : 0; break;
                 case 5:  raw = GetBiomeClearsMask(0) > 0 ? 1 : 0; break;
                 case 6:  raw = GetBiomeClearsMask(1) > 0 ? 1 : 0; break;
                 case 7:  raw = GetBiomeClearsMask(2) > 0 ? 1 : 0; break;
