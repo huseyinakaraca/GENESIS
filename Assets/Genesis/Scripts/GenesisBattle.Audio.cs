@@ -250,63 +250,91 @@ namespace Genesis
             }
         }
 
-        // Biome 0: Deep soft underwater organic pad (6s seamless loop)
+        static void ApplyLoopCrossfade(float[] d, int fadeSamples = 2048)
+        {
+            int len = d.Length;
+            int f = Mathf.Min(fadeSamples, len / 8);
+            for (int i = 0; i < f; i++)
+            {
+                float w = (float)i / f;
+                float a = d[i];
+                float b = d[len - f + i];
+                d[i] = Mathf.Lerp(b, a, w);
+            }
+        }
+
+        // Biome 0: Deep undulating sub-oceanic organic pad + current wash (8s seamless loop)
         static AudioClip SynthAbyssalAmbience()
         {
-            const int len = AudioSampleRate * 6;
+            const int len = AudioSampleRate * 8;
             var d = new float[len];
-            float lp = 0f;
+            float lp = 0f, lp2 = 0f;
             for (int i = 0; i < len; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float swell = 0.65f + 0.35f * Mathf.Sin(2f * Mathf.PI * t / 6f);
-                float sub = Mathf.Sin(2f * Mathf.PI * 55f * t + 0.4f * Mathf.Sin(2f * Mathf.PI * t / 3f));
-                float fifth = Mathf.Sin(2f * Mathf.PI * 82.5f * t) * 0.45f;
-                float pad = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 165f * t) * 0.14f;
-                float bubbleMod = 0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t * 0.5f);
-                lp += (PseudoNoise(i) * 0.08f - lp) * 0.015f;
-                d[i] = (sub * 0.10f + fifth * 0.08f + pad * 0.07f + lp * 0.28f * bubbleMod) * swell;
+                float swell = 0.68f + 0.32f * Mathf.Sin(2f * Mathf.PI * t / 8f);
+                float sub = Mathf.Sin(2f * Mathf.PI * 55f * t + 0.35f * Mathf.Sin(2f * Mathf.PI * t / 4f));
+                float detune = Mathf.Sin(2f * Mathf.PI * 82.25f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 82.75f * t) * 0.25f;
+                float pad = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.22f
+                    + Mathf.Sin(2f * Mathf.PI * 165f * t + 0.25f * Mathf.Sin(2f * Mathf.PI * t / 2f)) * 0.14f
+                    + Mathf.Sin(2f * Mathf.PI * 220f * t) * 0.06f * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 8f - 1.1f));
+                float currentMod = 0.45f + 0.55f * Mathf.Sin(2f * Mathf.PI * t / 4f);
+                float n = PseudoNoise(i);
+                lp += (n * 0.10f - lp) * 0.012f;
+                lp2 += (lp - lp2) * 0.04f;
+                d[i] = (sub * 0.11f + detune * 0.09f + pad * 0.08f + lp2 * 0.55f * currentMod) * swell;
             }
+            ApplyLoopCrossfade(d);
             return MakeClip("Ambience_Abyssal", d);
         }
 
-        // Biome 1: Low warm pulsing volcanic rumble (6s seamless loop)
+        // Biome 1: Warm subterranean magma rumble + tectonic pulse + ember crackle (8s seamless loop)
         static AudioClip SynthVolcanicAmbience()
         {
-            const int len = AudioSampleRate * 6;
+            const int len = AudioSampleRate * 8;
             var d = new float[len];
-            float lp = 0f;
+            float lp = 0f, prev = 0f;
             for (int i = 0; i < len; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float pulse = 0.58f + 0.42f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 2f), 1.8f);
-                float rumble = Mathf.Sin(2f * Mathf.PI * 46f * t) * 0.14f + Mathf.Sin(2f * Mathf.PI * 69f * t) * 0.08f;
-                float warmth = Mathf.Sin(2f * Mathf.PI * 92f * t + 0.6f * Mathf.Sin(2f * Mathf.PI * t / 1.5f)) * 0.05f;
-                lp += (PseudoNoise(i) * 0.14f - lp) * 0.012f;
-                d[i] = (rumble + warmth + lp * 0.42f) * pulse;
+                float pulse = 0.62f + 0.38f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 2f), 1.6f);
+                float rumble = Mathf.Sin(2f * Mathf.PI * 44f * t) * 0.14f + Mathf.Sin(2f * Mathf.PI * 66f * t) * 0.09f;
+                float fifth = Mathf.Sin(2f * Mathf.PI * 88f * t + 0.55f * Mathf.Sin(2f * Mathf.PI * t / 2f)) * 0.06f
+                    + Mathf.Sin(2f * Mathf.PI * 132f * t) * 0.03f * (0.5f + 0.5f * Mathf.Cos(2f * Mathf.PI * t / 4f));
+                float noise = PseudoNoise(i);
+                lp += (noise * 0.16f - lp) * 0.010f;
+                float crackleGate = Mathf.Pow(Mathf.Abs(noise), 14f) * (noise - prev) * 0.28f;
+                prev = noise;
+                d[i] = AudioMath.TanhSafe((rumble + fifth + lp * 0.45f) * 1.15f) * pulse + crackleGate;
             }
+            ApplyLoopCrossfade(d);
             return MakeClip("Ambience_Volcanic", d);
         }
 
-        // Biome 2: Gentle resonant harmonic crystal chimes (6s seamless loop)
+        // Biome 2: Airy resonant crystal choir pad + delicate glass-bell shimmer (8s seamless loop)
         static AudioClip SynthCrystalAmbience()
         {
-            const int len = AudioSampleRate * 6;
+            const int len = AudioSampleRate * 8;
             var d = new float[len];
-            float[] notes = { 523.25f, 659.25f, 783.99f, 987.77f, 659.25f, 587.33f };
+            float[] notes = { 523.25f, 659.25f, 783.99f, 987.77f, 659.25f, 587.33f, 739.99f, 523.25f };
             for (int i = 0; i < len; i++)
             {
                 float t = (float)i / AudioSampleRate;
                 int step = Mathf.Min(notes.Length - 1, (int)t);
                 float u = t - step;
                 float f = notes[step];
-                float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(u / 0.06f)) * Mathf.Exp(-u * 2.1f);
-                if (u >= 0.06f) env = Mathf.Exp(-(u - 0.06f) * 2.1f);
-                float chime = (Mathf.Sin(2f * Mathf.PI * f * u) + 0.35f * Mathf.Sin(2f * Mathf.PI * f * 2f * u)) * env * 0.11f;
-                float pad = (Mathf.Sin(2f * Mathf.PI * 261.63f * t) * 0.032f + Mathf.Sin(2f * Mathf.PI * 392f * t) * 0.022f)
-                    * (0.7f + 0.3f * Mathf.Cos(2f * Mathf.PI * t / 6f));
-                d[i] = chime + pad;
+                float env = u < 0.045f ? (u / 0.045f) : Mathf.Exp(-(u - 0.045f) * 1.75f);
+                float chime = (Mathf.Sin(2f * Mathf.PI * f * u) * 0.60f
+                    + Mathf.Sin(2f * Mathf.PI * (f * 2.002f) * u) * 0.26f
+                    + Mathf.Sin(2f * Mathf.PI * (f * 3.005f) * u) * 0.12f) * env * 0.11f;
+                float choir = (Mathf.Sin(2f * Mathf.PI * 261.63f * t) * 0.036f
+                    + Mathf.Sin(2f * Mathf.PI * 262.13f * t) * 0.022f
+                    + Mathf.Sin(2f * Mathf.PI * 392.00f * t) * 0.024f
+                    + Mathf.Sin(2f * Mathf.PI * 493.88f * t) * 0.016f)
+                    * (0.72f + 0.28f * Mathf.Cos(2f * Mathf.PI * t / 8f));
+                d[i] = chime + choir;
             }
+            ApplyLoopCrossfade(d);
             return MakeClip("Ambience_Crystal", d);
         }
 
