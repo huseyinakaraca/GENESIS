@@ -131,6 +131,20 @@ namespace Genesis
             }
         }
 
+        void FlushRunProgressBeforeExit()
+        {
+            if (endStatsRecorded || save == null) return;
+            if (phase != Phase.Battle && phase != Phase.Paused) return;
+            bool hasProgress = kills > 0 || stats.enemiesKilled > 0
+                || merges > 0 || stats.mergesMade > 0
+                || adaptations > 0 || stats.unitsRecycled > 0
+                || (endlessMode && wave > 0);
+            if (!hasProgress) return;
+            RecordEndStats();
+            CheckBattleAchievements(persist: false);
+            Persist();
+        }
+
         Enemy SelectTargetForUnit(Unit u)
         {
             if (u == null || !u.go) return null;

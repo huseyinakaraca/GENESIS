@@ -370,3 +370,19 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 ## Biyom kartlarının sadeleştirilmesi
 - Kampanya ve Sonsuz Mod rekor satırı üç biyom kartından ve Edit Mode prefabından kaldırıldı. Tehdit ve strateji metinlerinin alanı genişletildi. Rekor verileri kayıt sisteminde korunuyor.
 - Play Mode’da Türkçe ve İngilizce, açık ve kilitli kartlar olmak üzere 12 kart görünümü doğrulandı. Başla/Sonsuz Mod kontrolleri, kayıt yeniden okuması ve 15 ekranın 416 bağlantısı geçti. Oyuncu kaydı aynı kaldı.
+
+
+## Bağımsız Denetim Mantık Hataları Düzeltmeleri (`main` dalı, `9c5084c` üzeri)
+Mevcut kayıt şeması, 15 prefab mimarisi ve oyun dengesi korunarak denetimde tespit edilen 4 mantık hatası ayrı yerel commit'lerle düzeltildi *(APK oluşturulmadı, internet veya GitHub push/pull/fetch kullanılmadı)*.
+
+1. **Kusursuz Çekirdek başarımı (`3c7f2f3`) — `GenesisBattle.Progression.cs`:** `IsAchievementConditionMet(4)` ve `AchievementProgress(4)` artık `hp >= maxHp` yerine `phase == Phase.Won && !stats.tookCoreDamage` koşulunu kullanır; hasar alıp iyileşen oyuncu başarımı alamaz.
+2. **Sonsuz Mod başlangıcı (`8870655`) — `GenesisBattle.cs`, `GenesisBattle.Endless.cs`:** `StartBattle(bool isEndless)` aşırı yüklemesiyle `endlessMode` ve kampanya öğretici bastırma (`!isEndless`) `Place(0,0,false)` öncesinde ayarlanır; `StartEndless()` içindeki gereksiz ikinci `ResetBattleStats()` kaldırıldı ve başlangıç Silyum kullanım istatistiği (`stats.speciesUsed[0]`) korundu.
+3. **Sonsuz Mod çıkış/yeniden başlatma rekoru (`7d1670e`) — `GenesisBattle.Endless.cs`, `GenesisBattle.UI.cs`:** Duraklatma ekranındaki `Yeniden başlat` ve `Ana menü` düğmelerinde `SaveEndlessRecordIfActive()` ile ulaşılan dalga/öldürme rekoru ve `Sonsuzluk X/XV` başarımları kaydedilir.
+4. **Yaşam boyu istatistik güvenliği (son commit) — `GenesisBattle.StatsAndTargeting.cs`, `GenesisBattle.UI.cs`:** `FlushRunProgressBeforeExit()` eklendi ve Duraklatma ekranındaki `Yeniden başlat` / `Ana menü` çıkışlarına bağlandı; `endStatsRecorded` koruması sayesinde hiçbir ilerleme kaybolmaz veya çift sayılmaz.
+
+### Doğrulama (`Assets/Genesis/Genesis.unity`, Play Mode, Console 0 hata / 0 uyarı, `SAVE_INTACT=True`)
+- **Düzeltme 1:** `healedAfterDmg=(met:False,prog:0)`, `clean=(met:True,prog:1)`.
+- **Düzeltme 2:** `endless=True`, `lesson=None`, `u0=True`, `sp0Used=True`, `lifeBit=True`, `campEndlessOff=True`.
+- **Düzeltme 3 & 4:** `CaseA_Restart=True (12,3,2,1)`, `CaseB_MainMenu=True (19,4,3,3,ew0=11)`, `CaseC_WinNoDouble=True (29,6,4,4)` (çift sayım yok).
+- **Regresyon:** `ValidateScreensReport` (`15/15`, `416` düğüm), `VerifySaveMigration`, `VerifyProgressionAndDifficulty`, `VerifyEndless`, `VerifyCombat` (`0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`), `VerifyBiomes` (3/3 `Won W8 kills 104 hp 14 boss 0`): **OK**.
+- **Build Settings:** yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
