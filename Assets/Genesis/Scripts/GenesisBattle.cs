@@ -337,10 +337,11 @@ namespace Genesis
             go.AddComponent<StandaloneInputModule>();
 #endif
         }
-        void StartBattle()
+        void StartBattle() => StartBattle(false);
+        void StartBattle(bool isEndless)
         {
             entranceShakeRemaining=0f;UpdateEntranceShake(0f);
-            endlessMode=false;
+            endlessMode=isEndless;
             kills=merges=adaptations=0;rewardText=null;
             ResetAbilities();
             ResetBattleStats();
@@ -354,7 +355,7 @@ namespace Genesis
             dna=startPool; hp=coreHealth+GetUpgradeLevel(0)*2; wave=0; earned=0; selected=mergeFrom=recycleConfirmSlot=-1;
             bossKilled=false;pulseHits=0;
             ResetLessonFlow();
-            lesson=!testing && save.best==0 && PlayerPrefs.GetInt(TutorialKey,0)==0?Lesson.Place:Lesson.None;
+            lesson=!isEndless && !testing && save.best==0 && PlayerPrefs.GetInt(TutorialKey,0)==0?Lesson.Place:Lesson.None;
             shield=StartingShieldBonus();boss=null; buying=-1;noticeUntil=0;fast=false; waveActive=false; nextWaveTimer=firstWaveDelay; phase=Phase.Battle; uiDirty=true;
             ApplyAtmosphereBiome(region);
             ApplyBiomeAmbience(region);

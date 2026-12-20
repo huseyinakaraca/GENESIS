@@ -57,10 +57,7 @@ namespace Genesis
             }
 
             ApplyAtmosphereBiome(region);
-            StartBattle();
-            endlessMode = true;
-            ResetAbilities();
-            ResetBattleStats();
+            StartBattle(true);
             uiDirty = true;
         }
 
