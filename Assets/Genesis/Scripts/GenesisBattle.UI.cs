@@ -195,8 +195,13 @@ namespace Genesis
             Box(content,Vector2.zero,new Vector2(1080,1920),new Color(.018f,.045f,.08f,.86f));
             Label(content,L("Duraklatıldı","Paused"),new Vector2(0,220),new Vector2(950,110),60,white);
             ButtonAt(content,L("Devam et","Resume"),new Vector2(0,70),new Vector2(620,100),()=>{phase=Phase.Battle;uiDirty=true;});
-            ButtonAt(content,L("Yeniden başlat","Restart"),new Vector2(0,-60),new Vector2(620,100),StartBattle);
-            ButtonAt(content,L("Ana menü","Main menu"),new Vector2(0,-190),new Vector2(620,100),()=>{phase=Phase.Menu;uiDirty=true;});
+            ButtonAt(content,L("Yeniden başlat","Restart"),new Vector2(0,-60),new Vector2(620,100),()=>{
+                if(endlessMode){SaveEndlessRecordIfActive();StartEndless(region);}
+                else StartBattle();
+            });
+            ButtonAt(content,L("Ana menü","Main menu"),new Vector2(0,-190),new Vector2(620,100),()=>{
+                SaveEndlessRecordIfActive();endlessMode=false;phase=Phase.Menu;uiDirty=true;
+            });
         }
         void SubPanel(){
             Box(content,Vector2.zero,new Vector2(1080,1920),new Color(.006f,.048f,.086f,.86f));

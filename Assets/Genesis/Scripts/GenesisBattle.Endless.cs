@@ -140,6 +140,14 @@ namespace Genesis
                 save.endlessBestTime = new float[3];
         }
 
+        void SaveEndlessRecordIfActive()
+        {
+            if (!endlessMode || save == null || wave <= 0) return;
+            RecordEndlessResult(region, wave, Mathf.Max(kills, stats.enemiesKilled), stats.battleDuration);
+            CheckBattleAchievements(persist: false);
+            Persist();
+        }
+
         void RecordEndlessResult(int biomeRegion, int reachedWave, int killCount, float elapsedSec)
         {
             if (save == null) return;
