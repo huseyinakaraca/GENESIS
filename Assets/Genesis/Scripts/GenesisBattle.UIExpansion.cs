@@ -379,14 +379,11 @@ namespace Genesis
                     preview.preserveAspect = false;
                 }
 
-                // Header + Best wave
+                // Biome title
                 var bNameTxt = UiText("Name", card.transform, "0" + (i + 1) + "  ·  " + RegionName(i), new Vector2(68f, 126f), new Vector2(560f, 48f), 34, unlocked ? white : new Color(0.62f, 0.70f, 0.76f), TextAnchor.MiddleLeft, unlocked);
                 bNameTxt.resizeTextForBestFit = true;
                 bNameTxt.resizeTextMinSize = 22;
                 bNameTxt.resizeTextMaxSize = 34;
-                int bestW = GetBiomeBestWave(i);
-                int endBest = (save.endlessBestWaves != null && i < save.endlessBestWaves.Length) ? save.endlessBestWaves[i] : 0;
-                UiText("Best", card.transform, L("En iyi: D", "Best: W") + bestW + "   ·   ∞ D" + endBest, new Vector2(118f, 82f), new Vector2(660f, 32f), 22, gold, TextAnchor.MiddleLeft, false);
 
                 // Completed difficulty badges (N / Z / K)
                 for (int d = 0; d < 3; d++)
@@ -400,9 +397,9 @@ namespace Genesis
 
                 if (unlocked)
                 {
-                    var enmTxt = UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 33f), new Vector2(660f, 60f), 24, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
+                    var enmTxt = UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 57f), new Vector2(660f, 66f), 24, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
                     enmTxt.resizeTextForBestFit = true; enmTxt.resizeTextMinSize = 15; enmTxt.resizeTextMaxSize = 24;
-                    var tipTxt = UiText("Hint", card.transform, L("İpucu: ", "Tip: ") + BiomeStrategyHint(i), new Vector2(118f, -30f), new Vector2(660f, 54f), 23, mint, TextAnchor.MiddleLeft, false);
+                    var tipTxt = UiText("Hint", card.transform, L("İpucu: ", "Tip: ") + BiomeStrategyHint(i), new Vector2(118f, -17f), new Vector2(660f, 62f), 23, mint, TextAnchor.MiddleLeft, false);
                     tipTxt.resizeTextForBestFit = true; tipTxt.resizeTextMinSize = 15; tipTxt.resizeTextMaxSize = 23;
 
                     // Campaign play button

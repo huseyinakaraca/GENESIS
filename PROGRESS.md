@@ -366,3 +366,7 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 - Play Mode’da 9:16, 9:19.5 ve 9:20 oranları asimetrik Safe Area ile Türkçe ve İngilizce simüle edildi. 15 ekran için 90 görünüm ve 416 prefab bağlantısı doğrulandı. Oyuncu kaydı aynı kaldı.
 - Android Adaptive Icon için mevcut altın çekirdeğin şeffaf ön planı ve lacivert arka planı altı yoğunlukta ayarlandı. Son APK manifesti doğru simgeyi gösteriyor. Katmanlar, APK imzası, ARM64 ve 16 KB hizalama doğrulandı.
 - Builds/Android/GENESIS-Test-04.apk (41.953.504 bayt) çevrim dışı derlendi. Son derleme 0 hata ve 1 Diagnostics Data sembol uyarısı verdi. Fiziksel cihaz testi bekliyor.
+
+## Biyom kartlarının sadeleştirilmesi
+- Kampanya ve Sonsuz Mod rekor satırı üç biyom kartından ve Edit Mode prefabından kaldırıldı. Tehdit ve strateji metinlerinin alanı genişletildi. Rekor verileri kayıt sisteminde korunuyor.
+- Play Mode’da Türkçe ve İngilizce, açık ve kilitli kartlar olmak üzere 12 kart görünümü doğrulandı. Başla/Sonsuz Mod kontrolleri, kayıt yeniden okuması ve 15 ekranın 416 bağlantısı geçti. Oyuncu kaydı aynı kaldı.
