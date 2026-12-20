@@ -35,10 +35,13 @@ namespace Genesis
         AudioClip[] biomeAmbienceClips;
         AudioClip[] speciesAttackClips;
         AudioClip[] hybridAttackClips;
+        AudioClip[] miniBossEntranceClips;
+        AudioClip[] finalBossEntranceClips;
         AudioClip[] eventSfxClips;
         float[] lastSpeciesSfxAt;
         float[] lastHybridSfxAt;
         float[] lastEventSfxAt;
+        float lastBossEntranceSfxAt = -10f;
         AudioSource sfxSource;
         int currentAmbienceBiome = -1;
         bool upgrade2AudioBuilt;
@@ -83,6 +86,17 @@ namespace Genesis
             hybridAttackClips[3] = SynthHybridAtkBioShield(); // Venom + Guardian
             hybridAttackClips[4] = SynthHybridAtkFrostBomb(); // Vesper + Burst
             hybridAttackClips[5] = SynthHybridAtkLifeSeed();  // Spor + Guardian
+
+            // 3 biome-specific mini-boss & 3 final boss entrance SFX
+            miniBossEntranceClips = new AudioClip[BiomeAmbienceCount];
+            miniBossEntranceClips[0] = SynthMiniBossAbyss();
+            miniBossEntranceClips[1] = SynthMiniBossVolcanic();
+            miniBossEntranceClips[2] = SynthMiniBossCrystal();
+
+            finalBossEntranceClips = new AudioClip[BiomeAmbienceCount];
+            finalBossEntranceClips[0] = SynthFinalBossAbyss();
+            finalBossEntranceClips[1] = SynthFinalBossVolcanic();
+            finalBossEntranceClips[2] = SynthFinalBossCrystal();
 
             // Event SFX bank (total procedural clips: 3 ambience + 6 attack + 15 event = 24, covering all 18 required SFX + Kill)
             eventSfxClips = new AudioClip[EventSfxCount];
@@ -178,6 +192,20 @@ namespace Genesis
 
             var clip = speciesAttackClips[idx];
             if (clip) sfxSource.PlayOneShot(clip, idx == 4 ? 0.24f : 0.19f);
+        }
+
+        public void PlayBossEntranceSfx(int biomeRegion, bool isFinalBoss)
+        {
+            if (testing || save == null || !save.sound) return;
+            if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
+            if (!sfxSource) return;
+            if (visualTime - lastBossEntranceSfxAt < 0.25f) return;
+            lastBossEntranceSfxAt = visualTime;
+
+            int idx = Mathf.Clamp(biomeRegion, 0, BiomeAmbienceCount - 1);
+            var bank = isFinalBoss ? finalBossEntranceClips : miniBossEntranceClips;
+            if (bank == null || idx >= bank.Length || !bank[idx]) return;
+            sfxSource.PlayOneShot(bank[idx], isFinalBoss ? 0.78f : 0.60f);
         }
 
         public void PlaySfx(SfxEvent ev)
@@ -684,6 +712,115 @@ namespace Genesis
                 d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.6f + AudioMath.TanhSafe(Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) * 1.8f) * 0.25f + lp * 0.55f) * env * 0.38f;
             }
             return MakeClip("SFX_FinalBossRoar", d);
+        }
+
+        static AudioClip SynthMiniBossAbyss()
+        {
+            // Deep underwater sonar double-pulse warning
+            int n = (int)(AudioSampleRate * 0.78f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float s1 = t < 0.36f ? Mathf.Sin(2f * Mathf.PI * 196f * t) * Mathf.Min(1f, t * 90f) * Mathf.Exp(-t * 7.5f) : 0f;
+                float t2 = t - 0.32f;
+                float s2 = t2 > 0f ? Mathf.Sin(2f * Mathf.PI * 246.94f * t2) * Mathf.Min(1f, t2 * 90f) * Mathf.Exp(-t2 * 6.5f) : 0f;
+                float sub = Mathf.Sin(2f * Mathf.PI * 65.4f * t) * Mathf.Exp(-t * 2.8f) * 0.35f;
+                d[i] = ((s1 + s2) * 0.55f + sub) * 0.36f;
+            }
+            return MakeClip("SFX_MiniBoss_Abyss", d);
+        }
+
+        static AudioClip SynthMiniBossVolcanic()
+        {
+            // Pressurized magma double-horn warning
+            int n = (int)(AudioSampleRate * 0.76f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float gate = t < 0.28f ? 1f : (t > 0.35f ? 1f : 0f);
+                float f = t < 0.32f ? 146.83f : 174.61f;
+                float env = Mathf.Min(1f, t * 45f) * Mathf.Exp(-t * 2.3f) * gate;
+                lp += (PseudoNoise(i) - lp) * 0.08f;
+                float horn = AudioMath.TanhSafe((Mathf.Sin(2f * Mathf.PI * f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * f * 1.5f * t)) * 1.7f);
+                d[i] = (horn * 0.55f + lp * 0.38f) * env * 0.36f;
+            }
+            return MakeClip("SFX_MiniBoss_Volcanic", d);
+        }
+
+        static AudioClip SynthMiniBossCrystal()
+        {
+            // Resonant crystalline prism-shatter alarm
+            int n = (int)(AudioSampleRate * 0.74f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env1 = t < 0.28f ? Mathf.Min(1f, t * 220f) * Mathf.Exp(-t * 8f) : 0f;
+                float t2 = t - 0.24f;
+                float env2 = t2 > 0f ? Mathf.Min(1f, t2 * 220f) * Mathf.Exp(-t2 * 6f) : 0f;
+                float c1 = (Mathf.Sin(2f * Mathf.PI * 880f * t) + 0.45f * Mathf.Sin(2f * Mathf.PI * 1318.5f * t)) * env1;
+                float c2 = t2 > 0f ? (Mathf.Sin(2f * Mathf.PI * 1046.5f * t2) + 0.5f * Mathf.Sin(2f * Mathf.PI * 1568f * t2)) * env2 : 0f;
+                d[i] = (c1 + c2 * 1.1f) * 0.28f;
+            }
+            return MakeClip("SFX_MiniBoss_Crystal", d);
+        }
+
+        static AudioClip SynthFinalBossAbyss()
+        {
+            // Abyssal Leviathan: massive deep ocean horn + sub plunge
+            int n = (int)(AudioSampleRate * 1.35f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 10f) * Mathf.Exp(-t * 1.65f);
+                float f = Mathf.Lerp(98f, 41.2f, Mathf.Pow(t / 1.35f, 0.7f)) + 3.5f * Mathf.Sin(2f * Mathf.PI * 6f * t);
+                lp += (PseudoNoise(i) - lp) * 0.055f;
+                float horn = AudioMath.TanhSafe((Mathf.Sin(2f * Mathf.PI * f * t) + 0.48f * Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) + 0.24f * Mathf.Sin(2f * Mathf.PI * f * 2f * t)) * 1.9f);
+                d[i] = (horn * 0.65f + lp * 0.45f) * env * 0.42f;
+            }
+            return MakeClip("SFX_Boss_Abyss", d);
+        }
+
+        static AudioClip SynthFinalBossVolcanic()
+        {
+            // Volcanic Titan: seismic magma roar + warm overdrive
+            int n = (int)(AudioSampleRate * 1.30f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float env = Mathf.Min(1f, t * 18f) * Mathf.Exp(-t * 1.75f);
+                float f = Mathf.Lerp(130.8f, 49f, t / 1.30f) + 9f * Mathf.Sin(2f * Mathf.PI * 18f * t);
+                lp += (PseudoNoise(i) - lp) * 0.11f;
+                float roar = AudioMath.TanhSafe((Mathf.Sin(2f * Mathf.PI * f * t) * 0.75f + Mathf.Sin(2f * Mathf.PI * f * 1.498f * t) * 0.42f + lp * 0.85f) * 2.0f);
+                d[i] = roar * env * 0.42f;
+            }
+            return MakeClip("SFX_Boss_Volcanic", d);
+        }
+
+        static AudioClip SynthFinalBossCrystal()
+        {
+            // Crystal Sovereign: resonant harmonic shatter + deep sub boom
+            int n = (int)(AudioSampleRate * 1.35f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float sub = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(110f, 43.65f, Mathf.Pow(t / 1.35f, 0.55f)) * t) * Mathf.Exp(-t * 2.0f) * 0.55f;
+                float glass = (Mathf.Sin(2f * Mathf.PI * 523.25f * t) * 0.30f
+                    + Mathf.Sin(2f * Mathf.PI * 783.99f * t) * 0.28f
+                    + Mathf.Sin(2f * Mathf.PI * 1244.5f * t) * 0.24f
+                    + Mathf.Sin(2f * Mathf.PI * 1864.6f * t) * 0.18f) * Mathf.Exp(-t * 1.9f);
+                float burst = PseudoNoise(i) * 0.22f * Mathf.Exp(-t * 10f);
+                d[i] = (sub + glass + burst) * Mathf.Min(1f, t * 28f) * 0.38f;
+            }
+            return MakeClip("SFX_Boss_Crystal", d);
         }
 
         static AudioClip SynthAbilityBioPulse()

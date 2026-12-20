@@ -419,7 +419,6 @@ namespace Genesis
                 ConfigureMiniBoss(e,mbVar);
                 e.hp=e.max*=DifficultyMiniBossScale();
                 MarkBossDiscovered(1<<(region*2+Mathf.Clamp(e.miniVariant,0,1)));
-                PlaySfx(SfxEvent.MiniBossWarn);
             }else{
                 var customEnemy=EnemyVisualSprite(e);
                 e.art.sprite=customEnemy;
@@ -439,7 +438,7 @@ namespace Genesis
             e.distance=0; e.slowTime=0; e.alive=true; e.go.SetActive(true);
             e.go.transform.position=Route[0]; e.go.transform.localScale=Vector3.one*(e.boss?1.2f:e.miniBoss?1.05f:.68f);
             e.poison=0; e.flash=0; e.revealRemaining=0f; e.art.color=e.tint;
-            if(e.boss){boss=e;PlaySfx(SfxEvent.BossRoar);}
+            if(e.boss){boss=e;}
             if(e.boss || e.miniBoss)BeginBossEntrance(e);
             enemies.Add(e); spawned++;
         }

@@ -700,6 +700,7 @@ namespace Genesis
 
             string warning = finalBoss ? L("BÜYÜK YIRTICI!", "APEX PREDATOR!") : MiniBossName(region, enemy.miniVariant);
             ShowWaveBanner(warning, highlight, finalBoss ? 1.35f : .95f, compact: true);
+            PlayBossEntranceSfx(region, finalBoss);
 
             float amplitude = finalBoss ? finalBossShake : miniBossShake;
             if (entranceShakeRemaining <= 0f || amplitude >= entranceShakeAmplitude)
