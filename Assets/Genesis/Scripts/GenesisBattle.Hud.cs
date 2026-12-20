@@ -175,7 +175,7 @@ namespace Genesis {
             a.GetComponent<TouchValve>().drag=(p,end)=>{
                 int id=DeckSpeciesIndex(slotIndex);
                 ghost.sprite=visuals?visuals.GetTowerTier(id,1):cells[Mathf.Clamp(id,0,cells.Length-1)];ghost.gameObject.SetActive(!end);
-                ghost.rectTransform.anchoredPosition=(p-cam.pixelRect.center)/scaler.scaleFactor;
+                ghost.rectTransform.anchoredPosition=(p-playRect.center)/scaler.scaleFactor;
                 if(!end)return;
                 Vector2 w=cam.ScreenToWorldPoint(p);int slot=-1;
                 for(int k=0;k<Slots.Length;k++)if(Vector2.Distance(w,Slots[k])<.86f)slot=k;

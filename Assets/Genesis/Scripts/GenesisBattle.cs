@@ -250,11 +250,27 @@ namespace Genesis
             EnsureEventSystem(); PrepareRange();PrepareEnhancedRange();BuildUI(); WarmViews(); phase=Phase.Menu; RefreshUI(); uiDirty=false;
         }
         int sw,sh; Rect safe;
+        Rect playRect;
+
         void FitScreen()
         {
             if(sw==Screen.width && sh==Screen.height && safe==Screen.safeArea)return;
             sw=Screen.width;sh=Screen.height;safe=Screen.safeArea;
-            cam.pixelRect=Viewport(safe.width>0?safe:new Rect(0,0,sw,sh)); ResizeUI();
+            ApplyScreenLayout();
+        }
+
+        void ApplyScreenLayout()
+        {
+            if (sw <= 0 || sh <= 0) return;
+            // Render edge to edge. Keep the authored board and all input in the safe frame.
+            playRect = Viewport(safe.width > 0 && safe.height > 0 ? safe : new Rect(0, 0, sw, sh));
+            float pixelsPerUnit = playRect.height / 16f;
+            cam.rect = new Rect(0, 0, 1, 1);
+            cam.orthographicSize = sh / (2f * pixelsPerUnit);
+            Vector2 offset = (new Vector2(sw, sh) * .5f - playRect.center) / pixelsPerUnit;
+            cam.transform.position = new Vector3(offset.x, offset.y, -10f) + entranceCameraOffset;
+            if (drift) FitBackdrop(drift.GetComponent<SpriteRenderer>());
+            ResizeUI();
         }
         static Rect Viewport(Rect area){
             float scale=Mathf.Min(area.width/1080,area.height/1920);
@@ -658,8 +674,8 @@ namespace Genesis
 #else
             if(Input.GetMouseButtonDown(0)) { pressed=true; pos=Input.mousePosition; }
 #endif
-            if(!pressed || panel!="" || pos.y<cam.pixelRect.y+cam.pixelHeight*.216f || pos.y>cam.pixelRect.y+cam.pixelHeight*.85f) return;
-            if(!cam.pixelRect.Contains(pos) || IsAbilityHudPress(pos)) return;
+            if(!pressed || panel!="" || pos.y<playRect.y+playRect.height*.216f || pos.y>playRect.y+playRect.height*.85f) return;
+            if(!playRect.Contains(pos) || IsAbilityHudPress(pos)) return;
             Vector3 p=cam.ScreenToWorldPoint(new Vector3(pos.x,pos.y,10));
             if(targetingAbility>=0){CastAbilityAt(targetingAbility,p);return;}
             for(int i=0;i<Slots.Length;i++) if(Vector2.Distance(p,Slots[i])<.72f) { SelectSlot(i); break; }

@@ -47,7 +47,8 @@ namespace Genesis
         Color waveBannerTint = Color.white;
 
         RectTransform achToastRt;
-        Image achToastBg;
+        CanvasGroup achToastGroup;
+        float achToastGap;
         Text achToastTitle;
         Text achToastSub;
         float achToastTimer;
@@ -972,12 +973,22 @@ namespace Genesis
 
             if (!achToastRt)
             {
-                var bg = UiBox("DynamicAchievementToast", frame, new Vector2(0f, 740f), new Vector2(840f, 108f), new Color(0.18f, 0.34f, 0.24f, 0.97f), false, true);
+                var bg = UiBox("DynamicAchievementToast", frame, Vector2.zero, new Vector2(940f, 76f),
+                    new Color(0.03f, 0.14f, 0.18f, 0.98f), false, true);
                 achToastRt = bg.rectTransform;
-                achToastBg = bg;
-                UiAbilityIconImg("Trophy", bg.transform, 4, new Vector2(-346f, 0f), 62f, gold);
-                achToastTitle = UiText("Title", bg.transform, "", new Vector2(24f, 20f), new Vector2(680f, 38f), 28, gold, TextAnchor.MiddleLeft, true);
-                achToastSub = UiText("Sub", bg.transform, "", new Vector2(24f, -20f), new Vector2(680f, 34f), 24, white, TextAnchor.MiddleLeft, false);
+                achToastGroup = bg.gameObject.AddComponent<CanvasGroup>();
+                achToastGroup.blocksRaycasts = false;
+                UiAbilityIconImg("Trophy", bg.transform, 4, new Vector2(-412f, 0f), 46f, gold);
+                achToastTitle = UiText("Title", bg.transform, "", new Vector2(-206f, 0f), new Vector2(340f, 48f), 24, gold, TextAnchor.MiddleLeft, true);
+                achToastSub = UiText("Sub", bg.transform, "", new Vector2(192f, 0f), new Vector2(436f, 48f), 26, white, TextAnchor.MiddleRight);
+                foreach (var label in new[] { achToastTitle, achToastSub })
+                {
+                    label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    label.verticalOverflow = VerticalWrapMode.Truncate;
+                    label.resizeTextForBestFit = true;
+                    label.resizeTextMinSize = 16;
+                    label.resizeTextMaxSize = label.fontSize;
+                }
                 achToastRt.gameObject.SetActive(false);
             }
         }
@@ -991,8 +1002,48 @@ namespace Genesis
             waveBannerText.color = tint;
             waveBannerDuration = waveBannerTimer = duration;
             compactBossBanner = compact;
+            if (achToastRt) achToastRt.gameObject.SetActive(false);
             waveBannerRt.gameObject.SetActive(true);
             waveBannerRt.SetAsLastSibling();
+        }
+
+        void TickAchievementToast(float dt)
+        {
+            // A wave or boss warning owns the overlay until it finishes.
+            if (waveBannerTimer > 0f || panel != "" || phase == Phase.Paused)
+            {
+                if (achToastRt && achToastRt.gameObject.activeSelf) achToastRt.gameObject.SetActive(false);
+                return;
+            }
+            if (achToastGap > 0f)
+            {
+                achToastGap -= dt;
+                return;
+            }
+            if (achToastTimer <= 0f)
+            {
+                if (achievementToastCount == 0) return;
+                EnsureOverlayWidgets();
+                if (!achToastRt || PopAchievementToast() < 0) return;
+                achToastTitle.text = L("BAŞARIM AÇILDI!", "ACHIEVEMENT UNLOCKED!");
+                achToastSub.text = LastAchievementToastTitle();
+                achToastTimer = AchToastDuration;
+                PlaySfx(SfxEvent.Achievement);
+            }
+
+            achToastTimer -= dt;
+            if (achToastTimer <= 0f)
+            {
+                achToastRt.gameObject.SetActive(false);
+                achToastGap = .3f;
+                return;
+            }
+            float alpha = Mathf.Clamp01(Mathf.Min((AchToastDuration - achToastTimer) / .2f, achToastTimer / .25f));
+            float y = phase == Phase.Battle ? 590f : 910f;
+            achToastRt.anchoredPosition = new Vector2(0f, y + (1f - alpha) * 10f);
+            achToastGroup.alpha = alpha;
+            if (!achToastRt.gameObject.activeSelf) achToastRt.gameObject.SetActive(true);
+            if (achToastRt.GetSiblingIndex() != frame.childCount - 1) achToastRt.SetAsLastSibling();
         }
 
         public void TickUIExpansion(float dt)
@@ -1024,41 +1075,7 @@ namespace Genesis
                 }
             }
 
-            // Achievement Toast Queue
-            if (achToastTimer <= 0f)
-            {
-                int popped = PopAchievementToast();
-                if (popped >= 0)
-                {
-                    EnsureOverlayWidgets();
-                    if (achToastRt)
-                    {
-                        achToastTitle.text = L("BAŞARIM AÇILDI!", "ACHIEVEMENT UNLOCKED!");
-                        achToastSub.text = LastAchievementToastTitle();
-                        achToastTimer = AchToastDuration;
-                        achToastRt.gameObject.SetActive(true);
-                        achToastRt.SetAsLastSibling();
-                        PlaySfx(SfxEvent.Achievement);
-                    }
-                }
-            }
-            else if (achToastRt)
-            {
-                achToastTimer -= Time.unscaledDeltaTime;
-                if (achToastTimer <= 0f)
-                {
-                    achToastRt.gameObject.SetActive(false);
-                }
-                else
-                {
-                    float e = AchToastDuration - achToastTimer;
-                    float targetY = (phase == Phase.Won || phase == Phase.Lost) ? 892f : 740f;
-                    float slide = e < 0.28f ? Mathf.Lerp(targetY + 180f, targetY, e / 0.28f)
-                        : achToastTimer < 0.35f ? Mathf.Lerp(targetY + 180f, targetY, achToastTimer / 0.35f)
-                        : targetY;
-                    achToastRt.anchoredPosition = new Vector2(0f, slide);
-                }
-            }
+            TickAchievementToast(Time.unscaledDeltaTime);
 
             // Personal record celebration pulse on Results screen
             if (endRecordBadgeRt && (phase == Phase.Won || phase == Phase.Lost))

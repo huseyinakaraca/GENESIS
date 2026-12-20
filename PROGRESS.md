@@ -336,3 +336,10 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 - Yerel çıktı `Builds/Android/GENESIS-Test.apk` (41.576.386 bayt). Paket `com.DefaultCompany.GENESIS`, sürüm 1.0 (1), minimum API 26, hedef API 36. Manifest dikey, tek ABI arm64-v8a, libil2cpp.so mevcut. apksigner v2 imzası ve zipalign -P 16 kontrolü geçti. APK ve .utmp derleme ara dosyaları yerel tutuldu.
 - Android hedefli Editor Play Mode testlerinde 15/15 ekran, 416 düğüm, 4/4 ekran oranı, VerifyCombat, VerifyBiomes ve VerifyAbilities geçti. Kayıt aynı kaldı. Application.targetFrameRate 60 olarak okundu. Fiziksel cihazda kurulum ve FPS ölçümü bekliyor.
 - Unity, Diagnostics Data çökme raporları için hata ayıklama sembollerini önerdi. Derleme sonrasında UnityEditor.ProjectBrowser.SearchAreaBar içinde NullReferenceException kaydedildi. Geçici Editor derleme betiği kaldırıldı.
+
+## Android fiziksel test geri bildirimi — ikinci APK
+- Kamera tüm ekranı çiziyor. Biyom arka planı asimetrik güvenli alanları da kaplayacak şekilde ölçekleniyor. HUD, dokunma, sürükleme ve DNA uçuş hedefi aynı güvenli 9:16 oyun alanını kullanıyor.
+- Mevcut başarım kuyruğu tek bir bildirim alanını kullanıyor. Dalga ve boss uyarıları sırasında görünürlük ve sayaç duruyor. Bildirimler arasında 0,3 saniye boşluk var.
+- Ana menüde örnek ve en iyi dalga metinleri her açılışta kayıttan yazılıyor. İzole Play Mode zafer testinde sonuç ekranındaki menü düğmesi üzerinden 19 → 44 örnek ve 3 → 8 dalga Türkçe ve İngilizce doğrulandı. Oyuncunun kaydı değişmedi.
+- Play Mode testleri geçti. Üç bildirimde sıra, boşluk ve uyarı sonrası devam, dört sanal ekran boyutunda asimetrik güvenli alan, üç biyomda 40 hareket örneğinde köşe kapsamı, 15 ekran bağı, dört oran, savaş, biyom ve yetenek testleri doğrulandı.
+- Builds/Android/GENESIS-Test-02.apk (41.576.638 bayt), ARM64 IL2CPP, dikey. Derleme 0 hata, 1 Diagnostics Data sembol uyarısı. Önceki APK ile imza eşleşti, 16 KB hizalama geçti. İkinci APK için fiziksel cihaz testi bekliyor.

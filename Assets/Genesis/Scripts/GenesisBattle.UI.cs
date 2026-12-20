@@ -26,7 +26,7 @@ namespace Genesis
             frame=Rect("Portrait frame",go.transform,Vector2.zero,new Vector2(1080,1920));
             ResizeUI();
         }
-        void ResizeUI(){ if(!scaler)return;scaler.scaleFactor=cam.pixelRect.width/1080;frame.anchoredPosition=(cam.pixelRect.center-new Vector2(Screen.width,Screen.height)*.5f)/scaler.scaleFactor; }
+        void ResizeUI(){ if(!scaler)return;scaler.scaleFactor=playRect.width/1080;frame.anchoredPosition=(playRect.center-new Vector2(sw,sh)*.5f)/scaler.scaleFactor; }
         RectTransform Rect(string name,Transform parent,Vector2 pos,Vector2 size)
         {
             if(binding!=null){

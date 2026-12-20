@@ -536,7 +536,7 @@ namespace Genesis
         {
             if (cam)
             {
-                Rect pr = cam.pixelRect;
+                Rect pr = playRect;
                 if (pr.width > 10f && pr.height > 10f)
                 {
                     Vector3 sp = new Vector3(pr.x + pr.width * 0.14f, pr.y + pr.height * 0.935f, Mathf.Abs(cam.transform.position.z));

@@ -34,7 +34,12 @@ namespace Genesis {
         L("Menzil +0,4   /   Zırhlıların canı +%30","Range +0.4   /   Armored health +30%");
     void FitBackdrop(SpriteRenderer bg){
         var size=bg.sprite.bounds.size;
-        drift.localScale=Vector3.one*(1.08f*Mathf.Max(9/size.x,16/size.y));
+        // Include asymmetric cutouts on either edge and leave room for parallax.
+        float width = 2f * Mathf.Max(playRect.center.x, sw - playRect.center.x);
+        float height = 2f * Mathf.Max(playRect.center.y, sh - playRect.center.y);
+        float cover = Mathf.Max(width / size.x, height / size.y) * 16f / playRect.height;
+        driftBaseScale = Vector3.one * (1.08f * cover);
+        drift.localScale = driftBaseScale;
     }
     void ApplyBackdrop(SpriteRenderer bg){
         var art=Landscape(region);
