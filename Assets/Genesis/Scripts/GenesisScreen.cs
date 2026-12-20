@@ -138,6 +138,8 @@ namespace Genesis
             }
         }
 
+        internal bool IsEssentialRuntimeChild(Transform child) => child == layout || child == hudTemplates;
+
         public RectTransform layout;
         public Image background, nucleus;
         public GenesisChannel channel;
@@ -160,6 +162,7 @@ namespace Genesis
         public Sprite abyssBackground, volcanicBackground, crystalBackground;
         public Sprite miraArt, lumenArt, asterArt;
         GenesisScreen binding;
+        GenesisScreen activeScreenRoot, cachedBattleRoot;
         int cursor;
         RectTransform cachedBattle;
         bool hudEnglish;
@@ -172,7 +175,9 @@ namespace Genesis
             if(!battleView)return;
             phase=Phase.Battle;
             RefreshUI();
-            cachedBattle.gameObject.SetActive(false);
+            if(cachedBattleRoot)cachedBattleRoot.gameObject.SetActive(false);
+            else if(cachedBattle)cachedBattle.gameObject.SetActive(false);
+            activeScreenRoot=null;
             content=null;binding=null;
             phase=Phase.Menu;
         }
@@ -185,14 +190,20 @@ namespace Genesis
                 SyncBattle();
                 return false;
             }
-            bool hadContent=content!=null;
-            if(content){
+            bool hadContent=content!=null || activeScreenRoot!=null;
+            if(activeScreenRoot){
+                activeScreenRoot.gameObject.SetActive(false);
+                if(activeScreenRoot!=cachedBattleRoot)Destroy(activeScreenRoot.gameObject);
+                activeScreenRoot=null;
+            }else if(content){
                 content.gameObject.SetActive(false);
                 if(content!=cachedBattle)Destroy(content.gameObject);
             }
             if(hadContent && !testing && !fight && phase!=Phase.Won && phase!=Phase.Lost)
                 PlaySfx(SfxEvent.MenuTransition);
-            if(cachedBattle && hudEnglish!=save.english){
+            if(cachedBattleRoot && hudEnglish!=save.english){
+                Destroy(cachedBattleRoot.gameObject);cachedBattleRoot=null;cachedBattle=null;hudDesign=null;
+            }else if(cachedBattle && hudEnglish!=save.english){
                 Destroy(cachedBattle.gameObject);cachedBattle=null;
             }
             hero=null;binding=null;cursor=0;
@@ -207,13 +218,16 @@ namespace Genesis
             bg.color=source && source.background?source.background.color:Color.white;
             if(fight)ApplyBackdrop(bg);
             else FitBackdrop(bg);
-            if(fight && cachedBattle){
+            if(fight && cachedBattle && cachedBattleRoot){
                 ApplyBoardDesign(hudDesign, bg);
+                cachedBattleRoot.gameObject.SetActive(true);
+                activeScreenRoot=cachedBattleRoot;
                 content=cachedBattle;content.gameObject.SetActive(true);
                 fade=content.GetComponent<CanvasGroup>();Change();SyncBattle();return false;
             }
             if(source){
                 binding=Instantiate(source,frame,false);
+                activeScreenRoot=binding;
                 binding.ReadDesign();
                 if (fight)
                 {
@@ -224,7 +238,7 @@ namespace Genesis
             }else content=Rect("Screen",frame,Vector2.zero,new Vector2(1080,1920));
             fade=GetOrAdd<CanvasGroup>(content.gameObject);
             fade.alpha=1;
-            if(fight){cachedBattle=content;hudEnglish=save.english;}
+            if(fight){cachedBattle=content;cachedBattleRoot=binding;hudEnglish=save.english;}
             Change();
             return true;
         }

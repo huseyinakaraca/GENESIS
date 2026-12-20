@@ -30,12 +30,20 @@ namespace Genesis
             if (next && next != battleView)
             {
                 battleView = next;
-                if (cachedBattle)
+                if (cachedBattleRoot)
+                {
+                    if (activeScreenRoot == cachedBattleRoot) activeScreenRoot = null;
+                    if (content == cachedBattle) { content = null; fade = null; }
+                    cachedBattleRoot.gameObject.SetActive(false);
+                    Destroy(cachedBattleRoot.gameObject);
+                }
+                else if (cachedBattle)
                 {
                     if (content == cachedBattle) { content = null; fade = null; }
                     cachedBattle.gameObject.SetActive(false);
                     Destroy(cachedBattle.gameObject);
                 }
+                cachedBattleRoot = null;
                 cachedBattle = null;
 
                 if (next.sockets != null && next.sockets.Length == Slots.Length)

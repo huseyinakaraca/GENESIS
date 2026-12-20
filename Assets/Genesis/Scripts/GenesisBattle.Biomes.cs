@@ -78,11 +78,15 @@ namespace Genesis {
         var next=Board(index);
         if(next!=battleView){
             battleView=next;
-            if(cachedBattle){
+            if(cachedBattleRoot){
+                if(activeScreenRoot==cachedBattleRoot)activeScreenRoot=null;
+                if(content==cachedBattle){content=null;fade=null;}
+                cachedBattleRoot.gameObject.SetActive(false);Destroy(cachedBattleRoot.gameObject);
+            }else if(cachedBattle){
                 if(content==cachedBattle){content=null;fade=null;}
                 cachedBattle.gameObject.SetActive(false);Destroy(cachedBattle.gameObject);
             }
-            cachedBattle=null;
+            cachedBattleRoot=null;cachedBattle=null;
             for(int i=0;i<Slots.Length;i++){
                 Slots[i]=next.sockets[i].anchoredPosition/120;
                 var p=Slots[i];
