@@ -28,13 +28,16 @@ namespace Genesis
 
         const int AudioSampleRate = 22050;
         const int SpeciesSfxCount = 6;
+        const int HybridSfxCount = 6;
         const int BiomeAmbienceCount = 3;
         const int EventSfxCount = 18;
 
         AudioClip[] biomeAmbienceClips;
         AudioClip[] speciesAttackClips;
+        AudioClip[] hybridAttackClips;
         AudioClip[] eventSfxClips;
         float[] lastSpeciesSfxAt;
+        float[] lastHybridSfxAt;
         float[] lastEventSfxAt;
         AudioSource sfxSource;
         int currentAmbienceBiome = -1;
@@ -52,8 +55,10 @@ namespace Genesis
             }
 
             lastSpeciesSfxAt = new float[SpeciesSfxCount];
+            lastHybridSfxAt = new float[HybridSfxCount];
             lastEventSfxAt = new float[EventSfxCount];
             for (int i = 0; i < lastSpeciesSfxAt.Length; i++) lastSpeciesSfxAt[i] = -10f;
+            for (int i = 0; i < lastHybridSfxAt.Length; i++) lastHybridSfxAt[i] = -10f;
             for (int i = 0; i < lastEventSfxAt.Length; i++) lastEventSfxAt[i] = -10f;
 
             biomeAmbienceClips = new AudioClip[BiomeAmbienceCount];
@@ -69,6 +74,15 @@ namespace Genesis
             speciesAttackClips[3] = SynthAttackVenom();     // Venom
             speciesAttackClips[4] = SynthAttackBurst();     // Burst
             speciesAttackClips[5] = SynthAttackGuardian();  // Guardian
+
+            // 6 unique hybrid attack tones
+            hybridAttackClips = new AudioClip[HybridSfxCount];
+            hybridAttackClips[0] = SynthHybridAtkMira();      // Spor + Vesper
+            hybridAttackClips[1] = SynthHybridAtkLumen();     // Silyum + Vesper
+            hybridAttackClips[2] = SynthHybridAtkAster();     // Silyum + Spor
+            hybridAttackClips[3] = SynthHybridAtkBioShield(); // Venom + Guardian
+            hybridAttackClips[4] = SynthHybridAtkFrostBomb(); // Vesper + Burst
+            hybridAttackClips[5] = SynthHybridAtkLifeSeed();  // Spor + Guardian
 
             // Event SFX bank (total procedural clips: 3 ambience + 6 attack + 15 event = 24, covering all 18 required SFX + Kill)
             eventSfxClips = new AudioClip[EventSfxCount];
@@ -132,6 +146,24 @@ namespace Genesis
             {
                 if (!ambience.isPlaying && ambience.clip) ambience.Play();
             }
+        }
+
+        public void PlayUnitAttackSfx(int speciesType, int hybridId)
+        {
+            if (hybridId < 0 || hybridId >= HybridSfxCount)
+            {
+                PlayAttackSfx(speciesType);
+                return;
+            }
+            if (testing || save == null || !save.sound) return;
+            if (!upgrade2AudioBuilt) BuildUpgrade2Audio();
+            if (!sfxSource || hybridAttackClips == null) return;
+
+            if (visualTime - lastHybridSfxAt[hybridId] < 0.085f) return;
+            lastHybridSfxAt[hybridId] = visualTime;
+
+            var clip = hybridAttackClips[hybridId];
+            if (clip) sfxSource.PlayOneShot(clip, hybridId == 4 ? 0.25f : 0.21f);
         }
 
         public void PlayAttackSfx(int speciesType)
@@ -398,6 +430,112 @@ namespace Genesis
                 d[i] = chord * env * 0.24f;
             }
             return MakeClip("SFX_Atk_Guardian", d);
+        }
+
+        static AudioClip SynthHybridAtkMira()
+        {
+            // Mira (Spor + Vesper): organic spore pop blooming into frosty crystal shimmer
+            int n = (int)(AudioSampleRate * 0.20f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float popF = Mathf.Lerp(210f, 120f, Mathf.Clamp01(t / 0.09f));
+                float pop = Mathf.Sin(2f * Mathf.PI * popF * t) * Mathf.Min(1f, t * 240f) * Mathf.Exp(-t * 28f) * 0.55f;
+                float frost = (Mathf.Sin(2f * Mathf.PI * 1174.7f * t) * 0.42f + Mathf.Sin(2f * Mathf.PI * 1760f * t) * 0.28f)
+                    * Mathf.Clamp01((t - 0.02f) * 40f) * Mathf.Exp(-t * 14f);
+                d[i] = (pop + frost) * 0.26f;
+            }
+            return MakeClip("SFX_Hyb_Mira", d);
+        }
+
+        static AudioClip SynthHybridAtkLumen()
+        {
+            // Lümen (Silyum + Vesper): crisp electric arc snap + cold bell resonance
+            int n = (int)(AudioSampleRate * 0.19f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = Mathf.Lerp(1720f, 680f, Mathf.Pow(t / 0.19f, 0.42f));
+                float arc = Mathf.Sin(2f * Mathf.PI * f * t) * Mathf.Min(1f, t * 380f) * Mathf.Exp(-t * 36f) * 0.58f;
+                float bell = (Mathf.Sin(2f * Mathf.PI * 1396.9f * t) * 0.40f + Mathf.Sin(2f * Mathf.PI * 2093f * t) * 0.26f)
+                    * Mathf.Min(1f, t * 180f) * Mathf.Exp(-t * 14f);
+                d[i] = (arc + bell) * 0.23f;
+            }
+            return MakeClip("SFX_Hyb_Lumen", d);
+        }
+
+        static AudioClip SynthHybridAtkAster()
+        {
+            // Aster (Silyum + Spor): warm spore burst + crackling plasma arc
+            int n = (int)(AudioSampleRate * 0.18f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float thump = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(320f, 115f, t / 0.18f) * t) * Mathf.Exp(-t * 20f) * 0.56f;
+                float arcF = Mathf.Lerp(1480f, 460f, t / 0.18f);
+                lp += (PseudoNoise(i) - lp) * 0.24f;
+                float zap = (Mathf.Sin(2f * Mathf.PI * arcF * t) * 0.36f + lp * 0.32f) * Mathf.Exp(-t * 30f);
+                d[i] = AudioMath.TanhSafe((thump + zap) * 1.3f) * Mathf.Min(1f, t * 320f) * 0.26f;
+            }
+            return MakeClip("SFX_Hyb_Aster", d);
+        }
+
+        static AudioClip SynthHybridAtkBioShield()
+        {
+            // BioShield (Venom + Guardian): harmonic barrier pulse layered with subtle acid sizzle
+            int n = (int)(AudioSampleRate * 0.24f);
+            var d = new float[n];
+            float lp = 0f, prevLp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float bell = (Mathf.Sin(2f * Mathf.PI * 293.66f * t) * 0.45f + Mathf.Sin(2f * Mathf.PI * 440f * t) * 0.32f)
+                    * Mathf.Min(1f, t * 55f) * Mathf.Exp(-t * 11f);
+                lp += (PseudoNoise(i) - lp) * 0.24f;
+                float sizzle = (lp - prevLp) * 1.1f * Mathf.Exp(-t * 22f);
+                prevLp = lp;
+                d[i] = (bell + sizzle * 0.32f) * 0.26f;
+            }
+            return MakeClip("SFX_Hyb_BioShield", d);
+        }
+
+        static AudioClip SynthHybridAtkFrostBomb()
+        {
+            // FrostBomb (Vesper + Burst): heavy sub-bass detonation + shattering ice-glass shards
+            int n = (int)(AudioSampleRate * 0.26f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float subF = Mathf.Lerp(175f, 46f, Mathf.Pow(t / 0.26f, 0.45f));
+                float boom = Mathf.Sin(2f * Mathf.PI * subF * t) * Mathf.Min(1f, t * 340f) * Mathf.Exp(-t * 13f) * 0.72f;
+                float shards = (Mathf.Sin(2f * Mathf.PI * 1661f * t) * 0.28f + Mathf.Sin(2f * Mathf.PI * 2489f * t) * 0.22f
+                    + PseudoNoise(i) * 0.22f * Mathf.Exp(-t * 32f)) * Mathf.Exp(-t * 16f);
+                d[i] = AudioMath.TanhSafe((boom + shards) * 1.3f) * 0.30f;
+            }
+            return MakeClip("SFX_Hyb_FrostBomb", d);
+        }
+
+        static AudioClip SynthHybridAtkLifeSeed()
+        {
+            // LifeSeed (Spor + Guardian): lush ascending organic fifth-chord bloom
+            int n = (int)(AudioSampleRate * 0.26f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = Mathf.Lerp(261.63f, 392f, Mathf.Clamp01(t / 0.14f));
+                float swell = Mathf.Min(1f, t * 38f) * Mathf.Exp(-t * 9.5f);
+                float chord = Mathf.Sin(2f * Mathf.PI * f * t) * 0.48f
+                    + Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) * 0.34f
+                    + Mathf.Sin(2f * Mathf.PI * 783.99f * t) * 0.18f * Mathf.Clamp01(t * 12f);
+                d[i] = chord * swell * 0.25f;
+            }
+            return MakeClip("SFX_Hyb_LifeSeed", d);
         }
 
         static AudioClip SynthUiClick()
