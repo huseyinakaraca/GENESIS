@@ -387,7 +387,7 @@ namespace Genesis
                 var sym=Art("Symbiont",symSprite,Vector2.zero,2,b.go.transform);sym.transform.localPosition=new Vector3(.26f,.12f,0);sym.transform.localScale=Vector3.one*.62f;if(MixedArt(newHybrid))sym.SetActive(false);
                 PlaySfx(SfxEvent.Fusion);
             }else Tone(2);
-            PlayMergeVfx(Slots[target],species[b.type].accent,becameHybrid,b.tier);
+            PlayMergeVfx(Slots[target],species[b.type].accent,becameHybrid,b.tier,Slots[mergeFrom],species[a.type].accent);
             if(lesson!=Lesson.None && rosterLessonStep==2)AdvanceLessonStep(3);
             b.bloom=1;ReleaseUnit(a); units[mergeFrom]=null; mergeFrom=-1; recycleConfirmSlot=-1; selected=target;
             UpdateUnit(b); CheckBattleAchievements(); Sound(); uiDirty=true;

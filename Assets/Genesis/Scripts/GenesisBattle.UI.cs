@@ -193,7 +193,7 @@ namespace Genesis
                 var u=units[selected];
                 Title(u.gene>=0?Gene(u.gene):dna<evolutionCost?L("Yetersiz DNA","Insufficient DNA"):L("Seçim bu savaş boyunca kalır","Lasts for this battle"),-473,32,gold);
                 var evolve=ActionKey(L("Evrim","Evolve")+"  ·  "+evolutionCost+" DNA",3,0,-622,776,149,()=>{
-                    adaptations++;dna-=evolutionCost;stats.dnaSpent+=evolutionCost;ApplyGene(u,branch);PlayMutationVfx(Slots[selected]);PlaySfx(SfxEvent.Evolve);Tone(2);branch=-1;panel="";CheckBattleAchievements();uiDirty=true;
+                    adaptations++;dna-=evolutionCost;stats.dnaSpent+=evolutionCost;ApplyGene(u,branch);PlayMutationVfx(Slots[selected],branch);PlaySfx(SfxEvent.Evolve);Tone(2);branch=-1;panel="";CheckBattleAchievements();uiDirty=true;
                 },true);
                 evolve.gameObject.SetActive(u.gene<0 && dna>=evolutionCost && branch>=0);
             }else{

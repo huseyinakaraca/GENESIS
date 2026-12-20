@@ -323,33 +323,133 @@ namespace Genesis
             }
         }
 
-        void PlayMergeVfx(Vector2 p, Color c, bool isHybrid, int newTier)
+        [Header("Merge & evolution VFX")]
+        [SerializeField, Range(0.6f, 1.8f)] float mergeVfxScale = 1.15f;
+        [SerializeField, Range(0.6f, 2f)] float hybridVfxScale = 1.30f;
+        [SerializeField, Range(0.6f, 1.8f)] float evolutionVfxScale = 1.20f;
+        [SerializeField, Range(0.10f, 0.45f)] float mergeTrailDuration = 0.22f;
+
+        void PlayMergeVfx(Vector2 p, Color c, bool isHybrid, int newTier, Vector2? fromPos = null, Color? secondColor = null)
         {
-            if (!visuals) { Flourish(p, c, false); Burst(p, c, 1.8f); return; }
-            if (isHybrid && visuals.vfxFusion)
+            Color c2 = secondColor ?? Color.Lerp(c, Color.white, 0.4f);
+            float scale = isHybrid ? hybridVfxScale : mergeVfxScale;
+
+            // Source -> Target convergence trails (makes merges visibly connect the two cells)
+            if (fromPos.HasValue && Vector2.Distance(fromPos.Value, p) > 0.08f && free.Count > 2)
             {
-                SpawnVfx(visuals.vfxFusion, p, Color.white, 0.5f, 2.75f, 0.72f, 180f, true);
-                SpawnVfx(visuals.vfxEvolution ? visuals.vfxEvolution : visuals.vfxSpawn, p, new Color(0.6f, 0.95f, 1f, 0.9f), 0.4f, 2.1f, 0.58f, -140f, true);
+                int streams = isHybrid ? 4 : 2;
+                int avail = Mathf.Min(streams, Mathf.Max(0, free.Count - 2));
+                for (int i = 0; i < avail; i++)
+                {
+                    Color tc = (isHybrid && (i & 1) == 1) ? c2 : c;
+                    tc.a = 0.92f;
+                    var trail = Rent(fromPos.Value, tc, isHybrid ? 0.34f : 0.26f, true, mergeTrailDuration + (i / 2) * 0.06f);
+                    trail.to = p;
+                    trail.bend = (i % 2 == 0 ? 1f : -1f) * (isHybrid ? 0.48f : 0.26f);
+                    trail.startScale = isHybrid ? 0.36f : 0.28f;
+                    trail.endScale = 0.14f;
+                    if (vfxAddMat) trail.art.sharedMaterial = vfxAddMat;
+                }
+            }
+
+            if (!visuals) { Flourish(p, c, false); Burst(p, c, 1.8f * scale); return; }
+
+            if (isHybrid)
+            {
+                if (visuals.vfxFusion)
+                    SpawnVfx(visuals.vfxFusion, p, Color.white, 0.45f * scale, 2.70f * scale, 0.72f, 185f, true);
+                if (visuals.vfxEvolution ? visuals.vfxEvolution : visuals.vfxSpawn)
+                    SpawnVfx(visuals.vfxEvolution ? visuals.vfxEvolution : visuals.vfxSpawn, p, Color.Lerp(c, c2, 0.5f), 0.38f * scale, 2.25f * scale, 0.62f, -150f, true, 0.04f);
+
+                // Dual-color orbiting hybrid sparks
+                int sparks = Mathf.Min(6, Mathf.Max(0, free.Count - 1));
+                for (int i = 0; i < sparks; i++)
+                {
+                    float a = i * (Mathf.PI * 2f / Mathf.Max(1, sparks));
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    Color sc = (i & 1) == 0 ? c : c2;
+                    sc.a = 0.95f;
+                    var orb = Rent(p + dir * 0.2f, sc, 0.26f * scale, true, 0.52f);
+                    orb.to = p + dir * (1.45f * scale);
+                    orb.bend = 0.36f;
+                    orb.startScale = 0.28f * scale;
+                    orb.endScale = 0.05f;
+                    if (vfxAddMat) orb.art.sharedMaterial = vfxAddMat;
+                }
+
+                if (entranceShakeRemaining <= 0f || 0.022f >= entranceShakeAmplitude)
+                {
+                    entranceShakeDuration = entranceShakeRemaining = 0.22f;
+                    entranceShakeAmplitude = 0.022f;
+                }
             }
             else if (newTier >= 5 && visuals.vfxApexEvolution)
             {
-                SpawnVfx(visuals.vfxApexEvolution, p, new Color(1f, 0.88f, 0.45f, 1f), 0.45f, 3.0f, 0.82f, 65f, true);
-                SpawnVfx(visuals.vfxBurst ? visuals.vfxBurst : visuals.vfxEvolution, p, gold, 0.3f, 2.2f, 0.55f, -90f, true);
+                SpawnVfx(visuals.vfxApexEvolution, p, new Color(1f, 0.88f, 0.45f, 1f), 0.42f * scale, 2.95f * scale, 0.82f, 70f, true);
+                SpawnVfx(visuals.vfxBurst ? visuals.vfxBurst : visuals.vfxEvolution, p, gold, 0.30f * scale, 2.20f * scale, 0.56f, -95f, true, 0.05f);
+                int petals = Mathf.Min(5, Mathf.Max(0, free.Count - 1));
+                for (int i = 0; i < petals; i++)
+                {
+                    float a = i * (Mathf.PI * 2f / Mathf.Max(1, petals));
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    var pt = Rent(p + dir * 0.14f, Color.Lerp(c, gold, 0.55f), 0.28f * scale, true, 0.54f);
+                    pt.to = p + dir * (1.35f * scale);
+                    pt.bend = 0.16f;
+                    pt.startScale = 0.28f * scale;
+                    pt.endScale = 0.04f;
+                    if (vfxAddMat) pt.art.sharedMaterial = vfxAddMat;
+                }
             }
-            else if (visuals.vfxEvolution)
+            else
             {
-                SpawnVfx(visuals.vfxEvolution, p, new Color(0.75f, 1f, 0.78f, 0.95f), 0.4f, 2.2f, 0.60f, 95f, true);
+                if (visuals.vfxEvolution)
+                    SpawnVfx(visuals.vfxEvolution, p, Color.Lerp(new Color(0.75f, 1f, 0.78f, 0.95f), c, 0.45f), 0.36f * scale, 2.15f * scale, 0.58f, 95f, true);
+                int petals = Mathf.Min(5, Mathf.Max(0, free.Count - 1));
+                for (int i = 0; i < petals; i++)
+                {
+                    float a = i * (Mathf.PI * 2f / Mathf.Max(1, petals)) + 0.3f;
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    var pt = Rent(p + dir * 0.12f, new Color(c.r, c.g, c.b, 0.92f), 0.22f * scale, true, 0.42f);
+                    pt.to = p + dir * (1.05f * scale);
+                    pt.bend = 0.12f;
+                    pt.startScale = 0.24f * scale;
+                    pt.endScale = 0.04f;
+                    if (vfxAddMat) pt.art.sharedMaterial = vfxAddMat;
+                }
             }
             Flourish(p, c, false);
         }
 
-        void PlayMutationVfx(Vector2 p)
+        void PlayMutationVfx(Vector2 p, int geneBranch = -1)
         {
+            Color branchCol = geneBranch >= 0 ? Color.HSVToRGB(0.135f * geneBranch + 0.08f, 0.78f, 1f) : gold;
+            float s = evolutionVfxScale;
             if (visuals && visuals.vfxMutation)
-                SpawnVfx(visuals.vfxMutation, p, Color.white, 0.45f, 2.55f, 0.68f, 130f, true);
+                SpawnVfx(visuals.vfxMutation, p, Color.Lerp(branchCol, Color.white, 0.32f), 0.42f * s, 2.55f * s, 0.70f, 138f, true);
             if (visuals && visuals.vfxApexEvolution)
-                SpawnVfx(visuals.vfxApexEvolution, p, new Color(1f, 0.86f, 0.42f, 0.88f), 0.35f, 2.25f, 0.75f, -45f, true);
-            Flourish(p, gold, true);
+                SpawnVfx(visuals.vfxApexEvolution, p, new Color(branchCol.r, branchCol.g, branchCol.b, 0.88f), 0.32f * s, 2.25f * s, 0.76f, -55f, true, 0.08f);
+
+            // Staggered inward-converging then outward-blooming DNA motes (distinct from Merge/Fusion)
+            int motes = Mathf.Min(6, Mathf.Max(0, free.Count - 1));
+            for (int i = 0; i < motes; i++)
+            {
+                float a = i * (Mathf.PI * 2f / Mathf.Max(1, motes));
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                bool inward = i < 3;
+                Vector2 from = inward ? p + dir * (1.15f * s) : p + dir * 0.16f;
+                Vector2 to = inward ? p + dir * 0.12f : p + dir * (1.35f * s);
+                Color mc = i % 2 == 0 ? branchCol : Color.Lerp(branchCol, gold, 0.45f);
+                mc.a = 0.94f;
+                var m = Rent(from, mc, 0.24f * s, true, inward ? 0.28f : 0.46f);
+                m.to = to;
+                m.bend = inward ? 0.28f : -0.22f;
+                m.delay = inward ? 0f : 0.22f;
+                m.art.enabled = m.delay <= 0f;
+                m.startScale = 0.24f * s;
+                m.endScale = 0.05f;
+                if (vfxAddMat) m.art.sharedMaterial = vfxAddMat;
+            }
+            Flourish(p, branchCol, true);
         }
 
         [Header("Death fragmentation VFX")]
