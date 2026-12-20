@@ -214,6 +214,85 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &406520055671559684
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5280352298836208555}
+  - component: {fileID: 5868876767973514319}
+  - component: {fileID: 2020815613719134401}
+  m_Layer: 0
+  m_Name: Lbl
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5280352298836208555
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406520055671559684}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6743177356381874504}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 14, y: 0}
+  m_SizeDelta: {x: 440, y: 44}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &5868876767973514319
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406520055671559684}
+  m_CullTransparentMesh: 1
+--- !u!114 &2020815613719134401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 406520055671559684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 24
+    m_FontStyle: 1
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 4
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 1
+    m_LineSpacing: 1.1
+  m_Text: "YEN\u0130 K\u0130\u015E\u0130SEL REKOR!"
 --- !u!1 &555258492964154602
 GameObject:
   m_ObjectHideFlags: 0
@@ -1584,6 +1663,7 @@ RectTransform:
   - {fileID: 4343840329184110808}
   - {fileID: 192476172156773121}
   - {fileID: 8465155569665332949}
+  - {fileID: 6743177356381874504}
   m_Father: {fileID: 8561274372407991800}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -2031,6 +2111,323 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9100741c5aa5b384f834ae96a88ce2cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisScreen
+  originalStyles:
+  - graphic: {fileID: 4460901649434571215}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: 3:12
+    fontSize: 29
+  - graphic: {fileID: 325053224656261141}
+    color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3898685300289902929}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: 62
+    fontSize: 29
+  - graphic: {fileID: 7775827747958953481}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Toplam hasar: 3790   \xB7   Sava\u015F hasar\u0131: 9680"
+    fontSize: 24
+  - graphic: {fileID: 5670295711405718850}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: 164
+    fontSize: 29
+  - graphic: {fileID: 7703474393472155335}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Birle\u015Fme"
+    fontSize: 31
+  - graphic: {fileID: 2026787934318446898}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: 2
+    fontSize: 52
+  - graphic: {fileID: 2216527810425950453}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: Mini / Final Boss
+    fontSize: 21
+  - graphic: {fileID: 5469566853023894796}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Kazan\u0131lan \xF6rnek"
+    fontSize: 22
+  - graphic: {fileID: 1520901325385135582}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Spor Z\u0131rh\u0131"
+    fontSize: 42
+  - graphic: {fileID: 568757414916565773}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 8103144930802827337}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: 4 / 0
+    fontSize: 29
+  - graphic: {fileID: 4709698246314851050}
+    color: {r: 0.1324, g: 0.24020001, b: 0.2478, a: 0.96}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 2640948040159052069}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: 4
+    fontSize: 52
+  - graphic: {fileID: 326463242615146027}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: Dalga
+    fontSize: 21
+  - graphic: {fileID: 8345094850390214797}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 455af66d796969a4ca75ce32d9e5e374, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 8945898966657288827}
+    color: {r: 0.95, g: 0.36, b: 0.28, a: 1}
+    sprite: {fileID: 0}
+    text: 0
+    fontSize: 29
+  - graphic: {fileID: 9042995184148334814}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Yetenek / Geri D\xF6n\xFC\u015F\xFCm"
+    fontSize: 21
+  - graphic: {fileID: 3892928039051298826}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "S\xFCre"
+    fontSize: 21
+  - graphic: {fileID: 3158991052758821030}
+    color: {r: 1, g: 0.57, b: 0.43, a: 1}
+    sprite: {fileID: 0}
+    text: "Dalga  8 / 8     \xB7     \xC7ekirdek  0"
+    fontSize: 36
+  - graphic: {fileID: 7759866515909506361}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 300980551, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 372743944939467192}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Hasars\u0131z \xC7ekirdek"
+    fontSize: 21
+  - graphic: {fileID: 7843805897906095294}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kazan\u0131lan DNA"
+    fontSize: 21
+  - graphic: {fileID: 2591729431047847996}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 750535738115365879}
+    color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
+    sprite: {fileID: 0}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 6444737722945049866}
+    color: {r: 0.73, g: 0.43, b: 0.45, a: 1}
+    sprite: {fileID: 21300000, guid: c307c8e83c402df419947f77481caa57, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 7394325532911162721}
+    color: {r: 1, g: 0.57, b: 0.43, a: 1}
+    sprite: {fileID: 0}
+    text: "Abisal Ak\u0131nt\u0131"
+    fontSize: 37
+  - graphic: {fileID: 440039850143024780}
+    color: {r: 0.95, g: 0.36, b: 0.28, a: 1}
+    sprite: {fileID: 0}
+    text: 6 / 8
+    fontSize: 29
+  - graphic: {fileID: 3551692020059845661}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: 48
+    fontSize: 52
+  - graphic: {fileID: 2174725409271615946}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: Elenen
+    fontSize: 31
+  - graphic: {fileID: 1097007511565688117}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kalan \xC7ekirdek"
+    fontSize: 21
+  - graphic: {fileID: 3844769723726141327}
+    color: {r: 0.24, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    text: 6 / 0
+    fontSize: 29
+  - graphic: {fileID: 1720931228880801939}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: Evrim
+    fontSize: 31
+  - graphic: {fileID: 7120938417328442940}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: "+16 \xF6rnek"
+    fontSize: 46
+  - graphic: {fileID: 9176827102416895257}
+    color: {r: 1, g: 0.57, b: 0.43, a: 1}
+    sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3203961607473640681}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 2142847801, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3259921169935474809}
+    color: {r: 1, g: 0.57, b: 0.43, a: 0.35}
+    sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 4741458498251936484}
+    color: {r: 0.008, g: 0.04, b: 0.074, a: 0.9}
+    sprite: {fileID: 0}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3061777990140857917}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Tekrar ba\u015Fla"
+    fontSize: 42
+  - graphic: {fileID: 2233676475147231968}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Elenen D\xFC\u015Fman"
+    fontSize: 21
+  - graphic: {fileID: 6352396402875225493}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "\xC7ekirdek d\xFC\u015Ft\xFC"
+    fontSize: 58
+  - graphic: {fileID: 8596976654592806304}
+    color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 6924776323233791191}
+    color: {r: 0.95, g: 0.36, b: 0.28, a: 1}
+    sprite: {fileID: 0}
+    text: "Abisal Ak\u0131nt\u0131  \xB7  Normal"
+    fontSize: 28
+  - graphic: {fileID: 4629250946805241793}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "\xC7ekirdek d\xFC\u015Ft\xFC"
+    fontSize: 66
+  - graphic: {fileID: 6723898859401862315}
+    color: {r: 0.153028, g: 0.175076, b: 0.21604799, a: 0.9496}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 8857497593193473081}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: e7fae74d53588a6478c90f880aaa891b, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 5907463247736433484}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: Harcanan DNA
+    fontSize: 21
+  - graphic: {fileID: 9214854410062430852}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 21300000, guid: e74048befb8c682489947289d2bb8f97, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 9067792289874061808}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Ana men\xFC"
+    fontSize: 36
+  - graphic: {fileID: 3568814738676605279}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: MVP SAVUNMACI
+    fontSize: 24
+  - graphic: {fileID: 3194649325386518488}
+    color: {r: 0.20019999, g: 0.4502, b: 0.4264, a: 0.9892}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 4203904313399843852}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3477739860480374205}
+    color: {r: 0.75, g: 0.8, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Hay\u0131r"
+    fontSize: 29
+  - graphic: {fileID: 6189021320582808584}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: 138
+    fontSize: 29
+  - graphic: {fileID: 5671901039391246327}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Birle\u015Fme / Melez"
+    fontSize: 21
+  - graphic: {fileID: 3909266913433363826}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 51a08cb97eccaab439c09d2e747a1912, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 5261906789489548157}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 0}
+    text: "+41 \xF6rnek"
+    fontSize: 52
+  - graphic: {fileID: 47147629841878187}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Ana men\xFC"
+    fontSize: 35
+  - graphic: {fileID: 8479976250997924844}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: 2 / 0
+    fontSize: 29
+  - graphic: {fileID: 1006626016818277540}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Tekrar ba\u015Fla"
+    fontSize: 44
+  - graphic: {fileID: 3990574323672920761}
+    color: {r: 0.5104, g: 0.3806, b: 0.1722, a: 0.98}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3245841526948549042}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 547147983, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 2020815613719134401}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "YEN\u0130 K\u0130\u015E\u0130SEL REKOR!"
+    fontSize: 24
+  hudTemplates: {fileID: 0}
   layout: {fileID: 2366384661592278520}
   background: {fileID: 8345094850390214797}
   nucleus: {fileID: 0}
@@ -2105,6 +2502,7 @@ MonoBehaviour:
   primary: {r: 0.22, g: 0.47, b: 0.43, a: 1}
   foreground: {r: 0.88, g: 0.94, b: 0.93, a: 1}
   accent: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+  hybridDetail: {fileID: 0}
 --- !u!1 &3709487741051768315
 GameObject:
   m_ObjectHideFlags: 0
@@ -3240,6 +3638,81 @@ MonoBehaviour:
   m_Sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
   m_Type: 0
   m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!1 &5203455156838475389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6423615442236531153}
+  - component: {fileID: 8926849667438502070}
+  - component: {fileID: 3245841526948549042}
+  m_Layer: 0
+  m_Name: Star
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &6423615442236531153
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5203455156838475389}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6743177356381874504}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -224, y: 0}
+  m_SizeDelta: {x: 34, y: 34}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &8926849667438502070
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5203455156838475389}
+  m_CullTransparentMesh: 1
+--- !u!114 &3245841526948549042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5203455156838475389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 547147983, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1
@@ -4785,6 +5258,83 @@ MonoBehaviour:
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
   m_Text: "Birle\u015Fme / Melez"
+--- !u!1 &7699968733310290867
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6743177356381874504}
+  - component: {fileID: 2067180229174777793}
+  - component: {fileID: 3990574323672920761}
+  m_Layer: 0
+  m_Name: RecordBadge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &6743177356381874504
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7699968733310290867}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 6423615442236531153}
+  - {fileID: 5280352298836208555}
+  m_Father: {fileID: 4985238813576212060}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 700}
+  m_SizeDelta: {x: 540, y: 52}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &2067180229174777793
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7699968733310290867}
+  m_CullTransparentMesh: 1
+--- !u!114 &3990574323672920761
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7699968733310290867}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.5104, g: 0.3806, b: 0.1722, a: 0.98}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1 &8225847535691249497
 GameObject:
   m_ObjectHideFlags: 0

@@ -3004,6 +3004,277 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9100741c5aa5b384f834ae96a88ce2cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisScreen
+  originalStyles:
+  - graphic: {fileID: 3841557004902906932}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5914753431288941061}
+    color: {r: 0.75, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kapal\u0131"
+    fontSize: 26
+  - graphic: {fileID: 159254155152811479}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: 679328a7bb503da4bbe0276a2d766323, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8660846349300173700}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: 3770e67815932304bb521f780108e96d, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 2490463857124632833}
+    color: {r: 0.62, g: 0.74, b: 0.78, a: 1}
+    sprite: {fileID: 0}
+    text: Ortam melodisi
+    fontSize: 24
+  - graphic: {fileID: 6108568022277080629}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Ayarlar
+    fontSize: 58
+  - graphic: {fileID: 4938856327922216286}
+    color: {r: 0.2056, g: 0.4466, b: 0.4246, a: 0.9928}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3154346277192100756}
+    color: {r: 0.0784, g: 0.1538, b: 0.20459999, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 154603005587505971}
+    color: {r: 0.1054, g: 0.24020001, b: 0.2856, a: 0.96}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 160103105605758767}
+    color: {r: 0.0784, g: 0.1538, b: 0.20459999, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5701915855419177558}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "T\xFCrk\xE7e"
+    fontSize: 35
+  - graphic: {fileID: 975675887700646654}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "T\xFCrk\xE7e"
+    fontSize: 24
+  - graphic: {fileID: 3697233102001095321}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Dil
+    fontSize: 36
+  - graphic: {fileID: 3998937346987381452}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: Ayarlar
+    fontSize: 70
+  - graphic: {fileID: 2075703870456227294}
+    color: {r: 0.1324, g: 0.32660002, b: 0.3558, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5168491244824503769}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "M\xFCzik  \xB7  A\xE7\u0131k"
+    fontSize: 35
+  - graphic: {fileID: 7759396616173831577}
+    color: {r: 0.14320001, g: 0.41300002, b: 0.39900002, a: 0.98}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3229558710798509347}
+    color: {r: 0.1756, g: 0.25640002, b: 0.30719998, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8800296179383683857}
+    color: {r: 0.62, g: 0.74, b: 0.78, a: 1}
+    sprite: {fileID: 0}
+    text: Dalga ve hasar bildirimi
+    fontSize: 24
+  - graphic: {fileID: 4402288442532596814}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: ac922c3f38fc9894886a3c266e75a51e, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 2333846342026936543}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "M\xFCzik"
+    fontSize: 36
+  - graphic: {fileID: 1425541546147015202}
+    color: {r: 0.75, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kapal\u0131"
+    fontSize: 26
+  - graphic: {fileID: 7728210515544234564}
+    color: {r: 0.1756, g: 0.25640002, b: 0.30719998, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 844726080134418830}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 6596254760024196069}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 455af66d796969a4ca75ce32d9e5e374, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8931350099667043619}
+    color: {r: 0.62, g: 0.74, b: 0.8, a: 1}
+    sprite: {fileID: -190574386, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 1334167538266822908}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: Ses, dil ve geri bildirim
+    fontSize: 28
+  - graphic: {fileID: 2194657346457595760}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Geri
+    fontSize: 36
+  - graphic: {fileID: 1271705140468871662}
+    color: {r: 0.0784, g: 0.1538, b: 0.20459999, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5396707468573572920}
+    color: {r: 0.1108, g: 0.18620001, b: 0.23699999, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 2329647459892090475}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3103577960402204744}
+    color: {r: 0.62, g: 0.74, b: 0.8, a: 1}
+    sprite: {fileID: -377315303, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 6657949107227046386}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 0.45}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 4264898099056012609}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 124093885304337908}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 1256170852203234049}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: TR / EN
+    fontSize: 26
+  - graphic: {fileID: 3516673175423256809}
+    color: {r: 0.1108, g: 0.18620001, b: 0.23699999, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5925208138301075376}
+    color: {r: 0.006, g: 0.048, b: 0.086, a: 0.86}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 4024080939853785426}
+    color: {r: 0.1756, g: 0.25640002, b: 0.30719998, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 1166916668695227352}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 6924153343159741354}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Titre\u015Fim"
+    fontSize: 36
+  - graphic: {fileID: 6913787399078718403}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: -90810442, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3702786676369343014}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Efektler  \xB7  A\xE7\u0131k"
+    fontSize: 35
+  - graphic: {fileID: 6757359222703353443}
+    color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 4647283270963447566}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 2142847801, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 364043831444099541}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: e7fae74d53588a6478c90f880aaa891b, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8179486034395080179}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: Geri
+    fontSize: 35
+  - graphic: {fileID: 5898330564805652162}
+    color: {r: 0.62, g: 0.74, b: 0.78, a: 1}
+    sprite: {fileID: 0}
+    text: "Sava\u015F ve aray\xFCz sesleri"
+    fontSize: 24
+  - graphic: {fileID: 6202953840491999397}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: e33b256140f113e4482408eb0e506af5, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 1936309597563911701}
+    color: {r: 0.75, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kapal\u0131"
+    fontSize: 26
+  - graphic: {fileID: 5491912305836122577}
+    color: {r: 0.1108, g: 0.18620001, b: 0.23699999, a: 0.95}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5791360764291890772}
+    color: {r: 0.62, g: 0.74, b: 0.8, a: 1}
+    sprite: {fileID: 516059628, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5590650492412129692}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Titre\u015Fim  \xB7  Kapal\u0131"
+    fontSize: 35
+  - graphic: {fileID: 7201007842716448056}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Efektler
+    fontSize: 36
   layout: {fileID: 8605983299052264149}
   background: {fileID: 6596254760024196069}
   nucleus: {fileID: 0}

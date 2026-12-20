@@ -36,44 +36,14 @@ namespace Genesis
             text.lineSpacing = 1.10f;
         }
 
-        public void ApplyLayout(RectTransform visibleRoot)
+        [SerializeField] RectTransform hybridDetail;
+
+        public void ApplyLayout(RectTransform visibleRoot, GenesisScreen screen, bool hybrid)
         {
-            if (!preview || !visibleRoot) return;
-            ApplyChildren(visibleRoot, preview);
-        }
+            // Templates are siblings of Layout on the prefab asset. Only Layout is instantiated.
+            var template = hybrid && hybridDetail ? hybridDetail : preview;
+            if (template && visibleRoot) screen.ApplyDesign(visibleRoot, template);
 
-        static void ApplyChildren(RectTransform runtime, RectTransform authored)
-        {
-            foreach (Transform child in runtime)
-            {
-                var target = child as RectTransform;
-                var source = authored.Find(child.name) as RectTransform;
-                if (!source || !target) continue;
-
-                // The list body height is calculated from live content. The viewport and rows are editable.
-                var scroll = runtime.GetComponent<ScrollRect>();
-                if (!scroll || scroll.content != target)
-                {
-                    target.anchorMin = source.anchorMin;
-                    target.anchorMax = source.anchorMax;
-                    target.pivot = source.pivot;
-                    target.anchoredPosition = source.anchoredPosition;
-                    target.sizeDelta = source.sizeDelta;
-                }
-
-                if (target.TryGetComponent<Text>(out var text) && source.TryGetComponent<Text>(out var template))
-                {
-                    text.font = template.font;
-                    text.fontSize = template.fontSize;
-                    text.fontStyle = template.fontStyle;
-                    text.alignment = template.alignment;
-                    text.lineSpacing = template.lineSpacing;
-                    text.resizeTextForBestFit = template.resizeTextForBestFit;
-                    text.resizeTextMinSize = template.resizeTextMinSize;
-                    text.resizeTextMaxSize = template.resizeTextMaxSize;
-                }
-                ApplyChildren(target, source);
-            }
         }
     }
 }

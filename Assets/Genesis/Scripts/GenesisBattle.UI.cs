@@ -65,7 +65,7 @@ namespace Genesis
                     existing=r.gameObject.AddComponent<Text>(); existing.font=font; existing.fontSize=fontSize; existing.color=color; existing.alignment=align; existing.text=text;
                     return existing;
                 }
-                if(binding.defaults!=null && cursor-1<binding.defaults.Length && (save.english || existing.text==binding.defaults[cursor-1]))existing.text=text;
+                existing.text = binding.Caption(existing, text);
                 return existing;
             }
             var t=r.gameObject.AddComponent<Text>();
@@ -74,7 +74,10 @@ namespace Genesis
         }
         void ButtonAt(Transform parent,string title,Vector2 pos,Vector2 size,Action action,Color? color=null)
         {
-            var im=Box(parent,pos,size,color??edge); if(!binding)im.sprite=valve;im.color=Color.white;GetOrAdd<TouchValve>(im.gameObject);var b=GetOrAdd<Button>(im.gameObject);
+            var im = Box(parent, pos, size, color ?? edge);
+            if (!binding) { im.sprite = valve; im.color = Color.white; }
+            GetOrAdd<TouchValve>(im.gameObject);
+            var b = GetOrAdd<Button>(im.gameObject);
             b.targetGraphic=im; b.onClick.AddListener(()=>action());
             Label(im.transform,title,Vector2.zero,size- new Vector2(12,4),30,white);
         }
@@ -100,7 +103,7 @@ namespace Genesis
             foreach (var node in binding.nodes)
                 if (node && node.parent == content) node.gameObject.SetActive(false);
             UiBox("Header accent", premiumPageRoot, new Vector2(0f, 910f), new Vector2(130f, 3f), premiumPage.Accent, false);
-            premiumPage.ApplyLayout(premiumPageRoot);
+            premiumPage.ApplyLayout(premiumPageRoot, binding, panel == "collection" && detail >= 6);
         }
 
 
@@ -186,7 +189,7 @@ namespace Genesis
                 int id=i;float a=i*Mathf.PI/3+Mathf.PI/6;float x=Mathf.Cos(a)*370,y=230+Mathf.Sin(a)*359;
                 ActionKey("",8+i,x,y,198,132,()=>{branch=id;uiDirty=true;},branch==i);
                 var label = Title(Gene(i),y-105,32,i==branch?gold:white,x,315);
-                if(inBattle) label.color = i==branch?gold:white;
+                if(inBattle) label.color = binding ? binding.Tint(label, i==branch?gold:white) : (i==branch?gold:white);
             }
             Title(branch<0?L("Bir dalı incele","Explore a branch"): (save.english?perkEN:perkTR)[branch],-367,36,mint);
             if(inBattle){

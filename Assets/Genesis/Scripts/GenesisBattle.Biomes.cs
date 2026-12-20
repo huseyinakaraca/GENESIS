@@ -41,6 +41,33 @@ namespace Genesis {
         driftBaseScale = Vector3.one * (1.08f * cover);
         drift.localScale = driftBaseScale;
     }
+    Vector3 coreDesignScale = Vector3.one;
+    Color coreDesignColor = Color.white;
+
+    void ApplyBoardDesign(GenesisScreen screen, SpriteRenderer background)
+    {
+        background.sprite = screen.Artwork(screen.background, background.sprite);
+        background.color = screen.Tint(screen.background, background.color);
+        FitBackdrop(background);
+        var nucleus = screen.nucleus;
+        var size = nucleus.rectTransform.sizeDelta;
+        coreDesignScale = new Vector3(size.x / 267f, size.y / 178f, 1);
+        coreDesignColor = screen.Tint(nucleus, Color.white);
+        coreArt.sprite = nucleus.sprite ? nucleus.sprite : heart;
+        for (int i = 0; i < screen.sockets.Length; i++)
+        {
+            var socket = screen.sockets[i];
+            if (!socket.TryGetComponent<Image>(out var image)) continue;
+            var ring = rims[i].GetComponent<SpriteRenderer>();
+            ring.color = screen.Tint(image, new Color(.55f, .92f, 1, .68f));
+            ring.sprite = screen.Artwork(image, membrane);
+            var dimensions = socket.sizeDelta / 194f;
+            var scale = new Vector3(dimensions.x, dimensions.y, 1);
+            rims[i].localScale = scale * 1.62f;
+            niches[i].localScale = scale * 1.65f;
+        }
+    }
+
     void ApplyBackdrop(SpriteRenderer bg){
         var art=Landscape(region);
         if(art){bg.sprite=art;bg.color=new Color(0.84f,0.86f,0.90f,1f);}

@@ -108,7 +108,7 @@ namespace Genesis
             abilityBarGo = view.abilityBar;
             energyFillRect = view.energyFill;
             energyValueText = view.energyValue;
-            view.energyCaption.text = L("BİYO-ENERJİ", "BIO-ENERGY");
+            view.energyCaption.text = hudDesign.Caption(view.energyCaption, L("BİYO-ENERJİ", "BIO-ENERGY"));
             targetHintGo = view.targetHint;
             targetHintText = view.targetText;
             PrepareAbilityLabels();
@@ -195,18 +195,18 @@ namespace Genesis
                 bool targeting = targetingAbility == i;
                 Color tint = abilityTints[i];
 
-                abilityCostText[i].color = abilityEnergy >= AbilityCost(i) ? gold : new Color(1f, 0.5f, 0.46f);
+                abilityCostText[i].color = HudTint(abilityCostText[i], abilityEnergy >= AbilityCost(i) ? gold : new Color(1f, 0.5f, 0.46f));
 
                 SetAbilityVisible(abilityGlowObjects[i], ready || targeting);
                 if (targeting)
-                    abilityReadyGlow[i].color = new Color(1f, 0.84f, 0.28f, 0.38f + 0.25f * pulseGlow);
+                    abilityReadyGlow[i].color = HudTint(abilityReadyGlow[i], new Color(1f, 0.84f, 0.28f, 0.38f + 0.25f * pulseGlow));
                 else if (ready)
-                    abilityReadyGlow[i].color = new Color(tint.r, tint.g, tint.b, 0.18f + 0.16f * pulseGlow);
+                    abilityReadyGlow[i].color = HudTint(abilityReadyGlow[i], new Color(tint.r, tint.g, tint.b, 0.18f + 0.16f * pulseGlow));
 
-                abilityBtnBg[i].color = targeting
+                abilityBtnBg[i].color = HudTint(abilityBtnBg[i], targeting
                     ? new Color(0.32f, 0.28f, 0.08f, 0.96f)
-                    : ready ? Color.Lerp(bioSlate, tint, 0.19f) : new Color(.075f,.13f,.18f,1f);
-                abilityBtnIcon[i].color = targeting ? gold : ready ? tint : new Color(0.45f, 0.56f, 0.62f, 0.72f);
+                    : ready ? Color.Lerp(bioSlate, tint, 0.19f) : new Color(.075f,.13f,.18f,1f));
+                abilityBtnIcon[i].color = HudTint(abilityBtnIcon[i], targeting ? gold : ready ? tint : new Color(0.45f, 0.56f, 0.62f, 0.72f));
 
                 bool onCooldown = cooldown > .05f;
                 SetAbilityVisible(abilityCooldownObjects[i], onCooldown);
@@ -299,41 +299,17 @@ namespace Genesis
             if (!priorityBtnGo) return;
             bool show = u != null && phase == Phase.Battle;
             priorityBtnGo.SetActive(show);
-            if (!show)
-            {
-                if (recycleBtnGo)
-                {
-                    var rr = recycleBtnGo.GetComponent<RectTransform>();
-                    rr.anchoredPosition = new Vector2(0f, -792f);
-                    rr.sizeDelta = new Vector2(640f, 74f);
-                }
-                return;
-            }
-
-            // Arrange Recycle + Priority side-by-side cleanly on y = -792
-            if (recycleBtnGo)
-            {
-                var rr = recycleBtnGo.GetComponent<RectTransform>();
-                rr.anchoredPosition = new Vector2(-168f, -792f);
-                rr.sizeDelta = new Vector2(540f, 74f);
-                if (recycleBtnIcon) recycleBtnIcon.rectTransform.anchoredPosition = new Vector2(-220f, 0f);
-                if (recycleBtnText)
-                {
-                    recycleBtnText.rectTransform.anchoredPosition = new Vector2(24f, 0f);
-                    recycleBtnText.rectTransform.sizeDelta = new Vector2(416f, 58f);
-                }
-            }
-
+            if (!show) return;
             if (priorityBtnText)
-                priorityBtnText.text = PriorityLabel(u.priority);
+                priorityBtnText.text = hudDesign.Caption(priorityBtnText, PriorityLabel(u.priority));
             if (priorityBtnBg)
             {
                 switch (u.priority)
                 {
-                    case TargetPriority.Strongest: priorityBtnBg.color = new Color(0.36f, 0.22f, 0.44f, 0.96f); break;
-                    case TargetPriority.Nearest:   priorityBtnBg.color = new Color(0.16f, 0.36f, 0.34f, 0.96f); break;
-                    case TargetPriority.Last:      priorityBtnBg.color = new Color(0.32f, 0.28f, 0.16f, 0.96f); break;
-                    default:                       priorityBtnBg.color = new Color(0.14f, 0.28f, 0.42f, 0.96f); break;
+                    case TargetPriority.Strongest: priorityBtnBg.color = HudTint(priorityBtnBg, new Color(0.36f, 0.22f, 0.44f, 0.96f)); break;
+                    case TargetPriority.Nearest:   priorityBtnBg.color = HudTint(priorityBtnBg, new Color(0.16f, 0.36f, 0.34f, 0.96f)); break;
+                    case TargetPriority.Last:      priorityBtnBg.color = HudTint(priorityBtnBg, new Color(0.32f, 0.28f, 0.16f, 0.96f)); break;
+                    default:                       priorityBtnBg.color = HudTint(priorityBtnBg, new Color(0.14f, 0.28f, 0.42f, 0.96f)); break;
                 }
             }
         }
@@ -949,6 +925,17 @@ namespace Genesis
 
         // ---- 9. Wave Banner & Achievement Unlock Toast + Tick ----
 
+        Vector2 bannerOrigin, toastOrigin;
+
+        void StyleNotifications()
+        {
+            EnsureOverlayWidgets();
+            hudDesign.StyleHud(waveBannerRt);
+            hudDesign.StyleHud(achToastRt);
+            bannerOrigin = waveBannerRt.anchoredPosition;
+            toastOrigin = achToastRt.anchoredPosition;
+        }
+
         void EnsureOverlayWidgets()
         {
             if (!frame) return;
@@ -973,7 +960,7 @@ namespace Genesis
 
             if (!achToastRt)
             {
-                var bg = UiBox("DynamicAchievementToast", frame, Vector2.zero, new Vector2(940f, 76f),
+                var bg = UiBox("DynamicAchievementToast", frame, new Vector2(0f, 590f), new Vector2(940f, 76f),
                     new Color(0.03f, 0.14f, 0.18f, 0.98f), false, true);
                 achToastRt = bg.rectTransform;
                 achToastGroup = bg.gameObject.AddComponent<CanvasGroup>();
@@ -998,7 +985,7 @@ namespace Genesis
             EnsureOverlayWidgets();
             if (!waveBannerRt || !waveBannerText) return;
             waveBannerTint = tint;
-            waveBannerText.text = text;
+            waveBannerText.text = hudDesign ? hudDesign.Caption(waveBannerText, text) : text;
             waveBannerText.color = tint;
             waveBannerDuration = waveBannerTimer = duration;
             compactBossBanner = compact;
@@ -1025,7 +1012,7 @@ namespace Genesis
                 if (achievementToastCount == 0) return;
                 EnsureOverlayWidgets();
                 if (!achToastRt || PopAchievementToast() < 0) return;
-                achToastTitle.text = L("BAŞARIM AÇILDI!", "ACHIEVEMENT UNLOCKED!");
+                achToastTitle.text = hudDesign.Caption(achToastTitle, L("BAŞARIM AÇILDI!", "ACHIEVEMENT UNLOCKED!"));
                 achToastSub.text = LastAchievementToastTitle();
                 achToastTimer = AchToastDuration;
                 PlaySfx(SfxEvent.Achievement);
@@ -1040,7 +1027,7 @@ namespace Genesis
             }
             float alpha = Mathf.Clamp01(Mathf.Min((AchToastDuration - achToastTimer) / .2f, achToastTimer / .25f));
             float y = phase == Phase.Battle ? 590f : 910f;
-            achToastRt.anchoredPosition = new Vector2(0f, y + (1f - alpha) * 10f);
+            achToastRt.anchoredPosition = toastOrigin + new Vector2(0f, y - 590f + (1f - alpha) * 10f);
             achToastGroup.alpha = alpha;
             if (!achToastRt.gameObject.activeSelf) achToastRt.gameObject.SetActive(true);
             if (achToastRt.GetSiblingIndex() != frame.childCount - 1) achToastRt.SetAsLastSibling();
@@ -1068,10 +1055,10 @@ namespace Genesis
                     float alpha = Mathf.Min(enterT, exitT);
                     float slideY = Mathf.Lerp(632f, 592f, 1f - (1f - enterT) * (1f - enterT));
                     float scale = elapsed < 0.22f ? Mathf.Lerp(0.92f, 1.02f, enterT) : 1f;
-                    waveBannerRt.anchoredPosition = new Vector2(compactBossBanner ? -225f : 0f, slideY);
+                    waveBannerRt.anchoredPosition = bannerOrigin + new Vector2(compactBossBanner ? -225f : 0f, slideY - 592f);
                     waveBannerRt.localScale = Vector3.one * (compactBossBanner ? scale * .73f : scale);
-                    if (waveBannerBg) waveBannerBg.color = new Color(0.03f, 0.11f, 0.18f, 0.88f * alpha);
-                    if (waveBannerText) waveBannerText.color = new Color(waveBannerTint.r, waveBannerTint.g, waveBannerTint.b, alpha);
+                    if (waveBannerBg) waveBannerBg.color = HudTint(waveBannerBg, new Color(.03f, .11f, .18f, .88f)) * new Color(1, 1, 1, alpha);
+                    if (waveBannerText) waveBannerText.color = HudTint(waveBannerText, waveBannerTint) * new Color(1, 1, 1, alpha);
                 }
             }
 

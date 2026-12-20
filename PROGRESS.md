@@ -347,3 +347,10 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 ## Biyom seçiminde Başla düğmeleri
 - Kampanya düğmeleri Türkçede “Başla”, İngilizcede “Start” gösteriyor. Biomes prefabının Edit Mode önizlemesindeki iki açık kartın etiketi de güncellendi.
 - Play Mode’da üç biyom, üç zorluk ve iki dilde 18 etiket doğrulandı. Abisal Akıntı’da altı savaş başlangıcında seçili zorluk korundu. Ekran bağlantıları 15/15 geçti, oyuncu kaydı aynı kaldı.
+
+## Pages ve Screens düzenleme akışı
+- Pages içinde ilgili sahneyi açıp bağlı prefabın RectTransform, Image, Text veya Button bileşenini düzenle. Sayfayı kaydetmek (Ctrl+S) bu değişiklikleri Screens prefabına aktarır. Pages üzerinden Play, Genesis.unity ile başlar ve Edit Mode’a dönünce önceki başlangıç sahnesi geri yüklenir.
+- Dokuz menü ve sonuç ekranında Editable presentation, melez detayında Hybrid detail, savaşta Layout ve HUD templates kullanılır. Duruma bağlı pasif şablonlar Hierarchy üzerinden seçilebilir. Şablon adları ve bağlı düğümler korunmalı. Değiştirilen etiketler canlı metni {value} ile içerebilir.
+- Geçici kaydetme testinde konum, boyut, renk, yazı boyutu, metin ve sprite prefaba geçti. Duraklatma düğmesinin renk sıfırlaması ve ansiklopedi varsayılan etiket dizisi düzeltildi.
+- İlk açılışta derleme sırasında geçici otomatik testin StartBattle çağrısı NullReferenceException verdi. Oyun hazır olduğunda yeniden çalıştırılan 15 ekran testi, 416 bağlantı, üç savaş HUD’u, altı ansiklopedi sekmesi, melez görünümü, düğme eylemleri, VerifyCombat, VerifyBiomes ve VerifyAbilities geçti. Oyuncu kaydı aynı kaldı.
+- Geçici test ve kopyalar temizlendi. Son derlemeden sonra Pages/Achievements üzerinden Play Mode girişinde 15/15 ve 416 bağlantı tekrar doğrulandı. Play Mode ve geri dönülen Edit Mode Console sorgularında 0 hata ve 0 uyarı vardı. APK oluşturulmadı.

@@ -190,32 +190,19 @@ namespace Genesis
                         : L("2/2  Yeni", "2/2  New");
                     if (deckSwitchLabel)
                     {
-                        deckSwitchLabel.text = pageText;
-                        deckSwitchLabel.color = deckPage == 0 ? white : gold;
+                        deckSwitchLabel.text = hudDesign ? hudDesign.Caption(deckSwitchLabel, pageText) : pageText;
+                        deckSwitchLabel.color = HudTint(deckSwitchLabel, deckPage == 0 ? white : gold);
                     }
                     if (deckSwitchBg)
-                        deckSwitchBg.color = deckPage == 0 ? new Color(.15f,.30f,.34f,1f) : new Color(.35f,.28f,.17f,1f);
+                        deckSwitchBg.color = HudTint(deckSwitchBg, deckPage == 0 ? new Color(.15f,.30f,.34f,1f) : new Color(.35f,.28f,.17f,1f));
                     if (deckSwitchIcon)
-                        deckSwitchIcon.color = deckPage == 0 ? mint : gold;
+                        deckSwitchIcon.color = HudTint(deckSwitchIcon, deckPage == 0 ? mint : gold);
                 }
             }
 
             if (hintLine)
             {
-                var hr = hintLine.rectTransform;
-                if (showSwitcher)
-                {
-                    hr.anchoredPosition = new Vector2(-128f, -598f);
-                    hr.sizeDelta = new Vector2(714f, 48f);
-                    hintLine.alignment = TextAnchor.MiddleLeft;
-                }
-                else
-                {
-                    hr.anchoredPosition = new Vector2(0f, u != null ? -592f : -602f);
-                    hr.sizeDelta = new Vector2(1020f, 48f);
-                    hintLine.alignment = TextAnchor.MiddleCenter;
-                }
-                ApplyBioTextStyle(hintLine, false);
+                SetHintLayout(!showSwitcher);
             }
 
             if (cards == null || portraits == null || titles == null || costs == null || species == null) return;
@@ -247,14 +234,14 @@ namespace Genesis
                     {
                         var sp = species[specIdx];
                         costs[j].text = sp.cost + " DNA";
-                        costs[j].color = dna >= sp.cost ? gold : new Color(1f, 0.54f, 0.5f);
+                        costs[j].color = HudTint(costs[j], dna >= sp.cost ? gold : new Color(1f, 0.54f, 0.5f));
                         ApplyBioTextStyle(costs[j], false);
                     }
                 }
                 if (j < portraits.Length && portraits[j] && showCard)
                 {
                     Sprite art = visuals ? visuals.GetTowerTier(specIdx, 1) : (cells != null && specIdx < cells.Length ? cells[specIdx] : null);
-                    if (art) portraits[j].sprite = art;
+                    if (art) portraits[j].sprite = hudDesign ? hudDesign.Artwork(portraits[j], art) : art;
                     portraits[j].preserveAspect = true;
                 }
             }
@@ -291,21 +278,22 @@ namespace Genesis
             recycleBtnGo.SetActive(false);
         }
 
+        Vector2 deckHintPosition, deckHintSize;
+
+        void SetHintLayout(bool expanded)
+        {
+            var rect = hintLine.rectTransform;
+            rect.anchoredPosition = deckHintPosition + (expanded ? new Vector2(128, 6) : Vector2.zero);
+            rect.sizeDelta = deckHintSize + (expanded ? new Vector2(306, 0) : Vector2.zero);
+            hintLine.alignment = expanded ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            ApplyBioTextStyle(hintLine, false);
+        }
+
         void SyncSelectedActionBar(Unit u)
         {
             if (u == null)
             {
                 if (recycleBtnGo) recycleBtnGo.SetActive(false);
-                if (mergeButton)
-                {
-                    mergeButton.rectTransform.anchoredPosition = new Vector2(-238f, -730f);
-                    mergeButton.rectTransform.sizeDelta = new Vector2(447f, 141f);
-                }
-                if (evolveButton)
-                {
-                    evolveButton.rectTransform.anchoredPosition = new Vector2(238f, -730f);
-                    evolveButton.rectTransform.sizeDelta = new Vector2(447f, 141f);
-                }
                 SyncDeckCards();
                 UpdateEnhancedRange(null);
                 return;
@@ -313,31 +301,7 @@ namespace Genesis
 
             if (deckSwitchGo) deckSwitchGo.SetActive(false);
 
-            if (hintLine)
-            {
-                hintLine.rectTransform.anchoredPosition = new Vector2(0f, -592f);
-                hintLine.rectTransform.sizeDelta = new Vector2(1020f, 48f);
-                hintLine.alignment = TextAnchor.MiddleCenter;
-                ApplyBioTextStyle(hintLine, false);
-            }
-
-            if (mergeButton)
-            {
-                var mr = mergeButton.rectTransform;
-                mr.anchoredPosition = new Vector2(-238f, -686f);
-                mr.sizeDelta = new Vector2(447f, 110f);
-                var ml = mergeButton.GetComponentInChildren<Text>(true);
-                if (ml) ApplyBioTextStyle(ml, false);
-            }
-            if (evolveButton)
-            {
-                var er = evolveButton.rectTransform;
-                er.anchoredPosition = new Vector2(238f, -686f);
-                er.sizeDelta = new Vector2(447f, 110f);
-                var el = evolveButton.GetComponentInChildren<Text>(true);
-                if (el) ApplyBioTextStyle(el, false);
-            }
-
+            if (hintLine) SetHintLayout(true);
             if (recycleBtnGo)
             {
                 recycleBtnGo.SetActive(true);
@@ -346,22 +310,22 @@ namespace Genesis
                 if (armed)
                 {
                     float pulseT = Mathf.PingPong(visualTime * 3.8f, 1f);
-                    recycleBtnBg.color = Color.Lerp(bioAmber, bioAmberBright, pulseT);
-                    if (recycleBtnIcon) recycleBtnIcon.color = Color.white;
+                    recycleBtnBg.color = HudTint(recycleBtnBg, Color.Lerp(bioAmber, bioAmberBright, pulseT));
+                    if (recycleBtnIcon) recycleBtnIcon.color = HudTint(recycleBtnIcon, Color.white);
                     if (recycleBtnText)
                     {
                         recycleBtnText.text = L("Onayla?  +", "Confirm?  +") + refund + " DNA";
-                        recycleBtnText.color = Color.white;
+                        recycleBtnText.color = HudTint(recycleBtnText, Color.white);
                     }
                 }
                 else
                 {
-                    recycleBtnBg.color = new Color(.14f,.27f,.32f,1f);
-                    if (recycleBtnIcon) recycleBtnIcon.color = mint;
+                    recycleBtnBg.color = HudTint(recycleBtnBg, new Color(.14f,.27f,.32f,1f));
+                    if (recycleBtnIcon) recycleBtnIcon.color = HudTint(recycleBtnIcon, mint);
                     if (recycleBtnText)
                     {
                         recycleBtnText.text = L("Geri Dönüştür  +", "Recycle  +") + refund + " DNA";
-                        recycleBtnText.color = white;
+                        recycleBtnText.color = HudTint(recycleBtnText, white);
                     }
                 }
             }
@@ -774,7 +738,7 @@ namespace Genesis
             if (phase == Phase.Battle && recycleBtnGo && recycleBtnGo.activeSelf && recycleBtnBg && selected >= 0 && recycleConfirmSlot == selected)
             {
                 float p = Mathf.PingPong(visualTime * 3.8f, 1f);
-                recycleBtnBg.color = Color.Lerp(bioAmber, bioAmberBright, p);
+                recycleBtnBg.color = HudTint(recycleBtnBg, Color.Lerp(bioAmber, bioAmberBright, p));
             }
         }
     }

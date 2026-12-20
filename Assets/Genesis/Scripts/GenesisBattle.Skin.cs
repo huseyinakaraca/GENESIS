@@ -37,14 +37,15 @@ namespace Genesis {
         r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;
     }
     Image Picture(Transform p,Sprite sp,float x,float y,float w,float h,Color color){
-        var a=Box(p,new Vector2(x,y),new Vector2(w,h),color);if(!binding || panel=="collection" || panel=="genes" || panel=="biomes"){a.sprite=sp;a.color=color;}a.raycastTarget=false;return a;
+        var a=Box(p,new Vector2(x,y),new Vector2(w,h),color);if(!binding || panel=="collection" || panel=="genes" || panel=="biomes"){a.sprite=binding?binding.Artwork(a,sp):sp;a.color=binding?binding.Tint(a,color):color;}a.raycastTarget=false;return a;
     }
     Text Title(string str,float y,int size,Color color,float x=0,float width=1020){
         var a=Label(content,str,new Vector2(x,y),new Vector2(width,size*1.45f),size,color);return a;
     }
     Image ActionKey(string title,int icon,float x,float y,float w,float h,Action action,bool highlight=false){
         var a=Box(content,new Vector2(x,y),new Vector2(w,h),highlight?Color.white:new Color(.48f,.66f,.8f));
-        if(!binding)a.sprite=valve;else if(panel=="genes" && icon>=8)a.color=highlight?new Color(.23f,.43f,.40f):new Color(.13f,.25f,.30f);
+        if(!binding)a.sprite=valve;
+        else if(panel=="genes" && icon>=8)a.color=binding.Tint(a, highlight?new Color(.23f,.43f,.40f):new Color(.13f,.25f,.30f));
         var b=GetOrAdd<Button>(a.gameObject);b.targetGraphic=a;b.onClick.AddListener(()=>{Sound();action();});GetOrAdd<TouchValve>(a.gameObject);
         if(icon>=0)Picture(a.transform,glyph[icon],title==""?0:-w*.31f,0,h*.45f,h*.45f,highlight?gold:mint);
         if(title!="")Label(a.transform,title,new Vector2(icon>=0?w*.065f:0,0),new Vector2(w*.8f,h),Mathf.RoundToInt(Mathf.Min(highlight?44:35,h*.36f)),white);
@@ -64,13 +65,13 @@ namespace Genesis {
         for(int i=0;i<3;i++)floaters[i]=Picture(content,cells[i],i==1?355:-366,i==0?328:i==1?40:-94,105+i*20,105+i*20,new Color(.7f,1,1,.52f)).rectTransform;
         for(int i=0;i<3;i++)origins[i]=floaters[i].anchoredPosition;
         string bestWave = L("En iyi dalga ", "Best wave ") + save.best;
-        Title(bestWave, -757, 28, white, -210, 390).text = bestWave;
+        Title(bestWave, -757, 28, white, -210, 390);
         ActionKey(L("Biyom seç","Select biome"),1,0,-236,836,133,()=>{panel="biomes";uiDirty=true;},true);
         ActionKey(L("Koleksiyon","Collection"),2,-215,-411,404,111,()=>{panel="collection";uiDirty=true;});
         ActionKey(L("Evrim","Evolution"),3,215,-411,404,111,()=>{panel="upgrade";uiDirty=true;});
         ActionKey(L("Ayarlar","Settings"),4,286,-583,263,106,()=>{panel="settings";uiDirty=true;});
         string samples = save.samples + L(" örnek", " samples");
-        Title(samples, -757, 28, gold, 210, 390).text = samples;
+        Title(samples, -757, 28, gold, 210, 390);
         var achievements = ActionKey(L("Başarımlar","Achievements"),6,-286,-583,263,106,()=>{panel="achievements";uiDirty=true;});
         menuAchDot = Picture(achievements.transform,glow,108,32,22,22,gold).gameObject;
         menuAchDot.SetActive(HasClaimableAchievement());
@@ -123,7 +124,7 @@ namespace Genesis {
         bool lowHp=IsCoreLowHp();
         float beatFreq=lowHp ? 3.8f : 2f;
         float coreRecoil=hitPulse>0f ? -0.18f*Mathf.Sin(hitPulse*Mathf.PI) : 0f;
-        core.transform.localScale=Vector3.one*(2.19f+.09f*Mathf.Sin(z*beatFreq)+coreRecoil);
+        core.transform.localScale=coreDesignScale*(2.19f+.09f*Mathf.Sin(z*beatFreq)+coreRecoil);
         aura.localScale=Vector3.one*(3.5f+.52f*Mathf.Sin(z*beatFreq-.6f)+hitPulse*0.65f);
         if(!cachedAuraSr && aura) cachedAuraSr=aura.GetComponent<SpriteRenderer>();
         if(cachedAuraSr){

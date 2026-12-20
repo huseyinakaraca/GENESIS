@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -5,6 +6,138 @@ namespace Genesis
 {
     public sealed class GenesisScreen : MonoBehaviour
     {
+        // Baseline values distinguish a deliberate Inspector edit from a sample
+        // (e.g. a locked card, a record or a portrait from a different species).
+        [System.Serializable]
+        struct OriginalStyle
+        {
+            public Graphic graphic;
+            public Color color;
+            public Sprite sprite;
+            public string text;
+            public int fontSize;
+        }
+
+        [SerializeField, HideInInspector] OriginalStyle[] originalStyles;
+        [SerializeField, HideInInspector] RectTransform hudTemplates;
+        readonly Dictionary<Graphic, Color> customColors = new();
+        readonly Dictionary<Image, Sprite> customSprites = new();
+        readonly Dictionary<Text, string> customLabels = new();
+        readonly HashSet<Text> customSizes = new();
+
+        internal void ReadDesign()
+        {
+            if (hudTemplates) hudTemplates.gameObject.SetActive(false);
+            if (originalStyles == null) return;
+            foreach (var original in originalStyles)
+            {
+                var element = original.graphic;
+                if (!element) continue;
+                if (element.color != original.color) customColors[element] = element.color;
+                if (element is Image image && original.sprite != image.sprite)
+                    customSprites[image] = image.sprite;
+                if (element is Text label)
+                {
+                    if (label.fontSize != original.fontSize) customSizes.Add(label);
+                    if (label.text != original.text) customLabels[label] = label.text;
+                }
+            }
+        }
+
+        internal Color Tint(Graphic graphic, Color state) =>
+            customColors.TryGetValue(graphic, out var color) ? color : state;
+
+        internal Sprite Artwork(Image graphic, Sprite state) =>
+            customSprites.TryGetValue(graphic, out var sprite) ? sprite : state;
+
+        internal string Caption(Text label, string value) =>
+            customLabels.TryGetValue(label, out var title) ? title.Replace("{value}", value) : value;
+
+        internal void FitLabel(Text text, int min, int max)
+        {
+            if (customSizes.Contains(text)) text.resizeTextForBestFit = false;
+            else
+            {
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = min;
+                text.resizeTextMaxSize = max;
+            }
+        }
+
+        internal void StyleHud(RectTransform target)
+        {
+            if (!hudTemplates) return;
+            var template = hudTemplates.Find(target.name) as RectTransform;
+            if (template) ApplyDesign(target, template);
+        }
+
+        internal void ApplyDesign(RectTransform target, RectTransform template)
+        {
+            // Keep the viewport editable. The list itself is sized by its live row count.
+            if (!target.parent.TryGetComponent<ScrollRect>(out var scroll) || scroll.content != target)
+            {
+                target.anchorMin = template.anchorMin;
+                target.anchorMax = template.anchorMax;
+                target.pivot = template.pivot;
+                target.anchoredPosition = template.anchoredPosition;
+                target.sizeDelta = template.sizeDelta;
+            }
+            target.localRotation = template.localRotation;
+            if (target.name != "ProgFill") target.localScale = template.localScale;
+
+            if (target.TryGetComponent<Button>(out var button) && template.TryGetComponent<Button>(out var buttonDesign))
+            {
+                button.colors = buttonDesign.colors;
+                button.spriteState = buttonDesign.spriteState;
+                button.transition = buttonDesign.transition;
+            }
+            if (target.TryGetComponent<Graphic>(out var graphic) && template.TryGetComponent<Graphic>(out var source))
+            {
+                // Frame-level notifications survive a biome switch. Reset their previous skin.
+                if (hudTemplates && template.IsChildOf(hudTemplates))
+                {
+                    graphic.color = source.color;
+                    if (graphic is Image targetImage && source is Image sourceImage)
+                        targetImage.sprite = sourceImage.sprite;
+                }
+                if (customColors.TryGetValue(source, out var color))
+                    graphic.color = customColors[graphic] = color;
+                if (graphic is Image image && source is Image original)
+                {
+                    if (customSprites.TryGetValue(original, out var sprite))
+                        image.sprite = customSprites[image] = sprite;
+                    image.type = original.type;
+                    image.pixelsPerUnitMultiplier = original.pixelsPerUnitMultiplier;
+                    image.fillCenter = original.fillCenter;
+                    image.preserveAspect = original.preserveAspect;
+                }
+                if (graphic is Text text && source is Text label)
+                {
+                    text.font = label.font;
+                    text.supportRichText = label.supportRichText;
+                    text.fontSize = label.fontSize;
+                    text.fontStyle = label.fontStyle;
+                    text.alignment = label.alignment;
+                    text.lineSpacing = label.lineSpacing;
+                    text.horizontalOverflow = label.horizontalOverflow;
+                    text.verticalOverflow = label.verticalOverflow;
+                    text.resizeTextForBestFit = label.resizeTextForBestFit && !customSizes.Contains(label);
+                    text.resizeTextMinSize = label.resizeTextMinSize;
+                    text.resizeTextMaxSize = label.resizeTextMaxSize;
+                    if (customLabels.TryGetValue(label, out var caption))
+                    {
+                        customLabels[text] = caption;
+                        text.text = Caption(label, text.text);
+                    }
+                }
+            }
+            foreach (RectTransform child in target)
+            {
+                var match = template.Find(child.name) as RectTransform;
+                if (match) ApplyDesign(child, match);
+            }
+        }
+
         public RectTransform layout;
         public Image background, nucleus;
         public GenesisChannel channel;
@@ -30,6 +163,7 @@ namespace Genesis
         int cursor;
         RectTransform cachedBattle;
         bool hudEnglish;
+        GenesisScreen hudDesign;
         static T GetOrAdd<T>(GameObject go) where T:Component =>
             go.TryGetComponent<T>(out var component)?component:go.AddComponent<T>();
 
@@ -74,11 +208,18 @@ namespace Genesis
             if(fight)ApplyBackdrop(bg);
             else FitBackdrop(bg);
             if(fight && cachedBattle){
+                ApplyBoardDesign(hudDesign, bg);
                 content=cachedBattle;content.gameObject.SetActive(true);
                 fade=content.GetComponent<CanvasGroup>();Change();SyncBattle();return false;
             }
             if(source){
                 binding=Instantiate(source,frame,false);
+                binding.ReadDesign();
+                if (fight)
+                {
+                    hudDesign = binding;
+                    ApplyBoardDesign(binding, bg);
+                }
                 content=binding.layout;
             }else content=Rect("Screen",frame,Vector2.zero,new Vector2(1080,1920));
             fade=GetOrAdd<CanvasGroup>(content.gameObject);

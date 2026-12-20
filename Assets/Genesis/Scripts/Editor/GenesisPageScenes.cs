@@ -17,6 +17,47 @@ namespace Genesis.Editor
         static GenesisPageScenes()
         {
             EditorSceneManager.sceneOpened += OnSceneOpened;
+            EditorSceneManager.sceneSaving += SavePageDesign;
+            EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        // Pages are authoring scenes. Only the linked Screens prefab ships with Genesis.
+        static void SavePageDesign(Scene scene, string path)
+        {
+            if (EditorApplication.isPlaying || !path.StartsWith(PagesFolderPrefix, StringComparison.Ordinal)) return;
+            foreach (var root in scene.GetRootGameObjects())
+            {
+                if (!PrefabUtility.IsAnyPrefabInstanceRoot(root) || !root.GetComponentInChildren<GenesisScreen>(true)) continue;
+                var asset = PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(root);
+                if (!asset.StartsWith("Assets/Genesis/Screens/", StringComparison.Ordinal)) continue;
+                foreach (var change in PrefabUtility.GetObjectOverrides(root, false))
+                {
+                    var component = change.instanceObject as Component;
+                    if (!component || component.gameObject == root) continue;
+                    if (component is RectTransform || component is UnityEngine.UI.Graphic ||
+                        component is UnityEngine.UI.Button || component is GenesisPagePresentation)
+                        PrefabUtility.ApplyObjectOverride(component, asset, InteractionMode.UserAction);
+                }
+            }
+        }
+
+        const string PreviousScene = "Genesis.Pages.PreviousStartScene";
+
+        static void OnPlayModeChanged(PlayModeStateChange state)
+        {
+            if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool(PreviousScene + ".active", false))
+            {
+                var path = SessionState.GetString(PreviousScene, "");
+                EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
+                SessionState.EraseBool(PreviousScene + ".active");
+                return;
+            }
+            if (state != PlayModeStateChange.ExitingEditMode) return;
+            var page = SceneManager.GetActiveScene();
+            if (!page.path.StartsWith(PagesFolderPrefix, StringComparison.Ordinal)) return;
+            SessionState.SetString(PreviousScene, AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) ?? "");
+            SessionState.SetBool(PreviousScene + ".active", true);
+            EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(MainScenePath);
         }
 
         static void OnSceneOpened(Scene scene, OpenSceneMode mode)

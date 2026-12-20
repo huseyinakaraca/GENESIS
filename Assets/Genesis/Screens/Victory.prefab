@@ -5176,6 +5176,322 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9100741c5aa5b384f834ae96a88ce2cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisScreen
+  originalStyles:
+  - graphic: {fileID: 5222281949207845468}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 300980551, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 6441018714693120652}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: 138
+    fontSize: 29
+  - graphic: {fileID: 8799049171611108885}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: 164
+    fontSize: 29
+  - graphic: {fileID: 3746670023512520906}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Spor Z\u0131rh\u0131"
+    fontSize: 42
+  - graphic: {fileID: 1127383799635845428}
+    color: {r: 0.24, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    text: 6 / 0
+    fontSize: 29
+  - graphic: {fileID: 1834257262517629788}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Ana men\xFC"
+    fontSize: 35
+  - graphic: {fileID: 4571552629227566357}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Birle\u015Fme / Melez"
+    fontSize: 21
+  - graphic: {fileID: 4579638495085460554}
+    color: {r: 0.1324, g: 0.24020001, b: 0.2478, a: 0.96}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 593935698642985447}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 455af66d796969a4ca75ce32d9e5e374, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5532446840783951593}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Tekrar ba\u015Fla"
+    fontSize: 44
+  - graphic: {fileID: 8041284307938174978}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Abisal Ak\u0131nt\u0131  \xB7  Normal"
+    fontSize: 28
+  - graphic: {fileID: 4936602350404370863}
+    color: {r: 0.4, g: 0.96, b: 0.56, a: 1}
+    sprite: {fileID: 0}
+    text: 18
+    fontSize: 29
+  - graphic: {fileID: 3588415260055145919}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Birle\u015Fme"
+    fontSize: 31
+  - graphic: {fileID: 785901605003378396}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 0.35}
+    sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3867077962755484921}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "YEN\u0130 K\u0130\u015E\u0130SEL REKOR!"
+    fontSize: 24
+  - graphic: {fileID: 8481385941042719037}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 21300000, guid: e74048befb8c682489947289d2bb8f97, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3831517528376711743}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: c307c8e83c402df419947f77481caa57, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3009139804313342464}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Koloni ya\u015Fad\u0131"
+    fontSize: 58
+  - graphic: {fileID: 3735596246159270608}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Toplam hasar: 3790   \xB7   Sava\u015F hasar\u0131: 9680"
+    fontSize: 24
+  - graphic: {fileID: 7398646298331461133}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: 2
+    fontSize: 52
+  - graphic: {fileID: 7876626405987061730}
+    color: {r: 0.025, g: 0.066, b: 0.1, a: 0.91}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3722867602371804857}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Ana men\xFC"
+    fontSize: 36
+  - graphic: {fileID: 8829652270487825092}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: 2 / 1
+    fontSize: 29
+  - graphic: {fileID: 4512652222444765394}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Dalga  8 / 8     \xB7     \xC7ekirdek  14"
+    fontSize: 36
+  - graphic: {fileID: 1410736650027206710}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 547147983, guid: e8d8361f7eae24d4c989fd30af14233a, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5325080833967155306}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Hasars\u0131z \xC7ekirdek"
+    fontSize: 21
+  - graphic: {fileID: 1620736361795852417}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: 104
+    fontSize: 29
+  - graphic: {fileID: 5106790198678605670}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: Mini / Final Boss
+    fontSize: 21
+  - graphic: {fileID: 6162799588451546410}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Elenen D\xFC\u015Fman"
+    fontSize: 21
+  - graphic: {fileID: 4858437998057951549}
+    color: {r: 0.008, g: 0.04, b: 0.074, a: 0.9}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 3057305082062933467}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 2142847801, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8950838039081232203}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: Dalga
+    fontSize: 21
+  - graphic: {fileID: 4715062960717887022}
+    color: {r: 0.48, g: 0.66, b: 0.8, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 7847860625243037063}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 2636651007966768561}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: e7fae74d53588a6478c90f880aaa891b, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5164549681315987508}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: 4
+    fontSize: 52
+  - graphic: {fileID: 6777669561326641238}
+    color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Tekrar ba\u015Fla"
+    fontSize: 42
+  - graphic: {fileID: 6980387726283181634}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: 8 / 8
+    fontSize: 29
+  - graphic: {fileID: 2550785058993029346}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kazan\u0131lan DNA"
+    fontSize: 21
+  - graphic: {fileID: 5976550126738877903}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Kalan \xC7ekirdek"
+    fontSize: 21
+  - graphic: {fileID: 7873865778067880700}
+    color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 2093661926645957262}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: Elenen
+    fontSize: 31
+  - graphic: {fileID: 2261659310915994290}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5056446624855208194}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "Yetenek / Geri D\xF6n\xFC\u015F\xFCm"
+    fontSize: 21
+  - graphic: {fileID: 2201926627160107609}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: 3:12
+    fontSize: 29
+  - graphic: {fileID: 896089022679852287}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Kazan\u0131lan \xF6rnek"
+    fontSize: 22
+  - graphic: {fileID: 2438457446536963381}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: 4 / 0
+    fontSize: 29
+  - graphic: {fileID: 3173356369489335104}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: Harcanan DNA
+    fontSize: 21
+  - graphic: {fileID: 1673453209273451809}
+    color: {r: 0.75, g: 0.8, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Hay\u0131r"
+    fontSize: 29
+  - graphic: {fileID: 3959481538698923619}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: "Abisal Ak\u0131nt\u0131"
+    fontSize: 37
+  - graphic: {fileID: 3212688381622655656}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 51a08cb97eccaab439c09d2e747a1912, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8616195268920497253}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: "+39 \xF6rnek"
+    fontSize: 46
+  - graphic: {fileID: 3240186794562173531}
+    color: {r: 0.5104, g: 0.3806, b: 0.1722, a: 0.98}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 8183369461291260934}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text: MVP SAVUNMACI
+    fontSize: 24
+  - graphic: {fileID: 3282926601378528723}
+    color: {r: 0.0757, g: 0.1565, b: 0.21, a: 0.94}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 4619034571614938224}
+    color: {r: 0.20019999, g: 0.4502, b: 0.4264, a: 0.9892}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 5001245197753801334}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 0}
+    text: Evrim
+    fontSize: 31
+  - graphic: {fileID: 4669166475383452723}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 0}
+    text: "+56 \xF6rnek"
+    fontSize: 52
+  - graphic: {fileID: 7115567426469361570}
+    color: {r: 0.66, g: 0.82, b: 0.86, a: 1}
+    sprite: {fileID: 0}
+    text: "S\xFCre"
+    fontSize: 21
+  - graphic: {fileID: 6524856486738565974}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
+    text: ''
+    fontSize: 0
+  - graphic: {fileID: 6546369784265525568}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: 48
+    fontSize: 52
+  - graphic: {fileID: 4737350973949246867}
+    color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
+    sprite: {fileID: 0}
+    text: "Koloni ya\u015Fad\u0131"
+    fontSize: 66
+  - graphic: {fileID: 7633592243614624985}
+    color: {r: 0.102916, g: 0.226052, b: 0.26270398, a: 0.9496}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text: ''
+    fontSize: 0
   layout: {fileID: 3889916027675548549}
   background: {fileID: 593935698642985447}
   nucleus: {fileID: 0}

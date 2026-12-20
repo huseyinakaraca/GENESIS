@@ -2340,6 +2340,178 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9100741c5aa5b384f834ae96a88ce2cd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisScreen
+  originalStyles:
+  - graphic: {fileID: 8651382563547192349}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 455af66d796969a4ca75ce32d9e5e374, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 8849179206757815853}
+    color: {r: 0.025, g: 0.065, b: 0.104, a: 0.89}
+    sprite: {fileID: 0}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 9062950094937153733}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Evrim
+    fontSize: 54
+  - graphic: {fileID: 3185342422415242465}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 0}
+    text: Silyum    /    55 DNA
+    fontSize: 33
+  - graphic: {fileID: 7970088504564521852}
+    color: {r: 0.1, g: 0.85, b: 0.76, a: 0.23}
+    sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 1921822918422770470}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: ca8b88440bfc35d4b8ce204cc0623884, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3816405572565441975}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 21300000, guid: 8be379e6f9c627a4f88ea5463802611c, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3349086453017664636}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 7836870078173815021}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 21300000, guid: cf0b9d13db34aef43a63adb3d6662884, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 839987942942730061}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 0}
+    text: "Sald\u0131r\u0131"
+    fontSize: 32
+  - graphic: {fileID: 544538062793123090}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3369437195360546906}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: 578e7fa1b18f79340b8cbd7ca8d5a8f4, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 8037712123644034852}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Savunma
+    fontSize: 32
+  - graphic: {fileID: 2636498222340459030}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3044313056049909301}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: 679328a7bb503da4bbe0276a2d766323, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 2908412315550911414}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Enerji
+    fontSize: 32
+  - graphic: {fileID: 7592515497833275167}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 4011643182904443112}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: a4765f26237391540a59d22aa3a9adc8, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 5010826376950403309}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Zehir
+    fontSize: 32
+  - graphic: {fileID: 3959411543395133612}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 2156466879697976603}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: e33b256140f113e4482408eb0e506af5, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 7474354468671100619}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "H\u0131z"
+    fontSize: 32
+  - graphic: {fileID: 3183756546193465408}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 6338980378644934850}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: ac922c3f38fc9894886a3c266e75a51e, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3206575975164310480}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Ortak ya\u015Fam"
+    fontSize: 32
+  - graphic: {fileID: 8546730282750818411}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "+%45 vuru\u015F hasar\u0131"
+    fontSize: 36
+  - graphic: {fileID: 2285058096282902947}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 0}
+    text: "Se\xE7im bu sava\u015F boyunca kal\u0131r"
+    fontSize: 32
+  - graphic: {fileID: 6360623989884053388}
+    color: {r: 0.22, g: 0.47, b: 0.43, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 4122935070353301323}
+    color: {r: 1, g: 0.77, b: 0.39, a: 1}
+    sprite: {fileID: 21300000, guid: 096427ad848c2704f89c33dd22c80ae2, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 614732724371208607}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: "Evrim  \xB7  25 DNA"
+    fontSize: 44
+  - graphic: {fileID: 5554018306923204378}
+    color: {r: 0.13, g: 0.25, b: 0.3, a: 1}
+    sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 3895444383081087555}
+    color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
+    sprite: {fileID: 21300000, guid: e7fae74d53588a6478c90f880aaa891b, type: 2}
+    text:
+    fontSize: 0
+  - graphic: {fileID: 4778602661549811004}
+    color: {r: 0.86, g: 0.94, b: 0.93, a: 1}
+    sprite: {fileID: 0}
+    text: Geri
+    fontSize: 35
+  - graphic: {fileID: 7168556017664303363}
+    color: {r: 0.89, g: 0.75, b: 0.51, a: 1}
+    sprite: {fileID: 0}
+    text:
+    fontSize: 0
+  hudTemplates: {fileID: 0}
   layout: {fileID: 3539682396111521192}
   background: {fileID: 8651382563547192349}
   nucleus: {fileID: 0}
