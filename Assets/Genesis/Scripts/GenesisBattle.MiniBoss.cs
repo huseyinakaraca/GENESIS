@@ -4,20 +4,29 @@ namespace Genesis
 {
     public sealed partial class GenesisBattle
     {
-        const float MiniBossWarnDuration = 1.2f;
-        const float AbyssSurgeDuration = 1.8f;
-        const float AbyssSurgeCooldown = 4.6f;
-        const float AbyssSurgeSpeedMult = 1.45f;
+        [Header("Mini-boss tuning")]
+        [SerializeField, Min(0.2f)] float miniBossWarnDuration = 1.2f;
+        [SerializeField, Min(1f)] float abyssWave4Hp = 135f;
+        [SerializeField, Min(1f)] float abyssWave6Hp = 225f;
+        [SerializeField, Min(0.2f)] float abyssSurgeDuration = 1.8f;
+        [SerializeField, Min(1f)] float abyssSurgeCooldown = 4.6f;
+        [SerializeField, Min(1f)] float abyssSurgeSpeedMult = 1.45f;
 
-        const float VolcanicCarapaceDuration = 2.4f;
-        const float VolcanicCarapaceCooldown = 5.0f;
-        const float VolcanicCarapaceDamageMult = 0.55f;
+        [SerializeField, Min(1f)] float volcanicWave4Hp = 130f;
+        [SerializeField, Min(1f)] float volcanicWave6Hp = 215f;
+        [SerializeField, Min(0.2f)] float volcanicCarapaceDuration = 2.4f;
+        [SerializeField, Min(1f)] float volcanicCarapaceCooldown = 5.0f;
+        [SerializeField, Range(0.1f, 1f)] float volcanicCarapaceDamageMult = 0.55f;
 
-        const float CrystalAegisDuration = 3.2f;
-        const float CrystalAegisCooldown = 5.2f;
-        const float CrystalAegisMaxRatio = 0.25f;
-        const float CrystalAegisRegenPerSec = 0.025f;
-        const int CrystalAegisMaxUses = 2;
+        [SerializeField, Min(1f)] float crystalWave4Hp = 125f;
+        [SerializeField, Min(1f)] float crystalWave6Hp = 210f;
+        [SerializeField, Min(0.2f)] float crystalAegisDuration = 3.2f;
+        [SerializeField, Min(1f)] float crystalAegisCooldown = 5.2f;
+        [SerializeField, Range(0.05f, 0.8f)] float crystalAegisMaxRatio = 0.25f;
+        [SerializeField, Range(0f, 0.2f)] float crystalAegisRegenPerSec = 0.025f;
+        [SerializeField, Min(1)] int crystalAegisMaxUses = 2;
+
+        float MiniBossWarnDuration => miniBossWarnDuration;
 
         static readonly Color AbyssMiniWarnColor = new Color(0.28f, 0.96f, 1.00f, 0.92f);
         static readonly Color VolcanicMiniWarnColor = new Color(1.00f, 0.52f, 0.18f, 0.92f);
@@ -88,22 +97,22 @@ namespace Genesis
 
             if (region == 1)
             {
-                e.max = second ? 215f : 130f;
+                e.max = second ? volcanicWave6Hp : volcanicWave4Hp;
                 e.speed = second ? 0.96f : 0.92f;
                 e.size = second ? 1.26f : 1.16f;
                 e.miniTimer = second ? 3.0f : 3.4f;
             }
             else if (region == 2)
             {
-                e.max = second ? 210f : 125f;
+                e.max = second ? crystalWave6Hp : crystalWave4Hp;
                 e.speed = second ? 0.94f : 0.90f;
                 e.size = second ? 1.24f : 1.14f;
                 e.miniTimer = second ? 3.0f : 3.3f;
-                e.miniShieldMax = e.max * CrystalAegisMaxRatio;
+                e.miniShieldMax = e.max * crystalAegisMaxRatio;
             }
             else
             {
-                e.max = second ? 225f : 135f;
+                e.max = second ? abyssWave6Hp : abyssWave4Hp;
                 e.speed = second ? 0.94f : 0.90f;
                 e.size = second ? 1.24f : 1.15f;
                 e.miniTimer = second ? 2.9f : 3.2f;
@@ -123,14 +132,14 @@ namespace Genesis
 
         float MiniBossSpeedMultiplier(Enemy e)
         {
-            return (e.miniBoss && region == 0 && e.miniActive > 0f) ? AbyssSurgeSpeedMult : 1f;
+            return (e.miniBoss && region == 0 && e.miniActive > 0f) ? abyssSurgeSpeedMult : 1f;
         }
 
         void UpdateMiniBoss(Enemy e, float dt)
         {
             if (!e.miniBoss || !e.alive || dt <= 0f) return;
 
-            bool canTrigger = region != 2 || e.miniUses < CrystalAegisMaxUses;
+            bool canTrigger = region != 2 || e.miniUses < crystalAegisMaxUses;
             Color tone = MiniBossTone(region);
 
             if (e.miniActive > 0f)
@@ -138,7 +147,7 @@ namespace Genesis
                 e.miniActive -= dt;
                 if (region == 2 && e.miniShield > 0f)
                 {
-                    e.miniShield = Mathf.Min(e.miniShieldMax, e.miniShield + e.max * CrystalAegisRegenPerSec * dt);
+                    e.miniShield = Mathf.Min(e.miniShieldMax, e.miniShield + e.max * crystalAegisRegenPerSec * dt);
                 }
 
                 if (e.shell)
@@ -181,20 +190,20 @@ namespace Genesis
                     e.miniUses++;
                     if (region == 0)
                     {
-                        e.miniActive = AbyssSurgeDuration;
-                        e.miniTimer = AbyssSurgeCooldown;
+                        e.miniActive = abyssSurgeDuration;
+                        e.miniTimer = abyssSurgeCooldown;
                     }
                     else if (region == 1)
                     {
-                        e.miniActive = VolcanicCarapaceDuration;
-                        e.miniTimer = VolcanicCarapaceCooldown;
+                        e.miniActive = volcanicCarapaceDuration;
+                        e.miniTimer = volcanicCarapaceCooldown;
                     }
                     else
                     {
-                        e.miniShieldMax = e.max * CrystalAegisMaxRatio;
+                        e.miniShieldMax = e.max * crystalAegisMaxRatio;
                         e.miniShield = e.miniShieldMax;
-                        e.miniActive = CrystalAegisDuration;
-                        e.miniTimer = CrystalAegisCooldown;
+                        e.miniActive = crystalAegisDuration;
+                        e.miniTimer = crystalAegisCooldown;
                     }
                     PlayMiniBossTelegraphVfx(e.go.transform.position, tone, false);
                     Notify(MiniBossAbilityName(region));
@@ -221,7 +230,7 @@ namespace Genesis
             if (!e.miniBoss || !e.alive || dmg <= 0f) return dmg;
 
             if (region == 1 && e.miniActive > 0f && !pierce)
-                dmg *= VolcanicCarapaceDamageMult;
+                dmg *= volcanicCarapaceDamageMult;
 
             if (region == 2 && e.miniShield > 0f)
             {

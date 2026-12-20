@@ -501,7 +501,6 @@ namespace Genesis
             bool spawnMini=endlessMode?(!spawnEndlessBoss && ShouldSpawnEndlessMiniBoss(wave,spawned,waveCount,out mbVar)):ShouldSpawnMiniBoss(wave,spawned,waveCount,out mbVar);
             if(spawnMini){
                 ConfigureMiniBoss(e,mbVar);
-                e.hp=e.max*=DifficultyMiniBossScale();
                 MarkBossDiscovered(1<<(region*2+Mathf.Clamp(e.miniVariant,0,1)));
             }else{
                 var customEnemy=EnemyVisualSprite(e);
@@ -517,7 +516,9 @@ namespace Genesis
                 else MarkEnemyDiscovered(1<<(int)e.kind);
             }
             if(endlessMode){e.hp=e.max*=EndlessHpScale(wave);e.speed*=EndlessSpeedScale(wave);}
-            e.hp=e.max*=DifficultyHpScale();
+            float diffHpScale=e.miniBoss?DifficultyMiniBossScale():DifficultyHpScale();
+            e.hp=e.max*=diffHpScale;
+            if(e.miniBoss && region==2)e.miniShieldMax=e.max*crystalAegisMaxRatio;
             e.speed*=DifficultySpeedScale();
             e.distance=0; e.slowTime=0; e.alive=true; e.go.SetActive(true);
             e.go.transform.position=Route[0]; e.go.transform.localScale=Vector3.one*(e.boss?1.2f:e.miniBoss?1.05f:.68f);
