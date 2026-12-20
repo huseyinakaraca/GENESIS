@@ -490,6 +490,78 @@ namespace Genesis
             Shot(from, to, new Color(1f, 0.28f, 0.16f));
         }
 
+        [Header("Core damage & low-HP warning")]
+        [SerializeField, Range(0f, 0.12f)] float coreHitShake = 0.045f;
+        [SerializeField, Range(0.15f, 0.8f)] float coreHitFlashDuration = 0.36f;
+        [SerializeField, Range(0.15f, 0.6f)] float lowHpThresholdRatio = 0.35f;
+        [SerializeField, Range(0f, 1f)] float lowHpPulseStrength = 0.55f;
+
+        Color auraBaseColor;
+        bool auraBaseCached;
+
+        bool IsCoreLowHp()
+        {
+            if (phase != Phase.Battle || hp <= 0) return false;
+            float maxHp = Mathf.Max(1f, coreHealth + GetUpgradeLevel(0) * 2);
+            return (hp / maxHp) <= lowHpThresholdRatio;
+        }
+
+        void PlayCoreDamageVfx(bool shieldAbsorbed)
+        {
+            if (testing || !world) return;
+            Vector2 p = core ? (Vector2)core.transform.position : Route[Route.Length - 1];
+            if (shieldAbsorbed)
+            {
+                if (visuals && visuals.vfxGuardian)
+                    SpawnVfx(visuals.vfxGuardian, p, new Color(0.44f, 1f, 0.88f, 0.92f), 1.65f, 3.15f, 0.48f, -65f, true);
+                else
+                    PlayShieldVfx(p);
+                int shards = Mathf.Min(4, Mathf.Max(0, free.Count - 1));
+                for (int i = 0; i < shards; i++)
+                {
+                    float a = i * Mathf.PI * 0.5f + 0.4f;
+                    var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                    var s = Rent(p + dir * 0.6f, new Color(0.58f, 1f, 0.92f, 0.9f), 0.28f, true, 0.38f);
+                    s.to = p + dir * 1.9f;
+                    s.startScale = 0.28f;
+                    s.endScale = 0.05f;
+                    if (vfxAddMat) s.art.sharedMaterial = vfxAddMat;
+                }
+                return;
+            }
+
+            if (visuals && visuals.vfxBurst)
+                SpawnVfx(visuals.vfxBurst, p, new Color(1f, 0.26f, 0.20f, 0.95f), 0.55f, 3.10f, 0.44f, 85f, true);
+            else
+                Burst(p, new Color(1f, 0.24f, 0.20f), 2.1f);
+
+            if (free.Count > 1 && membrane)
+            {
+                var ring = Rent(p, new Color(1f, 0.34f, 0.28f, 0.85f), 0.5f, false, 0.46f);
+                ring.art.sprite = membrane;
+                ring.startScale = 0.55f;
+                ring.endScale = 3.65f;
+                if (vfxAddMat) ring.art.sharedMaterial = vfxAddMat;
+            }
+            int sparks = Mathf.Min(6, Mathf.Max(0, free.Count - 1));
+            for (int i = 0; i < sparks; i++)
+            {
+                float a = i * (Mathf.PI * 2f / Mathf.Max(1, sparks)) + 0.2f;
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                var sp = Rent(p + dir * 0.25f, new Color(1f, 0.40f, 0.26f, 0.92f), 0.26f, true, 0.36f);
+                sp.to = p + dir * 1.75f;
+                sp.bend = (i % 2 == 0 ? 1f : -1f) * 0.14f;
+                sp.startScale = 0.26f;
+                sp.endScale = 0.05f;
+                if (vfxAddMat) sp.art.sharedMaterial = vfxAddMat;
+            }
+            if (coreHitShake > 0f && (entranceShakeRemaining <= 0f || coreHitShake >= entranceShakeAmplitude))
+            {
+                entranceShakeDuration = entranceShakeRemaining = 0.28f;
+                entranceShakeAmplitude = coreHitShake;
+            }
+        }
+
         void PlayShieldVfx(Vector2 p)
         {
             if (visuals && visuals.vfxGuardian)

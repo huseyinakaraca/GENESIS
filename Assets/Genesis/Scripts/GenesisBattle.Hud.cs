@@ -83,6 +83,12 @@ namespace Genesis {
             }
         }
         coreArt.color=Color.Lerp(new Color(1,.25f,.22f),Color.white,(visualTime-hurtAt)*3);
+        if(hpFill){
+            if(IsCoreLowHp()){
+                float lw=(0.45f+0.55f*Mathf.Sin(visualTime*5.2f))*lowHpPulseStrength;
+                hpFill.color=Color.Lerp(mint,new Color(1f,.36f,.30f),lw);
+            }else if(hpFill.color!=mint) hpFill.color=mint;
+        }
         Enemy activeMini=null;
         for(int i=0;i<enemies.Count;i++){if(enemies[i].alive && enemies[i].miniBoss){activeMini=enemies[i];break;}}
         bool showFinal=boss!=null && boss.alive && wave==TotalWaves;

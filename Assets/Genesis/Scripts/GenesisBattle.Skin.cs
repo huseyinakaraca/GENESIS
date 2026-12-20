@@ -116,8 +116,20 @@ namespace Genesis {
         if(hero){hero.localScale=Vector3.one*(1+.045f*Mathf.Sin(z*1.7f));hero.localRotation=Quaternion.Euler(0,0,z*3);for(int j=0;j<3;j++)if(floaters[j])floaters[j].anchoredPosition=origins[j]+new Vector2(22*Mathf.Sin(z*.65f+j),21*Mathf.Cos(z*.8f+j));}
         if(!world.activeSelf)return;
         AnimateAtmosphere(z);
-        core.transform.localScale=Vector3.one*(2.19f+.09f*Mathf.Sin(z*2));
-        aura.localScale=Vector3.one*(3.5f+.52f*Mathf.Sin(z*2-.6f));
+        float hitAge=visualTime-hurtAt;
+        float hitPulse=hitAge>=0f && hitAge<coreHitFlashDuration ? 1f-hitAge/coreHitFlashDuration : 0f;
+        bool lowHp=IsCoreLowHp();
+        float beatFreq=lowHp ? 3.8f : 2f;
+        float coreRecoil=hitPulse>0f ? -0.18f*Mathf.Sin(hitPulse*Mathf.PI) : 0f;
+        core.transform.localScale=Vector3.one*(2.19f+.09f*Mathf.Sin(z*beatFreq)+coreRecoil);
+        aura.localScale=Vector3.one*(3.5f+.52f*Mathf.Sin(z*beatFreq-.6f)+hitPulse*0.65f);
+        var auraSr=aura.GetComponent<SpriteRenderer>();
+        if(auraSr){
+            if(!auraBaseCached){auraBaseColor=auraSr.color;auraBaseCached=true;}
+            float lowWave=lowHp ? (0.45f+0.55f*Mathf.Sin(z*4.2f))*lowHpPulseStrength : 0f;
+            float warnT=Mathf.Clamp01(Mathf.Max(hitPulse*0.85f, lowWave));
+            auraSr.color=warnT>0.001f ? Color.Lerp(auraBaseColor, new Color(1f,0.22f,0.18f,Mathf.Max(auraBaseColor.a,0.52f)), warnT) : auraBaseColor;
+        }
         for(int i=0;i<units.Length;i++){
             var u=units[i];if(u==null)continue;
             u.kick=Mathf.Max(0,u.kick-Time.deltaTime*(fast?1.35f:1f));u.bloom=Mathf.Max(0,u.bloom-Time.deltaTime*1.8f);

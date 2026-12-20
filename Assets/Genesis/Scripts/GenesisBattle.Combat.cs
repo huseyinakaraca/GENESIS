@@ -105,9 +105,10 @@ namespace Genesis
             e.shell.color=pulse<=1?gold:new Color(1,.52f,.73f);
             if(pulse>0)return;
             pulse=pulsePeriod*DifficultyShockPeriodScale();pulseHits++;
-            if(shield>0){shield--;PlaySfx(SfxEvent.ShieldBreak);}else{hp=Mathf.Max(0,hp-2);stats.tookCoreDamage=true;}
+            bool absorbed=false;
+            if(shield>0){shield--;absorbed=true;PlaySfx(SfxEvent.ShieldBreak);}else{hp=Mathf.Max(0,hp-2);stats.tookCoreDamage=true;}
             hurtAt=visualTime;Tone(3);
-            PlayBossShockVfx(e.go.transform.position,core.transform.position);UpdateHUD();
+            PlayBossShockVfx(e.go.transform.position,core.transform.position);PlayCoreDamageVfx(absorbed);UpdateHUD();
         }
     }
 }

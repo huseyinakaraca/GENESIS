@@ -514,7 +514,7 @@ namespace Genesis
                         e.distance+=e.speed*MiniBossSpeedMultiplier(e)*dt*(e.slowTime>0?.55f:1); e.slowTime-=dt;
                         MoveCell(e,i,dt);
                         
-                        if(e.distance>=totalLength) { if(e.boss){hp=0;stats.tookCoreDamage=true;}else if(shield>0){shield--;PlaySfx(SfxEvent.ShieldBreak);}else{hp-=e.kind==Strain.Heavy?2:1;stats.tookCoreDamage=true;} hurtAt=visualTime;Tone(3); e.alive=false; ClearEnemyPoison(e); UpdateHUD(); Burst(Route[Route.Length-1],Color.red,1.6f); }
+                        if(e.distance>=totalLength) { bool absorbed=false; if(e.boss){hp=0;stats.tookCoreDamage=true;}else if(shield>0){shield--;absorbed=true;PlaySfx(SfxEvent.ShieldBreak);}else{hp-=e.kind==Strain.Heavy?2:1;stats.tookCoreDamage=true;} hurtAt=visualTime;Tone(3); e.alive=false; ClearEnemyPoison(e); UpdateHUD(); PlayCoreDamageVfx(absorbed); }
                         else if(e.boss)BossAttack(e,dt);
                         else if(e.miniBoss)UpdateMiniBoss(e,dt);
                     }
