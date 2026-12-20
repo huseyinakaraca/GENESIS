@@ -73,19 +73,34 @@ MonoBehaviour:
     hpScale: 1
     speedScale: 1
     miniBossScale: 1
+    bossHpScale: 1
     shockPeriodScale: 1
+    spawnRateScale: 1
+    extraWaveEnemies: 0
+    abilityCooldownScale: 1
+    eliteStrainShift: 0
     rewardScale: 1
   - turkishName: Zor
     englishName: Hard
-    hpScale: 1.25
+    hpScale: 1.32
     speedScale: 1.12
-    miniBossScale: 1.35
-    shockPeriodScale: 0.9
-    rewardScale: 1.5
+    miniBossScale: 1.42
+    bossHpScale: 1.4
+    shockPeriodScale: 0.86
+    spawnRateScale: 0.9
+    extraWaveEnemies: 2
+    abilityCooldownScale: 0.88
+    eliteStrainShift: 1
+    rewardScale: 1.55
   - turkishName: "K\xE2bus"
     englishName: Nightmare
-    hpScale: 1.5
-    speedScale: 1.2
-    miniBossScale: 1.6
-    shockPeriodScale: 0.82
-    rewardScale: 2.2
+    hpScale: 1.65
+    speedScale: 1.22
+    miniBossScale: 1.8
+    bossHpScale: 1.85
+    shockPeriodScale: 0.72
+    spawnRateScale: 0.8
+    extraWaveEnemies: 4
+    abilityCooldownScale: 0.75
+    eliteStrainShift: 2
+    rewardScale: 2.35

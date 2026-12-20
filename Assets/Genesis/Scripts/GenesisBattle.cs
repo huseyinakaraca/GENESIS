@@ -516,7 +516,7 @@ namespace Genesis
                 else MarkEnemyDiscovered(1<<(int)e.kind);
             }
             if(endlessMode){e.hp=e.max*=EndlessHpScale(wave);e.speed*=EndlessSpeedScale(wave);}
-            float diffHpScale=e.miniBoss?DifficultyMiniBossScale():DifficultyHpScale();
+            float diffHpScale=e.miniBoss?DifficultyMiniBossScale():(e.boss?DifficultyBossHpScale():DifficultyHpScale());
             e.hp=e.max*=diffHpScale;
             if(e.miniBoss && region==2)e.miniShieldMax=e.max*crystalAegisMaxRatio;
             e.speed*=DifficultySpeedScale();
@@ -583,13 +583,13 @@ namespace Genesis
                 if(!waveActive) {
                     nextWaveTimer-=dt;
                     if(nextWaveTimer<=0 && (endlessMode || wave<TotalWaves)) {
-                        wave++; waveCount=endlessMode?EndlessWaveEnemyCount(wave):4+wave*2; spawned=0; spawnTimer=0; waveActive=true;
+                        wave++; waveCount=endlessMode?EndlessWaveEnemyCount(wave):4+wave*2+(wave>=2?DifficultyExtraWaveEnemies():0); spawned=0; spawnTimer=0; waveActive=true;
                         ShowWaveBanner(endlessMode?(L("SONSUZ DALGA ","ENDLESS WAVE ")+wave):(L("DALGA ","WAVE ")+wave+" / "+TotalWaves),gold);
                         UpdateHUD();
                     }
                 } else {
                     spawnTimer-=dt;
-                    if(spawned<waveCount && spawnTimer<=0 && CanSpawnEndlessEnemy()) { Spawn(); spawnTimer=enemies[enemies.Count-1].kind==Strain.Swarm?.29f:spawnPeriod; }
+                    if(spawned<waveCount && spawnTimer<=0 && CanSpawnEndlessEnemy()) { Spawn(); spawnTimer=(enemies[enemies.Count-1].kind==Strain.Swarm?.29f:spawnPeriod)*DifficultySpawnRateScale(); }
                 }
                 for(int i=enemies.Count-1;i>=0;i--) {
                     var e=enemies[i];

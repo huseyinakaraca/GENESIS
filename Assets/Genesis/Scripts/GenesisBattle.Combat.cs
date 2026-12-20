@@ -73,9 +73,15 @@ namespace Genesis
         }
         Strain ChooseStrain(){
             if(wave==TotalWaves && spawned==waveCount-1)return Strain.Apex;
-            if(wave>=3 && spawned%8<3)return Strain.Swarm;
-            if(wave>=5 && spawned%6==5)return Strain.Heavy;
-            if(wave>=4 && spawned%4==3)return Strain.Armored;
+            int shift=endlessMode?0:DifficultyEliteStrainShift();
+            if(shift>=2 && wave>=5){
+                if(spawned%5==4)return Strain.Heavy;
+                if(spawned%3==2)return Strain.Armored;
+            }
+            if(shift==0 && wave>=3 && spawned%8<3)return Strain.Swarm;
+            if(wave>=Mathf.Max(2,5-shift) && spawned%6==5)return Strain.Heavy;
+            if(wave>=Mathf.Max(2,4-shift) && spawned%4==3)return Strain.Armored;
+            if(shift>0 && wave>=Mathf.Max(2,3-shift) && spawned%8<3)return Strain.Swarm;
             if(wave>=2 && spawned%3==1)return Strain.Swift;
             return Strain.Normal;
         }

@@ -219,7 +219,12 @@ namespace Genesis
         float DifficultyHpScale() => GetDifficultyDef((int)difficulty).hpScale;
         float DifficultySpeedScale() => GetDifficultyDef((int)difficulty).speedScale;
         float DifficultyMiniBossScale() => GetDifficultyDef((int)difficulty).miniBossScale;
+        float DifficultyBossHpScale() => GetDifficultyDef((int)difficulty).bossHpScale;
         float DifficultyShockPeriodScale() => GetDifficultyDef((int)difficulty).shockPeriodScale;
+        float DifficultySpawnRateScale() => GetDifficultyDef((int)difficulty).spawnRateScale;
+        int DifficultyExtraWaveEnemies() => GetDifficultyDef((int)difficulty).extraWaveEnemies;
+        float DifficultyAbilityCooldownScale() => GetDifficultyDef((int)difficulty).abilityCooldownScale;
+        int DifficultyEliteStrainShift() => GetDifficultyDef((int)difficulty).eliteStrainShift;
         float DifficultyRewardScale() => GetDifficultyDef((int)difficulty).rewardScale;
 
         string DifficultyName(Difficulty d)

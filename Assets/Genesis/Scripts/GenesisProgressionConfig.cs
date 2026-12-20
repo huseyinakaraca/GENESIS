@@ -38,7 +38,12 @@ namespace Genesis
             [Min(0.1f)] public float hpScale = 1f;
             [Min(0.1f)] public float speedScale = 1f;
             [Min(0.1f)] public float miniBossScale = 1f;
+            [Min(0.1f)] public float bossHpScale = 1f;
             [Min(0.1f)] public float shockPeriodScale = 1f;
+            [Min(0.25f)] public float spawnRateScale = 1f;
+            [Min(0)] public int extraWaveEnemies = 0;
+            [Min(0.3f)] public float abilityCooldownScale = 1f;
+            [Range(0, 3)] public int eliteStrainShift = 0;
             [Min(0.1f)] public float rewardScale = 1f;
         }
 
@@ -149,28 +154,43 @@ namespace Genesis
                     hpScale = 1.00f,
                     speedScale = 1.00f,
                     miniBossScale = 1.00f,
+                    bossHpScale = 1.00f,
                     shockPeriodScale = 1.00f,
+                    spawnRateScale = 1.00f,
+                    extraWaveEnemies = 0,
+                    abilityCooldownScale = 1.00f,
+                    eliteStrainShift = 0,
                     rewardScale = 1.00f
                 },
                 new DifficultyDef
                 {
                     turkishName = "Zor",
                     englishName = "Hard",
-                    hpScale = 1.25f,
+                    hpScale = 1.32f,
                     speedScale = 1.12f,
-                    miniBossScale = 1.35f,
-                    shockPeriodScale = 0.90f,
-                    rewardScale = 1.50f
+                    miniBossScale = 1.42f,
+                    bossHpScale = 1.40f,
+                    shockPeriodScale = 0.86f,
+                    spawnRateScale = 0.90f,
+                    extraWaveEnemies = 2,
+                    abilityCooldownScale = 0.88f,
+                    eliteStrainShift = 1,
+                    rewardScale = 1.55f
                 },
                 new DifficultyDef
                 {
                     turkishName = "Kâbus",
                     englishName = "Nightmare",
-                    hpScale = 1.50f,
-                    speedScale = 1.20f,
-                    miniBossScale = 1.60f,
-                    shockPeriodScale = 0.82f,
-                    rewardScale = 2.20f
+                    hpScale = 1.65f,
+                    speedScale = 1.22f,
+                    miniBossScale = 1.80f,
+                    bossHpScale = 1.85f,
+                    shockPeriodScale = 0.72f,
+                    spawnRateScale = 0.80f,
+                    extraWaveEnemies = 4,
+                    abilityCooldownScale = 0.75f,
+                    eliteStrainShift = 2,
+                    rewardScale = 2.35f
                 }
             };
         }

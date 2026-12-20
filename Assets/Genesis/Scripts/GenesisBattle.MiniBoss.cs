@@ -118,6 +118,7 @@ namespace Genesis
                 e.miniTimer = second ? 2.9f : 3.2f;
             }
 
+            e.miniTimer *= DifficultyAbilityCooldownScale();
             e.hp = e.max;
             e.tint = Color.white;
             e.art.sprite = EnemyVisualSprite(e);
@@ -188,22 +189,23 @@ namespace Genesis
                 {
                     e.miniWarn = 0f;
                     e.miniUses++;
+                    float cdScale = DifficultyAbilityCooldownScale();
                     if (region == 0)
                     {
                         e.miniActive = abyssSurgeDuration;
-                        e.miniTimer = abyssSurgeCooldown;
+                        e.miniTimer = abyssSurgeCooldown * cdScale;
                     }
                     else if (region == 1)
                     {
                         e.miniActive = volcanicCarapaceDuration;
-                        e.miniTimer = volcanicCarapaceCooldown;
+                        e.miniTimer = volcanicCarapaceCooldown * cdScale;
                     }
                     else
                     {
                         e.miniShieldMax = e.max * crystalAegisMaxRatio;
                         e.miniShield = e.miniShieldMax;
                         e.miniActive = crystalAegisDuration;
-                        e.miniTimer = crystalAegisCooldown;
+                        e.miniTimer = crystalAegisCooldown * cdScale;
                     }
                     PlayMiniBossTelegraphVfx(e.go.transform.position, tone, false);
                     Notify(MiniBossAbilityName(region));
