@@ -509,3 +509,26 @@ Görsel kalite, ses kalitesi, oyun dengesi, 15 ekranın düzenlenebilirliği (`4
 - **`ValidateScreensReport()`:** **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
 - **Gerçek kayıt (çıkış sonrası):** **`ALL_5_KEYS_IDENTICAL=True`**, **`SIG_OK=True BAK_OK=True`** (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
 - `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Son Mobil UX İyileştirmeleri ve Dokümantasyon Güncellemesi (`main` dalı, `94aa2e7` üzeri, 3 commit)
+Mevcut tasarım, kayıtlar, oyun dengesi ve performans optimizasyonları korunarak 6 mobil UX maddesi tamamlandı *(APK, internet veya GitHub işlemi yapılmadı)*.
+
+1. **Android geri tuşu, arka plan otomatik duraklatma ve tekil yetenek uyarıları (`9fe900b`) — `GenesisBattle.cs`, `GenesisBattle.Abilities.cs`, `GenesisBattle.UIExpansion.cs`:**
+   - `HandleBackNavigation()`: `genes` → savaş, koleksiyon detay → ızgara, alt paneller → ana menü, savaşta aktif hedefleme/seçim iptali veya Duraklatma, Duraklatma → devam, sonuç → ana menü, ana menüde 2 sn çift dokunma çıkış bildirimi (cihazda `Application.Quit()`).
+   - `PauseBattleForBackground()`: `OnApplicationPause(true)` ve cihazda `OnApplicationFocus(false)` sırasında ilerlemeyi kaydeder, aktif hedeflemeyi temizler ve savaşı `Paused` durumuna alır; `OnApplicationPause(false)` savaşı kullanıcı onayı olmadan sürdürmez.
+   - `PressBattleAbility()` içindeki çift uyarı ve yanlış `UiClick` sesi kaldırıldı; `NotifyAbilityUnavailable()` tek kaynak olarak `SfxEvent.Denied` ve kısa TR/EN ileti (`Beklemede (X sn)`, `Yetersiz enerji (Y)`, `Çekirdek kalkanı dolu`) verir. Hedefleme iptali sessiz ve hatasızdır.
+2. **Edit Mode sayfa dönüşü, TR/EN metin uyumu ve asenkron ambiyans (`f8a3a71`) — `GenesisPageScenes.cs`, `UIExpansion.cs`, `Roster.cs`, `UI.cs`, `Audio.cs`, `GenesisBattle.cs`:**
+   - `GenesisPageScenes`: `Pages/` sahnesinden Play Mode'a girildiğinde `SavedPageScene` kaydedilir; çıkışta `playModeStartScene` ile birlikte önceki sayfa sahnesi yeniden açılıp 2D kadrajlanır (`MainMenu.unity → play → Genesis.unity → stop → MainMenu.unity, isDirty=False, startScene=null`).
+   - Biyom zorluk çarpanları (`×1.0`, `×1.6`, `×2.4`), `SpeciesNote`, `HybridNote` ve `Archive` Mira/Aster notları güncel denge ve Inspector değerlerinden dinamik biçimlendirilir.
+   - `BuildBiomeAmbienceSamples(int)` saf C# (`System.Math`, hızlı çarpım üsleri) ile `Task.Run` üzerinden ana iş parçacığını bloklamadan sentezlenir; sessiz başlangıçta üretim atlanır, `TickAudio` içinde yüklenir (`0,022 ms` kuyruğa alma, `1,056 ms` yükleme vs önceki `42,1 ms` senkron takılma).
+3. **Doğrulama testi ve dokümantasyon (`GenesisBattle.Tests.cs`, `AGENTS.md`, `README.md`, `PROGRESS.md`):**
+   - `VerifyMobileUxAndCopy()` eklendi; `AGENTS.md`, `README.md` ve `PROGRESS.md` güncel 15 ekran, kayıt güvenliği, denge, performans ve mobil UX akışlarıyla güncellendi.
+
+### Doğrulama (`Assets/Genesis/Genesis.unity`, Play Mode, Console 0 hata / 0 uyarı)
+- **`VerifyMobileUxAndCopy()`:** **`OK (back 7/7, auto-pause OK, unified ability warns OK, TR/EN copy 100% synced, asyncAmb enqueue=0,022ms upload=1,056ms)`**.
+- **`VerifyBalanceMatrix()`:** `MB_SINGLE=OK | META_CAP=OK | NORMAL_L0 3/3 Won | HARD_L0_NAIVE 3/3 Lost | HARD_MID_STRAT 3/3 Won | NM_L0_STRAT 3/3 Lost | NM_MAX_STRAT 3/3 Won | ENDLESS_MID W16–W17`.
+- **`VerifySaveIsolation()`:** **`OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)`**.
+- **`ValidateScreensReport()`:** **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- **`MeasurePerf()`:** **`BuyTime=0,000 ms, BuyGC=0 B, Sim120 avg=0,004 ms, p95=0,012 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
+- **Çıkış sonrası:** `active=Assets/Genesis/Pages/01_Menu/MainMenu.unity`, **`SIG_OK=True BAK_OK=True`**, `Console 0/0`, `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).

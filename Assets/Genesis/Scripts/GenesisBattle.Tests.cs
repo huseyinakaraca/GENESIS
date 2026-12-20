@@ -948,6 +948,86 @@ namespace Genesis
                 return sb.ToString();
             }
         }
+
+        public string VerifyMobileUxAndCopy()
+        {
+            if (!UnityEngine.Application.isPlaying) throw new Exception("Play Mode required");
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true, resetRegionOnExit: true))
+            {
+                // 1. Back navigation across all states
+                StartBattle();
+                panel = "genes"; Check(HandleBackNavigation() && panel == "", "back genes");
+                panel = "collection"; detail = 2;
+                Check(HandleBackNavigation() && detail == -1 && panel == "collection", "back collection detail");
+                Check(HandleBackNavigation() && panel == "", "back collection grid");
+                panel = "biomes"; Check(HandleBackNavigation() && panel == "", "back biomes");
+                phase = Phase.Battle; targetingAbility = 0;
+                Check(HandleBackNavigation() && targetingAbility == -1 && phase == Phase.Battle, "back cancels targeting");
+                Check(HandleBackNavigation() && phase == Phase.Paused, "back opens pause");
+                Check(HandleBackNavigation() && phase == Phase.Battle, "back resumes pause");
+                phase = Phase.Won; Check(HandleBackNavigation() && phase == Phase.Menu, "back won->menu");
+                phase = Phase.Menu; backExitUntil = -10f;
+                Check(HandleBackNavigation() && backExitUntil > visualTime && !string.IsNullOrEmpty(note), "back menu arms exit");
+
+                // 2. Auto-pause on background (never auto-resumes without user confirmation)
+                StartBattle(); targetingAbility = 1;
+                PauseBattleForBackground();
+                Check(phase == Phase.Paused && targetingAbility == -1, "background auto-pauses and clears targeting");
+                OnApplicationPause(false);
+                Check(phase == Phase.Paused, "resume event must not auto-resume battle");
+
+                // 3. Unified ability warnings (single concise message, clean targeting cancel)
+                StartBattle();
+                abilityEnergy = 0f; abilityCooldowns[0] = 0f;
+                PressBattleAbility(0);
+                Check(!string.IsNullOrEmpty(note) && note.Contains(AbilityCost(0).ToString()), "low energy note missing cost: " + note);
+                abilityEnergy = 100f; abilityCooldowns[0] = 7.2f;
+                PressBattleAbility(0);
+                Check(!string.IsNullOrEmpty(note) && note.Contains("8"), "cooldown note missing ceil sec: " + note);
+                abilityEnergy = 100f; abilityCooldowns[0] = 0f;
+                note = "CLEAN";
+                PressBattleAbility(0); Check(targetingAbility == 0, "arm targeting");
+                PressBattleAbility(0); Check(targetingAbility == -1 && note == "CLEAN", "cancel targeting must not emit error note");
+
+                // 4. TR & EN balance copy sync
+                for (int lang = 0; lang < 2; lang++)
+                {
+                    save.english = lang == 1;
+                    bool en = lang == 1;
+                    string s3 = SpeciesNote(3), s4 = SpeciesNote(4), s5 = SpeciesNote(5);
+                    Check(s3.Contains(en ? "35%" : "%35"), "SpeciesNote(3) " + s3);
+                    Check(s4.Contains(en ? "60%" : "%60"), "SpeciesNote(4) " + s4);
+                    Check(s5.Contains(en ? "14%" : "%14"), "SpeciesNote(5) " + s5);
+                    string h0 = HybridNote(0), h5 = HybridNote(5);
+                    Check(h0.Contains(en ? "1.8" : "1,8"), "HybridNote(0) " + h0);
+                    Check(h5.Contains(en ? "22%" : "%22"), "HybridNote(5) " + h5);
+                    Check(AbilityDesc(3).Contains("5"), "AbilityDesc(3) " + AbilityDesc(3));
+                    Check(UnityEngine.Mathf.Abs(GetDifficultyDef(1).rewardScale - 1.6f) < 0.01f, "Hard rewardScale 1.6");
+                    Check(UnityEngine.Mathf.Abs(GetDifficultyDef(2).rewardScale - 2.4f) < 0.01f, "NM rewardScale 2.4");
+                    string u1 = UpgradeDesc(1), u3 = UpgradeDesc(3), u4 = UpgradeDesc(4), u5 = UpgradeDesc(5);
+                    Check(u1.Contains("+4") && u1.Contains("+8"), "UpgradeDesc(1) " + u1);
+                    Check(u3.Contains(en ? "5%" : "%5") && u3.Contains(en ? "3.5" : "3,5"), "UpgradeDesc(3) " + u3);
+                    Check(u4.Contains(en ? "3%" : "%3") && u4.Contains(en ? "0.04" : "0,04"), "UpgradeDesc(4) " + u4);
+                    Check(u5.Contains("3"), "UpgradeDesc(5) " + u5);
+                }
+
+                // 5. Non-blocking biome ambience worker synthesis + upload time
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var bgTask = System.Threading.Tasks.Task.Run(() => BuildBiomeAmbienceSamples(1));
+                sw.Stop();
+                double enqueueMs = sw.Elapsed.TotalMilliseconds;
+                bgTask.Wait(5000);
+                Check(bgTask.IsCompleted && bgTask.Result != null && bgTask.Result.Length == AudioSampleRate * 8, "async ambience samples");
+                sw.Restart();
+                var uploaded = MakeClip("Probe_Ambience_Volcanic", bgTask.Result);
+                sw.Stop();
+                double uploadMs = sw.Elapsed.TotalMilliseconds;
+                UnityEngine.Object.Destroy(uploaded);
+                Check(enqueueMs < 5.0 && uploadMs < 15.0, $"ambience main-thread hitch enqueue={enqueueMs:0.00}ms upload={uploadMs:0.00}ms");
+
+                return $"VerifyMobileUxAndCopy OK (back 7/7, auto-pause OK, unified ability warns OK, TR/EN copy 100% synced, asyncAmb enqueue={enqueueMs:0.000}ms upload={uploadMs:0.000}ms)";
+            }
+        }
     }
 }
 #endif

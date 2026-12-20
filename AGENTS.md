@@ -25,6 +25,12 @@
 - Play Mode test oturumunda VerifyCombat() ile varsayılan sekiz dalgayı dene. Test aktif savaşı sıfırlar ve kayıt yazımını baskılar. VerifyColony() içindeki eski otomatik savunma artık evrim kullanmadığından son dalgayı kaybedebilir.
 
 ## Biyom ve ekran düzenleme
-- Assets/Genesis/Screens içindeki 13 prefabı Prefab Mode ile aç. Battle, VolcanicRift ve CrystalColony aynı HUD bağ düzenini kullanır. Rota için Channel, yuva için Socket ve varsayılan atmosfer için Biome öğelerini düzenle.
+- Assets/Genesis/Screens içindeki 15 prefabı Prefab Mode veya Assets/Genesis/Pages sahneleriyle düzenle. Battle, VolcanicRift ve CrystalColony aynı HUD bağ düzenini kullanır. Rota için Channel, yuva için Socket ve varsayılan atmosfer için Biome öğelerini düzenle.
+- Pages sahnesinden Play Mode açıldığında Genesis.unity çalışır; çıkışta önceki `playModeStartScene` ve açık sayfa sahnesi (`GenesisPageScenes.cs`) geri yüklenir.
 - Genesis sahnesinde Genesis Colony > Genesis Battle > Optional Art Overrides alanlarına Sprite ata. Boş alanlar mevcut görselleri kullanır. Karakterleri ortalanmış, şeffaf ve tek sprite olarak içe aktar. Biyom için dikey görsel tercih et.
 - CreateLayouts ilk oluşturma aracıdır. Mevcut düzenleri değiştirmek için yeniden üretme. VerifyBiomes yalnız Play Mode test oturumunda kullanılmalıdır.
+
+## Kayıt, denge ve mobil UX doğrulamaları
+- SaveData v2 (`genesis.save`, `genesis.save.sig`, `genesis.save.bak`, `genesis.save.bak.sig`) FNV-1a imzalı yedekten kurtarma ve ertelenmiş savaş içi yazım kullanır.
+- Tüm `Verify*` testleri yeniden girilebilir `BeginIsolatedTest` (`testScopeDepth`) kapsamıyla çalışır; Play Mode testlerinde `VerifySaveIsolation()`, `VerifyBalanceMatrix()` ve `VerifyMobileUxAndCopy()` ile kayıt değişmezliğini, denge eğrilerini, geri tuşunu, arka plan otomatik duraklatmayı, TR/EN metin uyumunu ve asenkron ambiyansı doğrula.
+- Android geri tuşu/hareketi `HandleBackNavigation()`, uygulama arka plan/odak kaybı `PauseBattleForBackground()` ile yönetilir; savaş kullanıcı onayı olmadan sürdürülmez. Biyom ambiyansı arka plan iş parçacığında (`Task.Run`) sentezlenir.
