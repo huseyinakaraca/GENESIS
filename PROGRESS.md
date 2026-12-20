@@ -613,3 +613,8 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
   - `Device_Test06_Biomes.png`: koyu dikdörtgen çerçeve yok, 3 eşit kart, düzenli boşluk, `Geri` güvenli alanda.
   - `Device_Test06_Launcher.png`: yumuşak turkuaz adaptif simge, kırpılma ve siyah zemin yok.
 - **Sınır:** Xiaomi HyperOS güvenlik politikası `adb shell input tap/keyevent` (`INJECT_EVENTS`) çağrılarını engellediği için diğer alt ekranların (`Evrim`, `Ayarlar`, `Koleksiyon`, `Başarımlar`, `Ansiklopedi`, `Savaş`, `Duraklatma`, `Adaptasyon`, `Zafer/Yenilgi`) gerçek cihaz görüntüleri otomasyonla alınamadı; bu ekranlar 160 kontrollü Play Mode denetiminde doğrulandı.
+
+## Xiaomi oranında üç menünün yerleşimi
+- Ayarlar kartları genişletildi, satır içi ikon, başlık, açıklama ve durum etiketleri dengelendi. Geri düğmesi ayar grubuna yaklaştırıldı.
+- Biyoarşiv kartları eşit aralıklarla genişletildi. Biyom kartları ve zorluk şeridi aynı genişliğe getirildi, açıklamalara daha fazla yer ayrıldı. Konum ve yazı değerleri mevcut düzenlenebilir prefablar üzerinden uygulanıyor.
+- Unity Play Mode’da 1220×2712 ve asimetrik Safe Area ile yalnızca bu üç ekranın TR/EN görünümleri doğrulandı. Kart ölçüleri, Safe Area sınırları, ilgili etiketler ve oyuncu kaydının değişmediği kontrol edildi. Altı görünüm geçti. Console sorgusunda hata veya uyarı yoktu.
