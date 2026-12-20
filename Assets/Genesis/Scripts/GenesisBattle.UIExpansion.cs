@@ -1021,7 +1021,8 @@ namespace Genesis
                 achToastRt.gameObject.SetActive(false);
                 achToastGap = .3f;
                 save.pendingAchievementToasts.RemoveAt(0);
-                Persist();
+                if (phase == Phase.Battle) MarkSaveDirty();
+                else Persist();
                 return;
             }
             float alpha = Mathf.Clamp01(Mathf.Min((AchToastDuration - achToastTimer) / .2f, achToastTimer / .25f));

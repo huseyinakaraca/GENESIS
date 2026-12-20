@@ -35,6 +35,7 @@ namespace Genesis
 
         BattleStats stats;
         bool endStatsRecorded;
+        int flushedKills, flushedMerges, flushedEvolutions, flushedRecycles;
 
         void EnsureBattleStatsArrays()
         {
@@ -63,6 +64,7 @@ namespace Genesis
             stats.isNewBestEndless = false;
             Array.Clear(stats.damageBySpecies, 0, BaseSpeciesCount);
             Array.Clear(stats.speciesUsed, 0, BaseSpeciesCount);
+            flushedKills = flushedMerges = flushedEvolutions = flushedRecycles = 0;
             endStatsRecorded = false;
         }
 
@@ -106,6 +108,40 @@ namespace Genesis
             return idx >= 0 ? stats.damageBySpecies[idx] : 0f;
         }
 
+        bool FlushIncrementalRunProgress()
+        {
+            if (save == null) return false;
+            EnsureBattleStatsArrays();
+            int curKills = Mathf.Max(kills, stats.enemiesKilled);
+            int curMerges = Mathf.Max(merges, stats.mergesMade);
+            int curEvos = adaptations;
+            int curRecycles = stats.unitsRecycled;
+
+            bool changed = false;
+            int dKills = curKills - flushedKills;
+            if (dKills > 0) { save.totalKills += dKills; flushedKills = curKills; changed = true; }
+            int dMerges = curMerges - flushedMerges;
+            if (dMerges > 0) { save.totalMerges += dMerges; flushedMerges = curMerges; changed = true; }
+            int dEvos = curEvos - flushedEvolutions;
+            if (dEvos > 0) { save.totalEvolutions += dEvos; flushedEvolutions = curEvos; changed = true; }
+            int dRecycles = curRecycles - flushedRecycles;
+            if (dRecycles > 0) { save.totalRecycles += dRecycles; flushedRecycles = curRecycles; changed = true; }
+
+            if (endlessMode && wave > 0)
+            {
+                EnsureEndlessSaveArrays();
+                int r = Mathf.Clamp(region, 0, 2);
+                int prevW = save.endlessBestWaves[r];
+                int prevK = save.endlessBestKills[r];
+                float prevT = save.endlessBestTime[r];
+                RecordEndlessResult(region, wave, curKills, stats.battleDuration);
+                if (save.endlessBestWaves[r] != prevW || save.endlessBestKills[r] != prevK || !Mathf.Approximately(save.endlessBestTime[r], prevT))
+                    changed = true;
+            }
+            if (changed) MarkSaveDirty();
+            return changed;
+        }
+
         void RecordEndStats()
         {
             if (endStatsRecorded) return;
@@ -121,13 +157,7 @@ namespace Genesis
                 if (!endlessMode && wave > save.best)
                     stats.isNewBestWave = true;
 
-                if (endlessMode)
-                    RecordEndlessResult(region, wave, stats.enemiesKilled, stats.battleDuration);
-
-                save.totalKills += stats.enemiesKilled;
-                save.totalMerges += stats.mergesMade;
-                save.totalEvolutions += adaptations;
-                save.totalRecycles += stats.unitsRecycled;
+                FlushIncrementalRunProgress();
             }
         }
 
@@ -142,7 +172,7 @@ namespace Genesis
             if (!hasProgress) return;
             RecordEndStats();
             CheckBattleAchievements(persist: false);
-            Persist();
+            PersistIfDirty();
         }
 
         Enemy SelectTargetForUnit(Unit u)

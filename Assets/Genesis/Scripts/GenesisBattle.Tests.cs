@@ -104,8 +104,28 @@ namespace Genesis
             Check(clamped.hybrids == HybridMaskAll && clamped.samples == 0 && clamped.best == 0 && clamped.coreLevel == 5, "clamped ranges");
             Check(clamped.upgradeLevels[0] == 5 && clamped.upgradeLevels[1] == 5 && clamped.upgradeLevels[2] == 3 && clamped.upgradeLevels[3] == 5 && clamped.upgradeLevels[4] == 5 && clamped.upgradeLevels[5] == 3, "upgrade caps clamped");
             Check(clamped.totalWins == 0 && clamped.totalKills == 0, "negative counters clamped");
+            // Backup & checksum recovery tests (pure in-memory, zero real PlayerPrefs writes)
+            string validSig = ComputeSaveSignature(v2Json);
+            var recCorrupt = LoadSaveWithRecovery("{corrupt", validSig, v2Json, validSig, out bool r1, out bool p1);
+            Check(r1 && p1 && recCorrupt.samples == 120 && recCorrupt.best == 8 && recCorrupt.totalWins == 5, "corrupt primary recovers backup");
+
+            string tamperedJson = v2Json.Replace("\"samples\":120", "\"samples\":99999");
+            var recTampered = LoadSaveWithRecovery(tamperedJson, validSig, v2Json, validSig, out bool r2, out bool p2);
+            Check(r2 && p2 && recTampered.samples == 120, "tampered primary rejected and recovers backup");
+
+            string truncatedJson = v2Json.Substring(0, v2Json.Length / 2);
+            var recTrunc = LoadSaveWithRecovery(truncatedJson, "", v2Json, validSig, out bool r3, out bool p3);
+            Check(r3 && p3 && recTrunc.samples == 120 && recTrunc.endlessBestWaves[0] == 12, "truncated primary recovers backup");
+
+            string legacyRaw = "{\"version\":1,\"hybrids\":7,\"samples\":88,\"best\":8,\"coreLevel\":5,\"sound\":true}";
+            var legLoaded = LoadSaveWithRecovery(legacyRaw, "", "", "", out bool r4, out bool p4);
+            Check(!r4 && p4 && legLoaded.version == CurrentSaveVersion && legLoaded.legacyBiomeBypass && legLoaded.samples == 88, "unsigned legacy loads and requests persist");
+
+            var bothBad = LoadSaveWithRecovery("{bad", "0000", "truncated", "1111", out bool r5, out bool p5);
+            Check(!r5 && !p5 && bothBad.version == CurrentSaveVersion && bothBad.samples == 0 && bothBad.sound, "both corrupt yields clean defaults");
+
             Check(StarterSpeciesMask == 0x3F && HybridMaskAll == 0x3F, "6-bit masks");
-            return "VerifySaveMigration OK (v0->v2, v1->v2, v2 round-trip, legacyBiomeBypass, coreLevel mirror, empty/corrupt, clamp)";
+            return "VerifySaveMigration OK (v0->v2, v1->v2, v2 round-trip, backup recovery, tamper reject, legacy, empty/corrupt, clamp)";
         }
 
         public string VerifyPortraits()

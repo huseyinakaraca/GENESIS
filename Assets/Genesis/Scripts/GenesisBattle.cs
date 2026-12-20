@@ -13,6 +13,11 @@ namespace Genesis
     {
         const int CurrentSaveVersion = 2;
         const int StarterSpeciesMask = 0x3F;
+        const string SaveKey = "genesis.save";
+        const string SaveBackupKey = "genesis.save.bak";
+        const string SaveChecksumKey = "genesis.save.sig";
+        const string SaveBackupChecksumKey = "genesis.save.bak.sig";
+        bool saveDirty;
         static readonly int[] UpgradeMaxLevelsStatic = { 5, 5, 3, 5, 5, 3 };
         [Serializable] public class SaveData
         {
@@ -61,31 +66,36 @@ namespace Genesis
             }
             return dst;
         }
-        static SaveData LoadAndMigrateJson(string raw, out bool migrated)
+        static string ComputeSaveSignature(string json)
         {
-            SaveData data = null;
-            if (!string.IsNullOrEmpty(raw))
+            if (json == null) return "";
+            ulong hash = 14695981039346656037UL;
+            for (int i = 0; i < json.Length; i++)
             {
-                try { data = JsonUtility.FromJson<SaveData>(raw); }
-                catch { data = null; }
+                hash ^= json[i];
+                hash *= 1099511628211UL;
             }
-            if (data == null)
+            return hash.ToString("x16");
+        }
+        static SaveData CreateDefaultSaveData()
+        {
+            return new SaveData
             {
-                migrated = !string.IsNullOrEmpty(raw);
-                return new SaveData
-                {
-                    version = CurrentSaveVersion,
-                    sound = true,
-                    unlockedSpeciesMask = StarterSpeciesMask,
-                    extraHybridIds = Array.Empty<string>(),
-                    biomeClears = new int[3],
-                    biomeBestWaves = new int[3],
-                    endlessBestWaves = new int[3],
-                    endlessBestKills = new int[3],
-                    endlessBestTime = new float[3],
-                    upgradeLevels = new int[6]
-                };
-            }
+                version = CurrentSaveVersion,
+                sound = true,
+                unlockedSpeciesMask = StarterSpeciesMask,
+                extraHybridIds = Array.Empty<string>(),
+                biomeClears = new int[3],
+                biomeBestWaves = new int[3],
+                endlessBestWaves = new int[3],
+                endlessBestKills = new int[3],
+                endlessBestTime = new float[3],
+                upgradeLevels = new int[6],
+                pendingAchievementToasts = new List<int>()
+            };
+        }
+        static SaveData NormalizeAndMigrateSave(SaveData data, out bool migrated)
+        {
             int originalVersion = data.version;
             migrated = originalVersion < CurrentSaveVersion;
             data.samples = Mathf.Max(0, data.samples);
@@ -132,6 +142,44 @@ namespace Genesis
             });
             data.version = CurrentSaveVersion;
             return data;
+        }
+        static bool TryParseValidSave(string raw, string expectedSig, out SaveData data, out bool migrated)
+        {
+            data = null;
+            migrated = false;
+            if (string.IsNullOrEmpty(raw)) return false;
+            string trimmed = raw.Trim();
+            if (trimmed.Length < 2 || trimmed[0] != '{' || trimmed[trimmed.Length - 1] != '}') return false;
+            if (!string.IsNullOrEmpty(expectedSig) && ComputeSaveSignature(raw) != expectedSig) return false;
+            SaveData parsed = null;
+            try { parsed = JsonUtility.FromJson<SaveData>(raw); }
+            catch { return false; }
+            if (parsed == null) return false;
+            data = NormalizeAndMigrateSave(parsed, out migrated);
+            return true;
+        }
+        static SaveData LoadSaveWithRecovery(string primaryRaw, string primarySig, string backupRaw, string backupSig, out bool recoveredFromBackup, out bool needsPersist)
+        {
+            recoveredFromBackup = false;
+            if (TryParseValidSave(primaryRaw, primarySig, out var primary, out bool primaryMigrated))
+            {
+                needsPersist = primaryMigrated || string.IsNullOrEmpty(primarySig) || string.IsNullOrEmpty(backupRaw);
+                return primary;
+            }
+            if (TryParseValidSave(backupRaw, backupSig, out var backup, out _))
+            {
+                recoveredFromBackup = true;
+                needsPersist = true;
+                return backup;
+            }
+            needsPersist = false;
+            return CreateDefaultSaveData();
+        }
+        static SaveData LoadAndMigrateJson(string raw, out bool migrated)
+        {
+            if (TryParseValidSave(raw, null, out var parsed, out migrated)) return parsed;
+            migrated = !string.IsNullOrEmpty(raw);
+            return CreateDefaultSaveData();
         }
         public GenesisSpecies[] species;
         SaveData save;
@@ -183,9 +231,14 @@ namespace Genesis
         string L(string tr, string en) => save.english ? en : tr;
         void Awake()
         {
-            string rawSave = PlayerPrefs.GetString("genesis.save", "");
-            save = LoadAndMigrateJson(rawSave, out bool saveMigrated);
-            if (saveMigrated && !string.IsNullOrEmpty(rawSave)) Persist();
+            string rawSave = PlayerPrefs.GetString(SaveKey, "");
+            string rawSig = PlayerPrefs.GetString(SaveChecksumKey, "");
+            string backupSave = PlayerPrefs.GetString(SaveBackupKey, "");
+            string backupSig = PlayerPrefs.GetString(SaveBackupChecksumKey, "");
+            save = LoadSaveWithRecovery(rawSave, rawSig, backupSave, backupSig, out bool recoveredFromBackup, out bool needsPersist);
+            if (recoveredFromBackup)
+                Debug.LogWarning("[GenesisSave] Primary save was invalid; recovered from backup.");
+            if (needsPersist) Persist();
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.Portrait;
             cam = Camera.main;
@@ -421,7 +474,7 @@ namespace Genesis
             PlayMergeVfx(Slots[target],species[b.type].accent,becameHybrid,b.tier,Slots[mergeFrom],species[a.type].accent);
             if(lesson!=Lesson.None && rosterLessonStep==2)AdvanceLessonStep(3);
             b.bloom=1;ReleaseUnit(a); units[mergeFrom]=null; mergeFrom=-1; recycleConfirmSlot=-1; selected=target;
-            UpdateUnit(b); CheckBattleAchievements(); Sound(); uiDirty=true;
+            UpdateUnit(b); CheckBattleAchievements(persist: false); Sound(); uiDirty=true;
         }
         Enemy CreateEnemy(){
             var e=new Enemy();e.go=Art("Drifter",cells[3],Route[0],2,world.transform);
@@ -585,7 +638,7 @@ namespace Genesis
                         foreach(var cell in units)if(cell!=null){if(cell.gene==2)bonus+=10;bonus+=UnitWaveDna(cell);int ws=(cell.gene==1?1:0)+UnitWaveShield(cell);if(ws>0 && AddCappedShield(ws)>0)gainedShield=true;}
                         int heal=RegenHealForWave(wave);if(heal>0)hp=Mathf.Min(coreHealth+GetUpgradeLevel(0)*2,hp+heal);
                         if(gainedShield){PlayShieldVfx(core.transform.position);PlaySfx(SfxEvent.ShieldForm);}
-                        Credit(bonus);rewardAt=visualTime;Vector2 corePos=core?(Vector2)core.transform.position:Route[Route.Length-1];PlayDnaGainVfx(corePos,bonus);PlayWaveClearVfx(corePos,wave,bonus);CheckBattleAchievements();nextWaveTimer=waveBreak;UpdateHUD();
+                        Credit(bonus);rewardAt=visualTime;Vector2 corePos=core?(Vector2)core.transform.position:Route[Route.Length-1];PlayDnaGainVfx(corePos,bonus);PlayWaveClearVfx(corePos,wave,bonus);FlushIncrementalRunProgress();CheckBattleAchievements(persist: false);PersistIfDirty();nextWaveTimer=waveBreak;UpdateHUD();
                     }
                 }
                 saveTimer+=Time.unscaledDeltaTime;
@@ -679,7 +732,51 @@ namespace Genesis
             uiDirty=true;
         }
         bool testing;
-        void Persist() { if(testing)return; save.version=CurrentSaveVersion; PlayerPrefs.SetString("genesis.save",JsonUtility.ToJson(save)); PlayerPrefs.Save(); }
+        void MarkSaveDirty() { if (!testing) saveDirty = true; }
+        void PersistIfDirty() { if (saveDirty) Persist(); }
+        void Persist()
+        {
+            if (testing || save == null) return;
+            save.version = CurrentSaveVersion;
+            string json = JsonUtility.ToJson(save);
+            string sig = ComputeSaveSignature(json);
+            string prev = PlayerPrefs.GetString(SaveKey, "");
+            string prevSig = PlayerPrefs.GetString(SaveChecksumKey, "");
+            if (!string.IsNullOrEmpty(prev) && prev != json && TryParseValidSave(prev, prevSig, out _, out _))
+            {
+                PlayerPrefs.SetString(SaveBackupKey, prev);
+                PlayerPrefs.SetString(SaveBackupChecksumKey, ComputeSaveSignature(prev));
+            }
+            PlayerPrefs.SetString(SaveKey, json);
+            PlayerPrefs.SetString(SaveChecksumKey, sig);
+            if (string.IsNullOrEmpty(PlayerPrefs.GetString(SaveBackupKey, "")))
+            {
+                PlayerPrefs.SetString(SaveBackupKey, json);
+                PlayerPrefs.SetString(SaveBackupChecksumKey, sig);
+            }
+            PlayerPrefs.Save();
+            saveDirty = false;
+        }
+        void OnApplicationPause(bool paused)
+        {
+            if (!paused || testing || save == null) return;
+            if (phase == Phase.Battle || phase == Phase.Paused)
+            {
+                FlushIncrementalRunProgress();
+                CheckBattleAchievements(persist: false);
+            }
+            PersistIfDirty();
+        }
+        void OnApplicationQuit()
+        {
+            if (testing || save == null) return;
+            if (phase == Phase.Battle || phase == Phase.Paused)
+            {
+                FlushIncrementalRunProgress();
+                CheckBattleAchievements(persist: false);
+            }
+            PersistIfDirty();
+        }
         void Sound() { PlaySfx(SfxEvent.UiClick); }
         void WorldInput()
         {

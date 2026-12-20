@@ -608,7 +608,11 @@ namespace Genesis
                 save.pendingAchievementToasts.Add(i);
                 newlyUnlocked++;
             }
-            if (persist && newlyUnlocked > 0) Persist();
+            if (newlyUnlocked > 0)
+            {
+                if (persist) Persist();
+                else MarkSaveDirty();
+            }
             return newlyUnlocked;
         }
 
@@ -622,7 +626,7 @@ namespace Genesis
             int next = save.discoveredEnemiesMask | strainBit;
             if (next == save.discoveredEnemiesMask) return;
             save.discoveredEnemiesMask = next;
-            Persist();
+            MarkSaveDirty();
         }
 
         void MarkBossDiscovered(int bossBit)
@@ -631,7 +635,7 @@ namespace Genesis
             int next = save.discoveredBossesMask | bossBit;
             if (next == save.discoveredBossesMask) return;
             save.discoveredBossesMask = next;
-            Persist();
+            MarkSaveDirty();
         }
     }
 }

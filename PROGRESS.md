@@ -386,3 +386,27 @@ Mevcut kayıt şeması, 15 prefab mimarisi ve oyun dengesi korunarak denetimde t
 - **Düzeltme 3 & 4:** `CaseA_Restart=True (12,3,2,1)`, `CaseB_MainMenu=True (19,4,3,3,ew0=11)`, `CaseC_WinNoDouble=True (29,6,4,4)` (çift sayım yok).
 - **Regresyon:** `ValidateScreensReport` (`15/15`, `416` düğüm), `VerifySaveMigration`, `VerifyProgressionAndDifficulty`, `VerifyEndless`, `VerifyCombat` (`0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`), `VerifyBiomes` (3/3 `Won W8 kills 104 hp 14 boss 0`): **OK**.
 - **Build Settings:** yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Kayıt Sistemi Güvenliği ve Yedekten Kurtarma (`main` dalı, `fe81045` üzeri)
+Mevcut v0/v1/v2 kayıt uyumluluğu, 15 prefab mimarisi ve oyun dengesi korunarak kayıt güvenliği güçlendirildi *(APK/internet/GitHub işlemi yapılmadı)*.
+
+1. **İmzalı yedek ve otomatik kurtarma (`GenesisBattle.cs`):**
+   - `genesis.save`, `genesis.save.sig`, `genesis.save.bak`, `genesis.save.bak.sig` anahtarlarıyla deterministik FNV-1a 64-bit doğrulama (`ComputeSaveSignature`) eklendi.
+   - `Persist()` yeni kaydı yazmadan önce mevcut geçerli ana kaydı yedek anahtara döndürür; ilk yazımda yedeği hemen oluşturur.
+   - `LoadSaveWithRecovery()` ana kayıt bozuk, kesik veya imza uyuşmazlığındaysa geçerli yedekten kurtarır ve ana kaydı onarır; imzasız eski v0/v1 kayıtlarını sorunsuz göçürür; iki kopya da bozuksa güvenli varsayılan v2 döner.
+2. **Savaş ortası senkron yazımların azaltılması (`Progression.cs`, `Roster.cs`, `UI.cs`, `UIExpansion.cs`, `GenesisBattle.cs`):**
+   - `MarkEnemyDiscovered`, `MarkBossDiscovered`, `MarkHybridDiscovered`, savaş içi `Merge`/`ApplyGene` başarım kontrolleri ve savaş sırasındaki bildirim silme işlemleri `MarkSaveDirty()` ile bellekte ertelenir; disk yazımı dalga sonunda, savaş bitişinde, Duraklatma çıkışında ve `OnApplicationPause(true)` / `OnApplicationQuit()` anında yapılır.
+3. **Artımlı (delta) istatistik aktarımı (`GenesisBattle.StatsAndTargeting.cs`):**
+   - `FlushIncrementalRunProgress()` yalnızca önceki yazımdan beri oluşan pozitif farkları (`flushedKills/Merges/Evolutions/Recycles`) yaşam boyu sayaçlara ekler ve Sonsuz Mod rekorunu günceller; veri kaybı ve çift sayım önlenir.
+4. **İzole testler (`GenesisBattle.Tests.cs`):**
+   - `VerifySaveMigration()` içine bozuk ana kayıt, değiştirilmiş (imza uyuşmazlığı) ana kayıt, kesik ana kayıt, imzasız eski v0/v1 göçü ve çift bozulma senaryoları eklendi (`PlayerPrefs` dışı bellek içi).
+
+### Doğrulama (`Assets/Genesis/Genesis.unity`, Play Mode, Console 0 hata / 0 uyarı)
+- `VerifySaveMigration`: **OK** (v0→v2, v1→v2, v2 round-trip, backup recovery, tamper reject, legacy, empty/corrupt, clamp).
+- `ValidateScreensReport`: **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- `VerifyProgressionAndDifficulty`, `VerifyEndless`, `VerifyCombat` (`0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`), `VerifyBiomes` (3/3 `Won W8 kills 104 hp 14 boss 0`): **OK**.
+- `MeasurePerf`: **`BuyTime=0,065 ms, BuyGC=0 B, Sim120 avg=0,012 ms, p95=0,013 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
+- `INCR_FLUSH`: `disc=True`, `afterW1=True`, `noDoubleIdle=True`, `finalExact=True`, `DIRTY_FLAG_WORKS=True`.
+- Gerçek kayıt notu: İlk test koşusunda art arda çağrılan `Verify*` testlerinin kendi `finally` bloklarında `testing=false` yapması sonucu test verisi ana kayda yazıldı; yeni yedek mekanizması gerçek oyuncu kaydını (`samples: 380, best: 8, coreLevel: 5, sound: true`) otomatik olarak `genesis.save.bak` içinde korudu. Gerçek kayıt byte-for-byte geri yüklendi (`REAL_SAVE_SIG_AND_BAK_OK=True`, `ALL_SAVE_KEYS_INTACT=True`).
+- `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).

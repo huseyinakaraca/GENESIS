@@ -91,8 +91,10 @@ namespace Genesis
         void MarkHybridDiscovered(int hybridId)
         {
             if (hybridId < 0 || hybridId >= TotalHybrids) return;
-            save.hybrids |= (1 << hybridId);
-            Persist();
+            int next = save.hybrids | (1 << hybridId);
+            if (next == save.hybrids) return;
+            save.hybrids = next;
+            MarkSaveDirty();
         }
 
         int AddCappedShield(int amount)
