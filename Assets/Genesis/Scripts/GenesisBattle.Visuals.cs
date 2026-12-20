@@ -352,19 +352,78 @@ namespace Genesis
             Flourish(p, gold, true);
         }
 
-        void PlayDissolveVfx(Vector2 p, bool isBoss)
+        [Header("Death fragmentation VFX")]
+        [SerializeField, Range(2, 10)] int deathFragmentCount = 5;
+        [SerializeField, Range(0.5f, 2f)] float deathBurstScale = 1.15f;
+        [SerializeField, Range(0.4f, 2f)] float deathDispersionRadius = 1.05f;
+
+        void PlayDissolveVfx(Vector2 p, bool isBoss) => PlayDissolveVfx(p, isBoss, Color.white);
+
+        void PlayDissolveVfx(Vector2 p, bool isBoss, Color tint)
         {
+            Color coreTone = isBoss ? new Color(1f, 0.72f, 0.45f, 1f) : Color.Lerp(tint, new Color(1f, 0.65f, 0.48f, 1f), 0.55f);
+            coreTone.a = isBoss ? 1f : 0.94f;
             if (visuals && visuals.vfxDissolve)
             {
-                SpawnVfx(visuals.vfxDissolve, p, isBoss ? new Color(1f, 0.72f, 0.45f, 1f) : new Color(1f, 0.65f, 0.48f, 0.92f),
-                    isBoss ? 0.8f : 0.35f, isBoss ? 3.4f : 1.35f, isBoss ? 0.85f : 0.48f, isBoss ? 60f : 110f, true);
+                SpawnVfx(visuals.vfxDissolve, p, coreTone,
+                    (isBoss ? 0.78f : 0.34f) * deathBurstScale,
+                    (isBoss ? 3.2f : 1.42f) * deathBurstScale,
+                    isBoss ? 0.85f : 0.48f,
+                    isBoss ? 60f : 120f, true);
             }
             else
             {
-                Burst(p, new Color(1f, 0.29f, 0.23f), isBoss ? 2.6f : 1.1f);
+                Burst(p, new Color(1f, 0.29f, 0.23f), (isBoss ? 2.6f : 1.1f) * deathBurstScale);
             }
             if (isBoss && visuals && visuals.vfxBurst)
-                SpawnVfx(visuals.vfxBurst, p, new Color(1f, 0.55f, 0.28f, 1f), 0.6f, 4.2f, 0.72f, -75f, true);
+                SpawnVfx(visuals.vfxBurst, p, new Color(1f, 0.55f, 0.28f, 1f), 0.6f * deathBurstScale, 4.0f * deathBurstScale, 0.72f, -75f, true);
+
+            // Additive expanding membrane ring (uses pooled Rent safely)
+            if (free.Count > 1 && membrane)
+            {
+                var ring = Rent(p, new Color(coreTone.r, coreTone.g, coreTone.b, 0.78f), 0.24f * deathBurstScale, false, isBoss ? 0.56f : 0.34f);
+                ring.art.sprite = membrane;
+                ring.startScale = (isBoss ? 0.60f : 0.24f) * deathBurstScale;
+                ring.endScale = (isBoss ? 3.60f : 1.55f) * deathBurstScale;
+                ring.spin = isBoss ? -55f : 80f;
+                if (vfxAddMat) ring.art.sharedMaterial = vfxAddMat;
+            }
+
+            // Pooled curving biological fragments dispersing outward
+            int targetCount = deathFragmentCount + (isBoss ? 3 : 0);
+            int avail = Mathf.Min(targetCount, Mathf.Max(0, free.Count - 2));
+            Color biomeHi = MiniBossTone(region);
+            float radius = deathDispersionRadius * (isBoss ? 1.85f : 1f);
+            float baseAngle = (p.x * 1.7f + p.y * 2.3f);
+            for (int i = 0; i < avail; i++)
+            {
+                float a = baseAngle + i * (Mathf.PI * 2f / Mathf.Max(1, avail));
+                Vector2 dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                float dist = radius * (0.68f + (i % 3) * 0.22f);
+                Color fragCol = (i % 2 == 0) ? Color.Lerp(tint, biomeHi, 0.45f) : coreTone;
+                fragCol.a = 0.92f;
+                var frag = Rent(p + dir * 0.08f, fragCol, (isBoss ? 0.34f : 0.22f) * deathBurstScale, true, (isBoss ? 0.58f : 0.38f) + (i % 2) * 0.08f);
+                frag.to = p + dir * dist;
+                frag.bend = (i % 2 == 0 ? 1f : -1f) * 0.16f;
+                frag.startScale = (isBoss ? 0.34f : 0.22f) * deathBurstScale;
+                frag.endScale = 0.05f;
+                if (vfxAddMat) frag.art.sharedMaterial = vfxAddMat;
+            }
+
+            // Two soft rising energy wisps
+            int wisps = Mathf.Min(2, Mathf.Max(0, free.Count - 1));
+            for (int w = 0; w < wisps; w++)
+            {
+                float side = w == 0 ? -0.28f : 0.28f;
+                var wc = Color.Lerp(biomeHi, Color.white, 0.38f);
+                wc.a = 0.65f;
+                var wisp = Rent(p, wc, (isBoss ? 0.42f : 0.26f) * deathBurstScale, true, isBoss ? 0.72f : 0.46f);
+                wisp.to = p + new Vector2(side * (isBoss ? 1.6f : 1f), isBoss ? 1.5f : 0.85f);
+                wisp.bend = -side * 0.3f;
+                wisp.startScale = (isBoss ? 0.40f : 0.24f) * deathBurstScale;
+                wisp.endScale = 0.04f;
+                if (vfxAddMat) wisp.art.sharedMaterial = vfxAddMat;
+            }
         }
 
         void PlayBossShockVfx(Vector2 from, Vector2 to)

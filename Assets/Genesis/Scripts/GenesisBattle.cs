@@ -465,7 +465,7 @@ namespace Genesis
                 if(e.boss){stats.bossKills++;bossKilled=true;e.hp=0;}
                 CreditAbilityEnergy(AbilityEnergyPerKill);
                 Credit(Reward(e));rewardAt=visualTime;PlaySfx(SfxEvent.Kill);Tone(1);
-                PlayDissolveVfx(e.go.transform.position,e.boss||e.miniBoss); UpdateHUD();
+                PlayDissolveVfx(e.go.transform.position,e.boss||e.miniBoss,e.tint); UpdateHUD();
             }
         }
         void Update()
