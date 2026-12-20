@@ -23,14 +23,18 @@ namespace Genesis
             Victory = 14,
             Defeat = 15,
             Achievement = 16,
-            Denied = 17
+            Denied = 17,
+            Merge = 18,
+            DnaGain = 19,
+            CoreDamage = 20,
+            WaveClear = 21
         }
 
         const int AudioSampleRate = 22050;
         const int SpeciesSfxCount = 6;
         const int HybridSfxCount = 6;
         const int BiomeAmbienceCount = 3;
-        const int EventSfxCount = 18;
+        const int EventSfxCount = 22;
 
         AudioClip[] biomeAmbienceClips;
         AudioClip[] speciesAttackClips;
@@ -118,6 +122,10 @@ namespace Genesis
             eventSfxClips[(int)SfxEvent.Defeat]       = SynthDefeat();
             eventSfxClips[(int)SfxEvent.Achievement]  = SynthAchievementChime();
             eventSfxClips[(int)SfxEvent.Denied]       = SynthDenied();
+            eventSfxClips[(int)SfxEvent.Merge]        = SynthMerge();
+            eventSfxClips[(int)SfxEvent.DnaGain]      = SynthDnaGain();
+            eventSfxClips[(int)SfxEvent.CoreDamage]   = SynthCoreDamage();
+            eventSfxClips[(int)SfxEvent.WaveClear]    = SynthWaveClear();
 
             ApplyBiomeAmbience(region);
         }
@@ -218,6 +226,7 @@ namespace Genesis
             if (idx < 0 || idx >= EventSfxCount) return;
 
             float minGap = ev == SfxEvent.Kill ? 0.06f
+                : ev == SfxEvent.DnaGain ? 0.075f
                 : ev == SfxEvent.Attack ? 0.085f
                 : ev == SfxEvent.UiClick ? 0.045f
                 : ev == SfxEvent.ShieldForm || ev == SfxEvent.ShieldBreak ? 0.12f
@@ -235,6 +244,10 @@ namespace Genesis
                 case SfxEvent.UiClick: vol = 0.34f; break;
                 case SfxEvent.Attack: vol = 0.19f; break;
                 case SfxEvent.Kill: vol = 0.24f; break;
+                case SfxEvent.DnaGain: vol = 0.22f; break;
+                case SfxEvent.Merge: vol = 0.56f; break;
+                case SfxEvent.WaveClear: vol = 0.60f; break;
+                case SfxEvent.CoreDamage: vol = 0.62f; break;
                 case SfxEvent.Victory:
                 case SfxEvent.Defeat:
                 case SfxEvent.BossRoar: vol = 0.72f; break;
@@ -622,35 +635,50 @@ namespace Genesis
 
         static AudioClip SynthEvolution()
         {
-            int n = (int)(AudioSampleRate * 0.65f);
+            // Organic rising DNA-helix spiral arpeggio synced with inward->outward mutation VFX
+            int n = (int)(AudioSampleRate * 0.76f);
             var d = new float[n];
-            float[] arp = { 329.63f, 440f, 554.37f, 659.25f };
+            float[] arp = { 293.66f, 392.00f, 493.88f, 587.33f, 783.99f };
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float env = Mathf.Min(1f, t * 25f) * Mathf.Exp(-t * 3.8f);
                 float sig = 0f;
                 for (int k = 0; k < arp.Length; k++)
                 {
-                    float dt = t - k * 0.08f;
-                    if (dt > 0f) sig += Mathf.Sin(2f * Mathf.PI * arp[k] * dt) * Mathf.Exp(-dt * 4.5f) * 0.22f;
+                    float dt = t - k * 0.085f;
+                    if (dt > 0f)
+                        sig += (Mathf.Sin(2f * Mathf.PI * arp[k] * dt) + 0.32f * Mathf.Sin(2f * Mathf.PI * arp[k] * 2f * dt))
+                            * Mathf.Min(1f, dt * 80f) * Mathf.Exp(-dt * 4.4f) * 0.20f;
                 }
-                d[i] = sig * (0.4f + 0.6f * env);
+                float subBloom = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(146.8f, 293.7f, Mathf.Clamp01(t / 0.55f)) * t)
+                    * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.76f)) * 0.14f;
+                d[i] = sig + subBloom;
             }
             return MakeClip("SFX_Evolution", d);
         }
 
         static AudioClip SynthHybridFusion()
         {
-            int n = (int)(AudioSampleRate * 0.78f);
+            // Dual-tone helix convergence (0.22s) blooming into radiant harmonic shimmer
+            int n = (int)(AudioSampleRate * 0.90f);
             var d = new float[n];
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float sweep = Mathf.Lerp(240f, 880f, t / 0.78f);
-                float swell = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.78f));
-                float shimmer = Mathf.Sin(2f * Mathf.PI * 659.25f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 987.77f * t) * 0.18f;
-                d[i] = (Mathf.Sin(2f * Mathf.PI * sweep * t) * 0.24f + shimmer * Mathf.Pow(t / 0.78f, 0.8f)) * swell;
+                float u = t / 0.90f;
+                float rise = Mathf.Lerp(220f, 659.25f, Mathf.Clamp01(t / 0.32f));
+                float fall = Mathf.Lerp(880f, 659.25f, Mathf.Clamp01(t / 0.32f));
+                float converge = (Mathf.Sin(2f * Mathf.PI * rise * t) + Mathf.Sin(2f * Mathf.PI * fall * t))
+                    * 0.16f * Mathf.Exp(-t * 3.8f);
+                float bloomT = Mathf.Max(0f, t - 0.18f);
+                float bloom = bloomT > 0f
+                    ? (Mathf.Sin(2f * Mathf.PI * 523.25f * bloomT) * 0.32f
+                        + Mathf.Sin(2f * Mathf.PI * 783.99f * bloomT) * 0.28f
+                        + Mathf.Sin(2f * Mathf.PI * 1046.5f * bloomT) * 0.22f
+                        + Mathf.Sin(2f * Mathf.PI * 1318.5f * bloomT) * 0.14f)
+                        * Mathf.Min(1f, bloomT * 35f) * Mathf.Exp(-bloomT * 3.2f) * 0.42f
+                    : 0f;
+                d[i] = (converge + bloom) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u));
             }
             return MakeClip("SFX_HybridFusion", d);
         }
@@ -966,6 +994,81 @@ namespace Genesis
                 d[i] = env * (Mathf.Sin(2f * Mathf.PI * hz * t) * 0.28f + Mathf.Sin(2f * Mathf.PI * hz * 1.48f * t) * 0.12f);
             }
             return MakeClip("SFX_Denied", d);
+        }
+
+        static AudioClip SynthMerge()
+        {
+            // Crisp ascending 2-cell convergence chime (distinct from Fusion & Evolve)
+            int n = (int)(AudioSampleRate * 0.42f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float n1 = Mathf.Sin(2f * Mathf.PI * 440f * t) * Mathf.Min(1f, t * 180f) * Mathf.Exp(-t * 9f) * 0.34f;
+                float t2 = t - 0.11f;
+                float n2 = t2 > 0f
+                    ? (Mathf.Sin(2f * Mathf.PI * 659.25f * t2) * 0.42f + Mathf.Sin(2f * Mathf.PI * 987.77f * t2) * 0.22f)
+                        * Mathf.Min(1f, t2 * 180f) * Mathf.Exp(-t2 * 7f)
+                    : 0f;
+                d[i] = (n1 + n2) * 0.45f;
+            }
+            return MakeClip("SFX_Merge", d);
+        }
+
+        static AudioClip SynthDnaGain()
+        {
+            // Delicate golden sparkle ping (pleasant even on dense waves)
+            int n = (int)(AudioSampleRate * 0.18f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = Mathf.Lerp(987.77f, 1480f, Mathf.Clamp01(t / 0.10f));
+                float env = Mathf.Min(1f, t * 320f) * Mathf.Exp(-t * 22f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.7f + Mathf.Sin(2f * Mathf.PI * f * 1.5f * t) * 0.25f) * env * 0.24f;
+            }
+            return MakeClip("SFX_DnaGain", d);
+        }
+
+        static AudioClip SynthCoreDamage()
+        {
+            // Hollow organic membrane thud + subtle low warning resonance
+            int n = (int)(AudioSampleRate * 0.44f);
+            var d = new float[n];
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float f = Mathf.Lerp(155f, 52f, Mathf.Pow(t / 0.44f, 0.45f));
+                lp += (PseudoNoise(i) - lp) * 0.15f;
+                float env = Mathf.Min(1f, t * 240f) * Mathf.Exp(-t * 7.8f);
+                float body = AudioMath.TanhSafe((Mathf.Sin(2f * Mathf.PI * f * t) * 0.85f + lp * 0.55f) * 1.6f);
+                float warn = Mathf.Sin(2f * Mathf.PI * 233.08f * t) * 0.22f * Mathf.Exp(-t * 9f);
+                d[i] = (body * 0.78f + warn) * env * 0.36f;
+            }
+            return MakeClip("SFX_CoreDamage", d);
+        }
+
+        static AudioClip SynthWaveClear()
+        {
+            // Warm brief 3-note mint-gold celebratory cadence synced with PlayWaveClearVfx
+            int n = (int)(AudioSampleRate * 0.68f);
+            var d = new float[n];
+            float[] notes = { 523.25f, 659.25f, 783.99f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / AudioSampleRate;
+                float sig = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float dt = t - k * 0.10f;
+                    if (dt > 0f)
+                        sig += (Mathf.Sin(2f * Mathf.PI * notes[k] * dt) * 0.68f + Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * dt) * 0.24f)
+                            * Mathf.Min(1f, dt * 110f) * Mathf.Exp(-dt * 4.5f) * 0.26f;
+                }
+                d[i] = sig;
+            }
+            return MakeClip("SFX_WaveClear", d);
         }
 
         static class AudioMath

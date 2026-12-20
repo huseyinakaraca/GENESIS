@@ -549,6 +549,7 @@ namespace Genesis
         void PlayDnaGainVfx(Vector2 fromWorld, int amount)
         {
             if (testing || amount <= 0 || !world || free.Count <= 2) return;
+            PlaySfx(SfxEvent.DnaGain);
             int desired = amount >= 10 ? dnaOrbCount : Mathf.Min(dnaOrbCount, 1 + amount / 5);
             int count = Mathf.Clamp(Mathf.Min(desired, free.Count - 2), 1, 5);
             Vector2 dest = DnaHudWorldPoint();
@@ -630,6 +631,7 @@ namespace Genesis
                 return;
             }
 
+            PlaySfx(SfxEvent.CoreDamage);
             if (visuals && visuals.vfxBurst)
                 SpawnVfx(visuals.vfxBurst, p, new Color(1f, 0.26f, 0.20f, 0.95f), 0.55f, 3.10f, 0.44f, 85f, true);
             else
@@ -796,6 +798,7 @@ namespace Genesis
             }
 
             ShowWaveBanner(L("DALGA " + clearedWave + " TAMAMLANDI!  +" + bonusDna + " DNA", "WAVE " + clearedWave + " CLEARED!  +" + bonusDna + " DNA"), Color.Lerp(mint, gold, 0.35f), 1.25f, compact: true);
+            PlaySfx(SfxEvent.WaveClear);
         }
 
         void PlayVictoryVfx(Vector2 p)

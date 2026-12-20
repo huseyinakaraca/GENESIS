@@ -339,7 +339,6 @@ namespace Genesis
             PlayDnaGainVfx(pos, refund);
             PlayDissolveVfx(pos, false);
             PlaySfx(SfxEvent.Recycle);
-            Tone(1);
             Notify(L("Geri dönüştürüldü  +" + refund + " DNA", "Recycled  +" + refund + " DNA"));
             if (lesson != Lesson.None && rosterLessonStep == 4) CompleteLesson();
             uiDirty = true;

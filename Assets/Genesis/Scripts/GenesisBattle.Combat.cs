@@ -107,7 +107,7 @@ namespace Genesis
             pulse=pulsePeriod*DifficultyShockPeriodScale();pulseHits++;
             bool absorbed=false;
             if(shield>0){shield--;absorbed=true;PlaySfx(SfxEvent.ShieldBreak);}else{hp=Mathf.Max(0,hp-2);stats.tookCoreDamage=true;}
-            hurtAt=visualTime;Tone(3);
+            hurtAt=visualTime;
             PlayBossShockVfx(e.go.transform.position,core.transform.position);PlayCoreDamageVfx(absorbed);UpdateHUD();
         }
     }

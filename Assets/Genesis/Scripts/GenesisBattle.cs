@@ -386,7 +386,7 @@ namespace Genesis
                 var symSprite=visuals?visuals.GetTowerTier(a.type,1):cells[Mathf.Clamp(a.type,0,cells.Length-1)];
                 var sym=Art("Symbiont",symSprite,Vector2.zero,2,b.go.transform);sym.transform.localPosition=new Vector3(.26f,.12f,0);sym.transform.localScale=Vector3.one*.62f;if(MixedArt(newHybrid))sym.SetActive(false);
                 PlaySfx(SfxEvent.Fusion);
-            }else Tone(2);
+            }else PlaySfx(SfxEvent.Merge);
             PlayMergeVfx(Slots[target],species[b.type].accent,becameHybrid,b.tier,Slots[mergeFrom],species[a.type].accent);
             if(lesson!=Lesson.None && rosterLessonStep==2)AdvanceLessonStep(3);
             b.bloom=1;ReleaseUnit(a); units[mergeFrom]=null; mergeFrom=-1; recycleConfirmSlot=-1; selected=target;
@@ -464,7 +464,7 @@ namespace Genesis
                 if(e.boss){stats.bossKills++;bossKilled=true;e.hp=0;}
                 CreditAbilityEnergy(AbilityEnergyPerKill);
                 int gain=Reward(e);
-                Credit(gain);rewardAt=visualTime;PlaySfx(SfxEvent.Kill);Tone(1);
+                Credit(gain);rewardAt=visualTime;PlaySfx(SfxEvent.Kill);
                 PlayDnaGainVfx(e.go.transform.position,gain);
                 PlayDissolveVfx(e.go.transform.position,e.boss||e.miniBoss,e.tint); UpdateHUD();
             }
@@ -513,7 +513,7 @@ namespace Genesis
                         e.distance+=e.speed*MiniBossSpeedMultiplier(e)*dt*(e.slowTime>0?.55f:1); e.slowTime-=dt;
                         MoveCell(e,i,dt);
                         
-                        if(e.distance>=totalLength) { bool absorbed=false; if(e.boss){hp=0;stats.tookCoreDamage=true;}else if(shield>0){shield--;absorbed=true;PlaySfx(SfxEvent.ShieldBreak);}else{hp-=e.kind==Strain.Heavy?2:1;stats.tookCoreDamage=true;} hurtAt=visualTime;Tone(3); e.alive=false; ClearEnemyPoison(e); UpdateHUD(); PlayCoreDamageVfx(absorbed); }
+                        if(e.distance>=totalLength) { bool absorbed=false; if(e.boss){hp=0;stats.tookCoreDamage=true;}else if(shield>0){shield--;absorbed=true;PlaySfx(SfxEvent.ShieldBreak);}else{hp-=e.kind==Strain.Heavy?2:1;stats.tookCoreDamage=true;} hurtAt=visualTime; e.alive=false; ClearEnemyPoison(e); UpdateHUD(); PlayCoreDamageVfx(absorbed); }
                         else if(e.boss)BossAttack(e,dt);
                         else if(e.miniBoss)UpdateMiniBoss(e,dt);
                     }
@@ -549,7 +549,7 @@ namespace Genesis
                     waveActive=false;
                     if(!endlessMode && wave==TotalWaves)Finish(bossKilled);
                     else {
-                        Notify(L("Dalga tamamlandı","Wave cleared"));Tone(2);
+                        Notify(L("Dalga tamamlandı","Wave cleared"));
                         int bonus=waveIncome;bool gainedShield=false;
                         foreach(var cell in units)if(cell!=null){if(cell.gene==2)bonus+=10;bonus+=UnitWaveDna(cell);int ws=(cell.gene==1?1:0)+UnitWaveShield(cell);if(ws>0 && AddCappedShield(ws)>0)gainedShield=true;}
                         int heal=RegenHealForWave(wave);if(heal>0)hp=Mathf.Min(coreHealth+GetUpgradeLevel(0)*2,hp+heal);
