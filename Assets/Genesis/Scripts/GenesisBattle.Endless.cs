@@ -163,18 +163,15 @@ namespace Genesis
                 save.endlessBestKills[r] = k;
                 save.endlessBestTime[r] = t;
                 stats.isNewBestEndless = true;
-                Persist();
             }
             else if (w == prevWave && k > prevKills)
             {
                 save.endlessBestKills[r] = k;
                 save.endlessBestTime[r] = t;
-                Persist();
             }
             else if (w == prevWave && k == prevKills && w > 0 && (prevTime <= 0f || t > prevTime))
             {
                 save.endlessBestTime[r] = t;
-                Persist();
             }
         }
     }

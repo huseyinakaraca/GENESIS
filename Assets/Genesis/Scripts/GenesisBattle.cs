@@ -37,6 +37,7 @@ namespace Genesis
             public int[] upgradeLevels = new int[6];
             public int achievementUnlockedMask;
             public int achievementClaimedMask;
+            public List<int> pendingAchievementToasts = new();
             public int discoveredEnemiesMask;
             public int discoveredBossesMask;
             public int totalWins;
@@ -116,6 +117,19 @@ namespace Genesis
             data.totalRecycles = Mathf.Max(0, data.totalRecycles);
             data.totalAbilitiesUsed = Mathf.Max(0, data.totalAbilitiesUsed);
             data.lifetimeSpeciesUsedMask &= 0x3F;
+            int validAchievements = (1 << AchievementTotal) - 1;
+            data.achievementClaimedMask &= validAchievements;
+            data.achievementUnlockedMask = (data.achievementUnlockedMask | data.achievementClaimedMask) & validAchievements;
+            data.pendingAchievementToasts ??= new List<int>();
+            int seenToasts = 0;
+            data.pendingAchievementToasts.RemoveAll(id =>
+            {
+                if (id < 0 || id >= AchievementTotal) return true;
+                int bit = 1 << id;
+                if ((data.achievementUnlockedMask & bit) == 0 || (seenToasts & bit) != 0) return true;
+                seenToasts |= bit;
+                return false;
+            });
             data.version = CurrentSaveVersion;
             return data;
         }
@@ -659,7 +673,7 @@ namespace Genesis
             if(!endlessMode)save.best=Mathf.Max(save.best,wave);
             int rewardAmt=endlessMode?ComputeEndlessSampleReward(wave,stats.enemiesKilled):Mathf.RoundToInt((earned/4+(won?15:0))*DifficultyRewardScale());
             save.samples+=rewardAmt;
-            CheckBattleAchievements();
+            CheckBattleAchievements(persist: false);
             Persist();
             uiDirty=true;
         }

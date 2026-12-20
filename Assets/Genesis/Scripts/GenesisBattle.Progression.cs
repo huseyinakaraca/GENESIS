@@ -77,11 +77,6 @@ namespace Genesis
 
         Difficulty difficulty = Difficulty.Normal;
 
-        readonly int[] achievementToastQueue = new int[AchievementTotal];
-        int achievementToastHead;
-        int achievementToastCount;
-        string lastAchievementToastTitle = "";
-
         void EnsureProgressionSaveArrays()
         {
             if (save == null) return;
@@ -197,8 +192,6 @@ namespace Genesis
                 save.biomeBestWaves[r] = bestWave;
             if (diff == Difficulty.Nightmare)
                 save.nightmareClearsMask |= (1 << r);
-
-            Persist();
         }
 
         int GetBiomeClearsMask(int biomeRegion)
@@ -348,7 +341,7 @@ namespace Genesis
             int nextLv = Mathf.Clamp(GetUpgradeLevel(branch) + 1, 0, UpgradeMaxLevel(branch));
             save.upgradeLevels[branch] = nextLv;
             if (branch == 0) save.coreLevel = nextLv;
-            CheckBattleAchievements();
+            CheckBattleAchievements(persist: false);
             Persist();
             return true;
         }
@@ -600,7 +593,7 @@ namespace Genesis
             return true;
         }
 
-        int CheckBattleAchievements()
+        int CheckBattleAchievements(bool persist = true)
         {
             if (save == null) return 0;
             EnsureProgressionSaveArrays();
@@ -612,32 +605,14 @@ namespace Genesis
                 if (!IsAchievementConditionMet(i)) continue;
 
                 save.achievementUnlockedMask |= bit;
-                EnqueueAchievementToast(i);
+                save.pendingAchievementToasts.Add(i);
                 newlyUnlocked++;
             }
-            if (newlyUnlocked > 0) Persist();
+            if (persist && newlyUnlocked > 0) Persist();
             return newlyUnlocked;
         }
 
-        void EnqueueAchievementToast(int id)
-        {
-            if (achievementToastCount >= AchievementTotal) return;
-            int tail = (achievementToastHead + achievementToastCount) % AchievementTotal;
-            achievementToastQueue[tail] = id;
-            achievementToastCount++;
-        }
 
-        int PopAchievementToast()
-        {
-            if (achievementToastCount <= 0) return -1;
-            int id = achievementToastQueue[achievementToastHead];
-            achievementToastHead = (achievementToastHead + 1) % AchievementTotal;
-            achievementToastCount--;
-            lastAchievementToastTitle = AchievementTitle(id);
-            return id;
-        }
-
-        string LastAchievementToastTitle() => lastAchievementToastTitle;
 
         // --- Encyclopedia Discovery Recording (bit flags, e.g. 1 << (int)kind) ---
 

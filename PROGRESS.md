@@ -354,3 +354,9 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 - Geçici kaydetme testinde konum, boyut, renk, yazı boyutu, metin ve sprite prefaba geçti. Duraklatma düğmesinin renk sıfırlaması ve ansiklopedi varsayılan etiket dizisi düzeltildi.
 - İlk açılışta derleme sırasında geçici otomatik testin StartBattle çağrısı NullReferenceException verdi. Oyun hazır olduğunda yeniden çalıştırılan 15 ekran testi, 416 bağlantı, üç savaş HUD’u, altı ansiklopedi sekmesi, melez görünümü, düğme eylemleri, VerifyCombat, VerifyBiomes ve VerifyAbilities geçti. Oyuncu kaydı aynı kaldı.
 - Geçici test ve kopyalar temizlendi. Son derlemeden sonra Pages/Achievements üzerinden Play Mode girişinde 15/15 ve 416 bağlantı tekrar doğrulandı. Play Mode ve geri dönülen Edit Mode Console sorgularında 0 hata ve 0 uyarı vardı. APK oluşturulmadı.
+
+## Eş zamanlı başarımlar ve ödüller
+- Dalga ve boss uyarıları veya ekran geçişleri başarım bildirimini duraklatır. Bildirimler sırayla gösterilir. Bekleyenler gösterim bitene kadar kayıtta tutulur ve oyun yeniden açılırsa kaldığı sıradan devam eder.
+- Savaş sonucu, örnek ödülü ve yeni başarımlar tek kayıt adımında yazılır. Başarım ödülü alındığında bakiye ve alınmış bayrağı birlikte kaydedilir. Mevcut ödül değerleri ve prefab yerleşimleri korundu.
+- Play Mode’da bir Kâbus zaferi aynı anda beş başarım açtı. Sonuç ekranından menüye ve Başarımlar ekranına geçiş, dalga uyarısı sırasında bekleme, kayıt yeniden yükleme, beş düğmede çift tıklama ve kayıt sonrası yeniden alma denemeleri geçti. Kampanya 55, başarımlar 210 örneği bir kez verdi. Oyuncu kaydı değişmedi ve 15 ekranın 416 bağlantısı doğrulandı.
+- Builds/Android/GENESIS-Test-03.apk (41.623.936 bayt) çevrim dışı Gradle ayarıyla üretildi. Derleme 0 hata ve 1 Diagnostics Data sembol uyarısı verdi. APK imzası, 16 KB hizalama, ARM64 ve dikey ekran doğrulandı.

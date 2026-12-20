@@ -1009,11 +1009,11 @@ namespace Genesis
             }
             if (achToastTimer <= 0f)
             {
-                if (achievementToastCount == 0) return;
+                if (save.pendingAchievementToasts.Count == 0) return;
                 EnsureOverlayWidgets();
-                if (!achToastRt || PopAchievementToast() < 0) return;
+                if (!achToastRt) return;
                 achToastTitle.text = hudDesign.Caption(achToastTitle, L("BAŞARIM AÇILDI!", "ACHIEVEMENT UNLOCKED!"));
-                achToastSub.text = LastAchievementToastTitle();
+                achToastSub.text = hudDesign.Caption(achToastSub, AchievementTitle(save.pendingAchievementToasts[0]));
                 achToastTimer = AchToastDuration;
                 PlaySfx(SfxEvent.Achievement);
             }
@@ -1023,6 +1023,8 @@ namespace Genesis
             {
                 achToastRt.gameObject.SetActive(false);
                 achToastGap = .3f;
+                save.pendingAchievementToasts.RemoveAt(0);
+                Persist();
                 return;
             }
             float alpha = Mathf.Clamp01(Mathf.Min((AchToastDuration - achToastTimer) / .2f, achToastTimer / .25f));
