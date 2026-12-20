@@ -14,6 +14,8 @@ namespace Genesis
         [SerializeField,Min(40)] int reserveLimit=100;
         [SerializeField,Min(1)] float apexHealth=500;
         [SerializeField,Min(2)] float pulsePeriod=3.8f;
+        [SerializeField] float[] biomeBossHpScales={1.00f,1.08f,1.16f};
+        float BiomeBossHpScale(int r)=>biomeBossHpScales!=null && r>=0 && r<biomeBossHpScales.Length?Mathf.Max(0.1f,biomeBossHpScales[r]):1f;
         bool bossKilled;
         float pulse;
         int pulseHits;
@@ -87,7 +89,8 @@ namespace Genesis
         }
         void ConfigureEnemy(Enemy e){
             e.kind=ChooseStrain();e.boss=e.kind==Strain.Apex;
-            e.max=18+wave*7;e.speed=1.18f+.072f*wave;e.size=.86f;e.tint=Color.white;
+            int speedWave=endlessMode?Mathf.Min(wave,endlessBaseSpeedWaveCap):wave;
+            e.max=18+wave*7;e.speed=1.18f+.072f*speedWave;e.size=.86f;e.tint=Color.white;
             e.shell.gameObject.SetActive(e.boss || e.kind==Strain.Armored);
             switch(e.kind){
                 case Strain.Swift:

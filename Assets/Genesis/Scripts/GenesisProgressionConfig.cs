@@ -175,31 +175,31 @@ namespace Genesis
                 {
                     turkishName = "Zor",
                     englishName = "Hard",
-                    hpScale = 1.32f,
-                    speedScale = 1.12f,
-                    miniBossScale = 1.42f,
-                    bossHpScale = 1.40f,
-                    shockPeriodScale = 0.86f,
-                    spawnRateScale = 0.90f,
+                    hpScale = 1.45f,
+                    speedScale = 1.14f,
+                    miniBossScale = 1.55f,
+                    bossHpScale = 1.65f,
+                    shockPeriodScale = 0.82f,
+                    spawnRateScale = 0.88f,
                     extraWaveEnemies = 2,
-                    abilityCooldownScale = 0.88f,
+                    abilityCooldownScale = 0.85f,
                     eliteStrainShift = 1,
-                    rewardScale = 1.55f
+                    rewardScale = 1.60f
                 },
                 new DifficultyDef
                 {
                     turkishName = "Kâbus",
                     englishName = "Nightmare",
-                    hpScale = 1.65f,
-                    speedScale = 1.22f,
-                    miniBossScale = 1.80f,
-                    bossHpScale = 1.85f,
-                    shockPeriodScale = 0.72f,
-                    spawnRateScale = 0.80f,
-                    extraWaveEnemies = 4,
-                    abilityCooldownScale = 0.75f,
+                    hpScale = 2.15f,
+                    speedScale = 1.24f,
+                    miniBossScale = 2.35f,
+                    bossHpScale = 2.85f,
+                    shockPeriodScale = 0.65f,
+                    spawnRateScale = 0.78f,
+                    extraWaveEnemies = 3,
+                    abilityCooldownScale = 0.72f,
                     eliteStrainShift = 2,
-                    rewardScale = 2.35f
+                    rewardScale = 2.40f
                 }
             };
         }

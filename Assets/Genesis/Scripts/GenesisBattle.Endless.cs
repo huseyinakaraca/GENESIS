@@ -9,6 +9,15 @@ namespace Genesis
         const int MaxEndlessVfxPool = 64;
         const int MaxEndlessSampleReward = 120;
 
+        [Header("Campaign & Endless curves")]
+        [SerializeField, Min(0.01f)] float endlessHpLinear = 0.11f;
+        [SerializeField, Min(0f)] float endlessHpQuad = 0.0085f;
+        [SerializeField, Min(0f)] float endlessSpeedStep = 0.028f;
+        [SerializeField, Range(1f, 1.65f)] float endlessSpeedCap = 1.60f;
+        [SerializeField, Min(1)] int endlessBaseSpeedWaveCap = 10;
+        [SerializeField, Min(0)] int endlessWaveIncomeStep = 2;
+        [SerializeField, Min(0)] int endlessWaveIncomeMaxBonus = 12;
+
         bool endlessMode;
 
         void StartEndless(int biomeRegion)
@@ -91,13 +100,13 @@ namespace Genesis
         {
             if (w <= 1) return 1f;
             float d = w - 1;
-            return 1f + d * 0.14f + d * d * 0.012f;
+            return 1f + d * endlessHpLinear + d * d * endlessHpQuad;
         }
 
         float EndlessSpeedScale(int w)
         {
             if (w <= 1) return 1f;
-            return Mathf.Min(1.65f, 1f + (w - 1) * 0.03f);
+            return Mathf.Min(endlessSpeedCap, 1f + (w - 1) * endlessSpeedStep);
         }
 
         bool ShouldSpawnEndlessMiniBoss(int w, int spawnedNow, int totalNow, out int variant)

@@ -701,6 +701,253 @@ namespace Genesis
 
             return $"VerifySaveIsolation OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)";
         }
+
+        void SetTestUpgrades(int lv0, int lv1, int lv2, int lv3, int lv4, int lv5)
+        {
+            save.coreLevel = lv0;
+            save.upgradeLevels = new[] { lv0, lv1, lv2, lv3, lv4, lv5 };
+        }
+
+        void TryCastTacticalAbilities()
+        {
+            if (phase != Phase.Battle || enemies.Count == 0) return;
+            if (shield < MaxCoreShield && pulse > 0f && pulse <= 1.2f && CanCastAbility(2))
+            {
+                BeginOrCastAbility(2);
+                return;
+            }
+            if ((boss != null || enemies.Count >= 6) && CanCastAbility(3))
+            {
+                BeginOrCastAbility(3);
+                return;
+            }
+            // Pick most-progressed live enemy for BioPulse / ChronoSpore
+            Enemy lead = null;
+            int swarmNear = 0;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                var e = enemies[i];
+                if (e != null && e.alive && (lead == null || e.distance > lead.distance))
+                    lead = e;
+            }
+            if (lead == null) return;
+            UnityEngine.Vector2 lp = lead.go.transform.position;
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                var e = enemies[i];
+                if (e != null && e.alive && UnityEngine.Vector2.Distance(lp, e.go.transform.position) <= bioPulseRadius)
+                    swarmNear++;
+            }
+            if ((swarmNear >= 4 || lead.miniBoss || lead.boss) && CanCastAbility(0))
+                CastAbilityAt(0, lp);
+            else if ((lead.distance > totalLength * 0.55f || lead.boss || lead.miniBoss) && CanCastAbility(1))
+                CastAbilityAt(1, lp);
+        }
+
+        Phase RunBalanceScenario(int biome, Difficulty diff, bool endless, bool useStrategy, bool useAbilities, int maxSteps, out int outWave, out int outHp, out float outBossHp, out int outKills)
+        {
+            difficulty = diff;
+            if (endless) StartEndless(biome);
+            else PickRegion(biome);
+
+            int[] plan = { 0, 1, 2, 3, 4, 5, 1, 2 }; // Cilia, Spore, Vesper, Venom, Burst, Guardian, Spore, Vesper
+            for (int j = 0; j < maxSteps && phase == Phase.Battle; j++)
+            {
+                if (!useStrategy)
+                {
+                    // Naive Lv1-only spam (no merges, no evolutions, no abilities)
+                    for (int i = 1; i < 8; i++)
+                        if (units[i] == null && dna >= species[i % 3].cost) Buy(i, i % 3);
+                }
+                else
+                {
+                    // Fill slots with mixed 6 species (prioritize Spore/Vesper/Venom/Burst/Guardian)
+                    int emptySlot = -1;
+                    for (int i = 1; i < 8; i++) if (units[i] == null) { emptySlot = i; break; }
+                    if (emptySlot >= 0)
+                    {
+                        int desired = plan[emptySlot % plan.Length];
+                        if (emptySlot == 1) desired = 1; // Spore
+                        else if (emptySlot == 2) desired = 2; // Vesper
+                        else if (emptySlot == 3) desired = 3; // Venom
+                        else if (emptySlot == 4) desired = 4; // Burst
+                        else if (emptySlot == 5) desired = 5; // Guardian
+                        else if (emptySlot == 6) desired = 2; // Vesper (for FrostBomb or slow)
+                        else if (emptySlot == 7) desired = 1; // Spore (for Mira or splash)
+                        if (dna >= species[desired].cost) Buy(emptySlot, desired);
+                    }
+                    else
+                    {
+                        // Evolve units first (gene 0 damage / gene 4 speed)
+                        if (dna >= evolutionCost)
+                        {
+                            for (int i = 0; i < 8; i++)
+                            {
+                                if (units[i] != null && units[i].gene < 0)
+                                {
+                                    dna -= evolutionCost;
+                                    stats.dnaSpent += evolutionCost;
+                                    ApplyGene(units[i], i == 3 || i == 5 ? 4 : 0);
+                                    break;
+                                }
+                            }
+                        }
+                        // Strategic hybrid merges once slots are full & rich (fair comparison across Hard, Nightmare & Endless)
+                        if (diff == Difficulty.Hard || diff == Difficulty.Nightmare || endless)
+                        {
+                            if (units[0] != null && units[7] != null && units[0].tier == 1 && units[7].tier == 1 && CompatibleUnits(units[0], units[7]))
+                            { mergeFrom = 7; Merge(0); } // Aster / merge
+                            else if (units[4] != null && units[6] != null && units[4].tier == 1 && units[6].tier == 1 && CompatibleUnits(units[4], units[6]))
+                            { mergeFrom = 6; Merge(4); } // FrostBomb
+                            else if (units[3] != null && units[5] != null && units[3].tier == 1 && units[5].tier == 1 && CompatibleUnits(units[3], units[5]))
+                            { mergeFrom = 5; Merge(3); } // BioShield
+                            // Upgrade empty slots left behind by merges with duplicate species for tier pushes
+                            for (int s = 0; s < 8; s++)
+                            {
+                                if (units[s] != null) continue;
+                                // Pick partner species to match an existing unit tier 1 or 2
+                                int pickSp = (s == 5 || s == 7) ? 3 : 4;
+                                if (dna >= species[pickSp].cost) { Buy(s, pickSp); break; }
+                            }
+                            // Merge same-type pairs to push Tier 2-4
+                            for (int a = 0; a < 8; a++)
+                            {
+                                if (units[a] == null || units[a].tier >= MaxTier) continue;
+                                for (int c = a + 1; c < 8; c++)
+                                {
+                                    if (units[c] != null && CompatibleUnits(units[a], units[c]))
+                                    { mergeFrom = c; Merge(a); break; }
+                                }
+                            }
+                        }
+                    }
+                    if (useAbilities && j % 15 == 0) TryCastTacticalAbilities();
+                }
+                Simulate(1f / 30f);
+                AdvanceEffects(1f / 30f);
+                if (endless && wave >= 20) break;
+            }
+            outWave = wave;
+            outHp = hp;
+            outBossHp = boss != null ? boss.hp : 0f;
+            outKills = kills;
+            return phase;
+        }
+
+        public string VerifyBalanceMatrix()
+        {
+            if (!UnityEngine.Application.isPlaying) throw new Exception("Play Mode required");
+            var sb = new System.Text.StringBuilder();
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: false, resetRegionOnExit: true))
+            {
+                // 1. Mini-boss single difficulty multiplier (NO double HP scaling)
+                float[] base4 = { abyssWave4Hp, volcanicWave4Hp, crystalWave4Hp };
+                float[] base6 = { abyssWave6Hp, volcanicWave6Hp, crystalWave6Hp };
+                for (int d = 0; d < 3; d++)
+                {
+                    difficulty = (Difficulty)d;
+                    float ms = DifficultyMiniBossScale();
+                    for (int r = 0; r < 3; r++)
+                    {
+                        PickRegion(r);
+                        foreach (int w in new[] { 4, 6 })
+                        {
+                            StartBattle(); wave = w; waveActive = true; waveCount = 12; spawned = 11; Spawn();
+                            var mb = enemies[enemies.Count - 1];
+                            float exp = (w == 4 ? base4[r] : base6[r]) * ms;
+                            Check(UnityEngine.Mathf.Abs(mb.max - exp) < 0.05f, $"mb double mult d={d} r={r} w={w} got={mb.max} exp={exp}");
+                        }
+                    }
+                }
+                sb.Append("MB_SINGLE=OK | ");
+
+                // 2. Metabolism Lv0..5 vs DNA Cap alignment
+                difficulty = Difficulty.Normal;
+                for (int lv = 0; lv <= 5; lv++)
+                {
+                    SetTestUpgrades(0, lv, 0, 0, 0, 0);
+                    StartBattle();
+                    Check(dna == startingDna + lv * 4 && dna < Cap, $"meta lv={lv} dna={dna} cap={Cap}");
+                    Credit(500);
+                    Check(dna == Cap, $"meta cap clip lv={lv}");
+                }
+                sb.Append($"META_CAP=OK(L0:{startingDna}/{reserveLimit}->L5:{startingDna + 20}/{reserveLimit + 40}) | ");
+
+                // 3. Normal (Lv0, evolutions only - matches accessible new-player play)
+                SetTestUpgrades(0, 0, 0, 0, 0, 0);
+                sb.Append("NORMAL_L0:[");
+                for (int r = 0; r < 3; r++)
+                {
+                    PickRegion(r); Buy(1, 1); Buy(2, 2);
+                    for (int j = 0; j < 10000 && phase == Phase.Battle; j++)
+                    {
+                        for (int i = 3; i < 8; i++) if (units[i] == null && dna >= species[i % 3].cost) Buy(i, i % 3);
+                        if (units[7] != null && dna >= evolutionCost)
+                            for (int i = 0; i < 8; i++) if (units[i].gene < 0) { dna -= evolutionCost; ApplyGene(units[i], i % 2 == 0 ? 0 : 4); break; }
+                        Simulate(1f / 30f); AdvanceEffects(1f / 30f);
+                    }
+                    Check(phase == Phase.Won, $"Normal L0 must win r={r}");
+                    sb.Append($"r{r}:{phase}W{wave}hp{hp}p{pulseHits} ");
+                }
+                sb.Append("] | ");
+
+                // 4. Hard (Lv0 naive Lv1 spam) vs Hard (Mid Lv2 strategic)
+                SetTestUpgrades(0, 0, 0, 0, 0, 0);
+                sb.Append("HARD_L0_NAIVE:[");
+                for (int r = 0; r < 3; r++)
+                {
+                    var ph = RunBalanceScenario(r, Difficulty.Hard, false, false, false, 12000, out int w, out int h, out float bhp, out _);
+                    Check(ph == Phase.Lost, $"Hard L0 naive must lose r={r}");
+                    sb.Append($"r{r}:{ph}W{w}hp{h}p{pulseHits}b{bhp:0} ");
+                }
+                sb.Append("] | HARD_MID_STRAT:[");
+                SetTestUpgrades(2, 2, 1, 2, 2, 1);
+                for (int r = 0; r < 3; r++)
+                {
+                    var ph = RunBalanceScenario(r, Difficulty.Hard, false, true, true, 16000, out int w, out int h, out float bhp, out _);
+                    Check(ph == Phase.Won, $"Hard mid strategic must win r={r}");
+                    sb.Append($"r{r}:{ph}W{w}hp{h}p{pulseHits}b{bhp:0} ");
+                }
+                sb.Append("] | ");
+
+                // 5. Nightmare (Lv0 strategic, Mid Lv2 strategic, Max upgrades strategic)
+                SetTestUpgrades(0, 0, 0, 0, 0, 0);
+                sb.Append("NM_L0_STRAT:[");
+                for (int r = 0; r < 3; r++)
+                {
+                    var ph = RunBalanceScenario(r, Difficulty.Nightmare, false, true, true, 16000, out int w, out int h, out float bhp, out _);
+                    sb.Append($"r{r}:{ph}W{w}hp{h}p{pulseHits}b{bhp:0} ");
+                }
+                sb.Append("] | NM_MID_STRAT:[");
+                SetTestUpgrades(2, 2, 1, 2, 2, 1);
+                for (int r = 0; r < 3; r++)
+                {
+                    var ph = RunBalanceScenario(r, Difficulty.Nightmare, false, true, true, 18000, out int w, out int h, out float bhp, out _);
+                    sb.Append($"r{r}:{ph}W{w}hp{h}p{pulseHits}b{bhp:0} ");
+                }
+                sb.Append("] | NM_MAX_STRAT:[");
+                SetTestUpgrades(5, 5, 3, 5, 5, 3);
+                for (int r = 0; r < 3; r++)
+                {
+                    var ph = RunBalanceScenario(r, Difficulty.Nightmare, false, true, true, 20000, out int w, out int h, out float bhp, out _);
+                    sb.Append($"r{r}:{ph}W{w}hp{h}p{pulseHits}b{bhp:0} ");
+                }
+                sb.Append("] | ");
+
+                // 6. Endless curve (speed cap + upgraded hybrid run across 3 biomes)
+                for (int w = 1; w <= 25; w++) Check(EndlessSpeedScale(w) <= endlessSpeedCap + 0.001f, "endless speed cap");
+                SetTestUpgrades(3, 3, 2, 3, 3, 2);
+                sb.Append("ENDLESS_MID:[");
+                for (int r = 0; r < 3; r++)
+                {
+                    var ph = RunBalanceScenario(r, Difficulty.Normal, true, true, true, 24000, out int w, out int h, out _, out int k);
+                    Check(w >= 12, $"Endless mid must reach W12+ r={r} got W{w}");
+                    sb.Append($"r{r}:{ph}W{w}k{k}hp{h} ");
+                }
+                sb.Append("]");
+                return sb.ToString();
+            }
+        }
     }
 }
 #endif

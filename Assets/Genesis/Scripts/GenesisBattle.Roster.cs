@@ -25,6 +25,7 @@ namespace Genesis
         [SerializeField, Min(1f)] float asterExecuteBonus = 1.55f;
         [SerializeField, Range(0f, 1.5f)] float poisonTierStep = 0.45f;
         [SerializeField, Range(0.1f, 0.95f)] float recycleRefundRatio = 0.65f;
+        [SerializeField, Min(1)] int maxPassiveWaveShield = 1;
 
         float PoisonTierScale(Unit u) => u == null ? 1f : 1f + poisonTierStep * (Mathf.Clamp(u.tier, 1, MaxTier) - 1);
 

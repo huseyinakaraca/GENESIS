@@ -430,3 +430,40 @@ Mevcut v0/v1/v2 kayıt uyumluluğu, 15 prefab mimarisi ve oyun dengesi korunarak
 - `MeasurePerf()`: **`BuyTime=0,001 ms, BuyGC=0 B, Sim120 avg=0,005 ms, p95=0,013 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
 - **Gerçek kayıt:** Test öncesi/sonrası ve Play Mode çıkışı sonrası **`ALL_5_KEYS_IDENTICAL=True`**, **`SIG_OK=True BAK_OK=True`** (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
 - `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Oyun Dengesi İyileştirmesi (`main` dalı, `12c2f4e` üzeri, 5 bağımsız commit)
+Tüm denge değerleri Inspector (`GenesisBattle` ve `Assets/Genesis/Data/*.asset`) üzerinden düzenlenebilir tutularak 6 denge maddesi 5 bağımsız yerel commit'te uygulandı ve doğrulandı *(SWARM, APK, internet veya GitHub işlemi yapılmadı; kayıt sistemi, 15 prefab/416 düğüm ve mevcut görseller korundu)*.
+
+1. **Mini-boss çift zorluk çarpanı düzeltildi (`a99f041`) — `GenesisBattle.MiniBoss.cs`, `GenesisBattle.cs`:**
+   - `Spawn()` içinde mini-boss canı artık hem `DifficultyMiniBossScale()` hem `DifficultyHpScale()` ile çarpılmıyor; yalnızca `DifficultyMiniBossScale()` uygulanır (Kristal kalkan maksimumu da yeni `e.max` değerine göre hesaplanır).
+   - Tüm mini-boss can, süre, bekleme ve yetenek değerleri `[Header("Mini-boss tuning")]` altına taşındı.
+2. **Normal / Zor / Kâbus zorluk eğrileri ayrıştırıldı (`814d752`) — `GenesisProgressionConfig.cs`, `GenesisProgressionConfig.asset`, `Genesis.unity`, `Progression.cs`, `Combat.cs`, `MiniBoss.cs`, `GenesisBattle.cs`:**
+   - `DifficultyDef` genişletildi (`bossHpScale`, `spawnRateScale`, `extraWaveEnemies`, `abilityCooldownScale`, `eliteStrainShift`) ve `Genesis.unity` içinde `progressionConfig` bağlandı.
+   - `ChooseStrain()` içinde `shift == 0` için `Swarm` önceliği korundu (Normal birebir aynı: `0 Lost W3 | 1 Lost W8 boss 54 | 2/3 Won W8 hp 14`).
+3. **Kalıcı geliştirme güç artışı ve Metabolizma/DNA kapasitesi uyumu (`8d723ae`) — `GenesisProgressionConfig.cs`, `GenesisProgressionConfig.asset`, `Progression.cs`, `Combat.cs`:**
+   - 6 dalın `maxLevel` dizisi `{5, 5, 3, 5, 5, 3}` korundu (SaveData v2 uyumlu); toplam maliyet 1935 örnek seviyesine taşındı, `GeneticEfficiency` (+%5 enerji, -%3,5 CD, taban `0,75`), `Adaptation` (+%3 hasar, +0,04 menzil), `Regeneration` (`regenWaveInterval = 3` dalga) yumuşatıldı.
+   - `Metabolism` seviye başına `+4` başlangıç DNA ve `+8` DNA kapasitesi (`secondaryPerLevelValue`) verir; `Cap = Max(reserveLimit + MetabolismCapBonus(), startingDna + StartingDnaBonus())` ile başlangıç DNA hiçbir seviyede kırpılmaz (`L0: 65/100 → L5: 85/140`).
+4. **6 temel canlı, 6 melez ve 4 aktif yetenek dengesi (`1ceeeaf`) — `Venom.asset`, `Burst.asset`, `Guardian.asset`, `Roster.cs`, `Abilities.cs`, `UIUpgrade.cs`, `UIExpansion.cs`:**
+   - `Cilia`, `Spore`, `Vesper` korundu. `Venom` (`poisonDps: 6,5`, `bonusVsHeavy: 1,35`), `Burst` (`damage: 21`, `interval: 1,5`, `splash: 1,6`, `bonusVsSwarm: 1,6`), `Guardian` (`cost: 35`, `damage: 5,5`, `allyDamageAura: 0,14`, `auraRadius: 3,2`).
+   - Zehir ve aura seviye ölçeklemesi (`poisonTierStep: 0,45`, `guardianAuraTierStep: 0,02`), melez değerleri (`miraPoisonDuration: 1,8`, `bioShieldPoisonDps: 7,5`, `lifeSeedAuraBonus: 0,22`) ve yetenek parametreleri (`baseAbilityEnergyRegen: 2,6`, `abilityEnergyPerKill: 1,6`, `abilityCosts: {32, 26, 40, 48}`, `abilityBaseCooldowns: {15, 16, 24, 26}`, `overgrowthDuration: 5,0`) Inspector'a açıldı; UI açıklamaları canlı alanlardan okunur.
+5. **Kampanya/Sonsuz eğrileri, Zor/Kâbus kalibrasyonu ve çoklu biyom matrisi (son commit) — `GenesisProgressionConfig.cs`, `GenesisProgressionConfig.asset`, `Roster.cs`, `Combat.cs`, `Endless.cs`, `GenesisBattle.cs`, `Tests.cs`:**
+   - İlk kalibrasyon denemesinde `NM_MAX_STRAT` 3/3 biyomda `30/30 HP` ile aşırı rahat kazandığı için: Zor (`hp 1,45`, `speed 1,14`, `mb 1,55`, `boss 1,65`, `shock 0,82`, `spawn 0,88`, `extra 2`, `cd 0,85`, `reward 1,60`) ve Kâbus (`hp 2,15`, `speed 1,24`, `mb 2,35`, `boss 2,85`, `shock 0,65`, `spawn 0,78`, `extra 3`, `cd 0,72`, `reward 2,40`) yükseltildi; dalga sonu pasif birim kalkanı `maxPassiveWaveShield = 1` ile sınırlandı.
+   - Kampanya biyom boss ölçeği `{1,00, 1,08, 1,16}` ve Sonsuz Mod eğrisi (`endlessHpLinear: 0,11`, `endlessHpQuad: 0,0085`, `endlessSpeedCap: 1,60`, `endlessBaseSpeedWaveCap: 10`, her 3 dalgada `+2` maks `+12` bonus gelir) eklendi.
+
+### Çoklu Biyom / Zorluk / Geliştirme Doğrulama Matrisi (`VerifyBalanceMatrix`, Play Mode)
+- `MB_SINGLE=OK` (3 biyom × 3 zorluk × Dalga 4/6 tek çarpan) | `META_CAP=OK (L0:65/100 → L5:85/140)`
+- **Normal (Lv0, erişilebilir):** `r0: Won W8 hp14 p3` | `r1: Won W8 hp14 p3` | `r2: Won W8 hp14 p3`
+- **Zor (Lv0, saf Lv1 spam):** `r0: Lost W7 hp0` | `r1: Lost W8 hp0 b891` | `r2: Lost W8 hp0 b948`
+- **Zor (Orta Lv2, melez + yetenek):** `r0: Won W8 hp24 p2` | `r1: Won W8 hp24 p2` | `r2: Won W8 hp24 p2`
+- **Kâbus (Lv0, stratejik):** `r0: Lost W5 hp0` | `r1: Lost W8 hp0 p5 b497` | `r2: Lost W8 hp0 p5 b888` (**0/3**)
+- **Kâbus (Orta Lv2, stratejik):** `r0: Lost W8 hp0 p5 b606` | `r1: Won W8 hp11 p4` | `r2: Won W8 hp18 p7` (**2/3**)
+- **Kâbus (Maks Lv5/3, stratejik):** `r0: Won W8 hp28 p5` | `r1: Won W8 hp30 p3` | `r2: Won W8 hp26 p6` (**3/3, 3–6 şok dalgası**)
+- **Sonsuz (Orta Lv3, melez + yetenek):** `r0: Lost W15 k299` | `r1: Lost W17 k358` | `r2: Lost W16 k337`
+
+### Regresyon ve Kayıt Güvenliği (`Assets/Genesis/Genesis.unity`, Console 0 hata / 0 uyarı)
+- `VerifySaveIsolation()`: **`OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)`**.
+- `ValidateScreensReport()`: **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- `MeasurePerf()`: **`BuyTime=0,001 ms, BuyGC=0 B, Sim120 avg=0,005 ms, p95=0,012 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
+- **Gerçek kayıt (çıkış sonrası):** **`ALL_5_KEYS_IDENTICAL=True`**, **`SIG_OK=True BAK_OK=True`** (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
+- `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
