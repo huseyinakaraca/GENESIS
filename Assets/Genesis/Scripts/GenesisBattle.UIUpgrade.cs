@@ -706,9 +706,22 @@ namespace Genesis
             if (id == 0) return L("Hızlı tek hedef biyoelektrik atışı.", "Rapid single-target bioelectric pulses.");
             if (id == 1) return L("Zırh delen alan hasarlı spor saldırısı.", "Armor-piercing splash spore bursts.");
             if (id == 2) return L("Hedefleri yavaşlatır, hızlılara +%35 hasar verir.", "Slows targets and deals +35% damage vs Swift.");
-            if (id == 3) return L("Zehir DoT ve zırhlı/boss düşmanlara +%45 hasar.", "Venom DoT and +45% bonus damage vs Armored/Boss.");
-            if (id == 4) return L("Geniş patlayıcı alan ve sürülere +%55 hasar.", "Wide explosive splash and +55% bonus vs Swarm.");
-            if (id == 5) return L("Dalga başına +1 kalkan ve yakındaki dostlara +%18 hasar.", "+1 capped shield per wave and +18% nearby ally aura.");
+            if (id == 3)
+            {
+                int hvPct = sp && sp.bonusVsHeavy > 1f ? Mathf.RoundToInt((sp.bonusVsHeavy - 1f) * 100f) : 0;
+                return L($"Zehir DoT ve zırhlı/boss düşmanlara +%{hvPct} hasar.", $"Venom DoT and +{hvPct}% bonus damage vs Armored/Boss.");
+            }
+            if (id == 4)
+            {
+                int swPct = sp && sp.bonusVsSwarm > 1f ? Mathf.RoundToInt((sp.bonusVsSwarm - 1f) * 100f) : 0;
+                return L($"Geniş patlayıcı alan ve sürülere +%{swPct} hasar.", $"Wide explosive splash and +{swPct}% bonus vs Swarm.");
+            }
+            if (id == 5)
+            {
+                int sh = sp ? sp.waveShield : 1;
+                int auraPct = sp ? Mathf.RoundToInt(sp.allyDamageAura * 100f) : 0;
+                return L($"Dalga başına +{sh} kalkan ve yakındaki dostlara +%{auraPct} hasar.", $"+{sh} capped shield per wave and +{auraPct}% nearby ally aura.");
+            }
             return sp.slow > 0 ? L("Yavaşlatma etkisi", "Slow effect") : sp.splash > 0 ? L("Alan etkisi", "Splash effect") : L("Dengeli savunma", "Balanced defender");
         }
 

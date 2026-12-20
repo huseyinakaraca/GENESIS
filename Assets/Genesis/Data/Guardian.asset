@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Genesis.GenesisSpecies
   turkishName: Guardian
   englishName: Guardian
-  cost: 30
-  damage: 5
+  cost: 35
+  damage: 5.5
   interval: 1.15
   range: 2.9
   slow: 0
@@ -27,5 +27,5 @@ MonoBehaviour:
   bonusVsHeavy: 0
   bonusVsSwarm: 0
   waveShield: 1
-  allyDamageAura: 0.18
-  auraRadius: 3.5
+  allyDamageAura: 0.14
+  auraRadius: 3.2

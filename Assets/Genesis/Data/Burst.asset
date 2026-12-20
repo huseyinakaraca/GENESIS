@@ -15,17 +15,17 @@ MonoBehaviour:
   turkishName: Burst
   englishName: Burst
   cost: 40
-  damage: 18
-  interval: 1.55
+  damage: 21
+  interval: 1.5
   range: 3
   slow: 0
-  splash: 1.55
+  splash: 1.6
   atlasIndex: 4
   accent: {r: 1, g: 0.45, b: 0.14, a: 1}
   poisonDps: 0
   poisonDuration: 0
   bonusVsHeavy: 0
-  bonusVsSwarm: 1.55
+  bonusVsSwarm: 1.6
   waveShield: 0
   allyDamageAura: 0
   auraRadius: 0

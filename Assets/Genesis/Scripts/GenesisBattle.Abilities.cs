@@ -7,26 +7,30 @@ namespace Genesis
         const int AbilityCount = 4;
         const float MaxAbilityEnergy = 100f;
         const float StartAbilityEnergy = 40f;
-        const float BaseAbilityEnergyRegen = 3.5f;
-        const float AbilityEnergyPerKill = 2f;
 
-        const float BioPulseRadius = 2.4f;
-        const float BioPulseBaseDamage = 42f;
-        const float BioPulseWaveDamage = 6f;
-        const float BioPulseSwarmMultiplier = 1.6f;
-        const float BioPulseBossMaxHpRatio = 0.18f;
+        [Header("Ability tuning")]
+        [SerializeField, Min(0.1f)] float baseAbilityEnergyRegen = 2.6f;
+        [SerializeField, Min(0f)] float abilityEnergyPerKill = 1.6f;
 
-        const float ChronoSporeRadius = 2.6f;
-        const float ChronoSporeSlowDuration = 3.6f;
-        const float ChronoSporeBossResist = 0.45f;
+        [SerializeField, Min(0.5f)] float bioPulseRadius = 2.4f;
+        [SerializeField, Min(1f)] float bioPulseBaseDamage = 42f;
+        [SerializeField, Min(0f)] float bioPulseWaveDamage = 6f;
+        [SerializeField, Min(1f)] float bioPulseSwarmMultiplier = 1.6f;
+        [SerializeField, Range(0.05f, 0.5f)] float bioPulseBossMaxHpRatio = 0.18f;
 
-        const int CoreShieldGrant = 2;
-        const float OvergrowthDuration = 5.5f;
-        const float OvergrowthDamageMult = 1.25f;
-        const float OvergrowthSpeedMult = 1.35f;
+        [SerializeField, Min(0.5f)] float chronoSporeRadius = 2.6f;
+        [SerializeField, Min(0.5f)] float chronoSporeSlowDuration = 3.6f;
+        [SerializeField, Range(0.1f, 1f)] float chronoSporeBossResist = 0.45f;
 
-        static readonly int[] AbilityCosts = { 30, 25, 35, 40 };
-        static readonly float[] AbilityBaseCooldowns = { 14f, 16f, 22f, 24f };
+        [SerializeField, Min(1)] int coreShieldGrant = 2;
+        [SerializeField, Min(1f)] float overgrowthDuration = 5.0f;
+        [SerializeField, Min(1f)] float overgrowthDamageMult = 1.25f;
+        [SerializeField, Min(1f)] float overgrowthSpeedMult = 1.35f;
+
+        [SerializeField] int[] abilityCosts = { 32, 26, 40, 48 };
+        [SerializeField] float[] abilityBaseCooldowns = { 15f, 16f, 24f, 26f };
+
+        float AbilityEnergyPerKill => abilityEnergyPerKill;
 
         float abilityEnergy = StartAbilityEnergy;
         float[] abilityCooldowns = new float[AbilityCount];
@@ -62,7 +66,7 @@ namespace Genesis
                 overgrowthTimer = Mathf.Max(0f, overgrowthTimer - dt);
 
             float regenScale = Mathf.Max(0.1f, AbilityEnergyRegenScale());
-            abilityEnergy = Mathf.Min(MaxAbilityEnergy, abilityEnergy + BaseAbilityEnergyRegen * regenScale * dt);
+            abilityEnergy = Mathf.Min(MaxAbilityEnergy, abilityEnergy + baseAbilityEnergyRegen * regenScale * dt);
         }
 
         void CreditAbilityEnergy(float amount)
@@ -73,10 +77,10 @@ namespace Genesis
         }
 
         int AbilityCost(int id) =>
-            id >= 0 && id < AbilityCount ? AbilityCosts[id] : 0;
+            id >= 0 && abilityCosts != null && id < abilityCosts.Length ? abilityCosts[id] : 0;
 
         float AbilityBaseCooldown(int id) =>
-            id >= 0 && id < AbilityCount ? AbilityBaseCooldowns[id] : 0f;
+            id >= 0 && abilityBaseCooldowns != null && id < abilityBaseCooldowns.Length ? abilityBaseCooldowns[id] : 0f;
 
         float AbilityCooldownRemaining(int id)
         {
@@ -89,8 +93,8 @@ namespace Genesis
         {
             switch (id)
             {
-                case 0: return BioPulseRadius;
-                case 1: return ChronoSporeRadius;
+                case 0: return bioPulseRadius;
+                case 1: return chronoSporeRadius;
                 case 2: return 1.8f;
                 case 3: return 4.5f;
                 default: return 0f;
@@ -104,7 +108,7 @@ namespace Genesis
             if (id < 0 || id >= AbilityCount) return false;
             if (phase != Phase.Battle) return false;
             if (AbilityCooldownRemaining(id) > 0f) return false;
-            if (abilityEnergy + 0.0001f < AbilityCosts[id]) return false;
+            if (abilityEnergy + 0.0001f < AbilityCost(id)) return false;
             if (id == 2 && shield >= MaxCoreShield) return false;
             return true;
         }
@@ -154,7 +158,7 @@ namespace Genesis
             if (id < 0 || id >= AbilityCount) return;
             if (AbilityCooldownRemaining(id) > 0f)
                 Notify(L("Hazırlanıyor: ", "Cooldown: ") + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + " s");
-            else if (abilityEnergy < AbilityCosts[id])
+            else if (abilityEnergy < AbilityCost(id))
                 Notify(L("Yetersiz Biyo-Enerji", "Insufficient Bio-Energy"));
             else if (id == 2 && shield >= MaxCoreShield)
                 Notify(L("Çekirdek kalkanı zaten dolu", "Core shield already full"));
@@ -171,19 +175,19 @@ namespace Genesis
             {
                 case 0: // BioPulse: targeted AoE damage, x1.6 vs Swarm, boss single-cast capped <= 18% maxHP
                 {
-                    float baseDamage = BioPulseBaseDamage + wave * BioPulseWaveDamage;
+                    float baseDamage = bioPulseBaseDamage + wave * bioPulseWaveDamage;
                     for (int i = enemies.Count - 1; i >= 0; i--)
                     {
                         var e = enemies[i];
                         if (e == null || !e.alive || !e.go) continue;
-                        if (Vector2.Distance(worldPos, e.go.transform.position) > BioPulseRadius) continue;
+                        if (Vector2.Distance(worldPos, e.go.transform.position) > bioPulseRadius) continue;
 
                         float dmg = baseDamage;
                         if (e.kind == Strain.Swarm)
-                            dmg *= BioPulseSwarmMultiplier;
+                            dmg *= bioPulseSwarmMultiplier;
                         if (e.boss)
                         {
-                            float bossCap = e.max * BioPulseBossMaxHpRatio;
+                            float bossCap = e.max * bioPulseBossMaxHpRatio;
                             if (dmg > bossCap) dmg = bossCap;
                         }
 
@@ -192,7 +196,7 @@ namespace Genesis
                         float dealt = Mathf.Max(0f, beforeHp - Mathf.Max(0f, e.hp));
                         RecordDamage(-1, dealt);
                     }
-                    PlayAbilityVfx(0, worldPos, BioPulseRadius);
+                    PlayAbilityVfx(0, worldPos, bioPulseRadius);
                     PlaySfx(SfxEvent.BioPulse);
                     break;
                 }
@@ -202,27 +206,27 @@ namespace Genesis
                     {
                         var e = enemies[i];
                         if (e == null || !e.alive || !e.go) continue;
-                        if (Vector2.Distance(worldPos, e.go.transform.position) > ChronoSporeRadius) continue;
+                        if (Vector2.Distance(worldPos, e.go.transform.position) > chronoSporeRadius) continue;
 
-                        float slowDur = e.boss ? ChronoSporeSlowDuration * ChronoSporeBossResist : ChronoSporeSlowDuration;
+                        float slowDur = e.boss ? chronoSporeSlowDuration * chronoSporeBossResist : chronoSporeSlowDuration;
                         e.slowTime = Mathf.Max(e.slowTime, slowDur);
                     }
-                    PlayAbilityVfx(1, worldPos, ChronoSporeRadius);
+                    PlayAbilityVfx(1, worldPos, chronoSporeRadius);
                     PlaySfx(SfxEvent.ChronoSpore);
                     break;
                 }
                 case 2: // CoreShield: instant capped +2 shield (respects MaxCoreShield = 3)
                 {
-                    if (AddCappedShield(CoreShieldGrant) <= 0) return false;
+                    if (AddCappedShield(coreShieldGrant) <= 0) return false;
                     Vector2 corePos = core ? (Vector2)core.transform.position : worldPos;
                     PlayAbilityVfx(2, corePos, 1.8f);
                     PlayShieldVfx(corePos);
                     PlaySfx(SfxEvent.CoreShield);
                     break;
                 }
-                case 3: // Overgrowth: instant 5.5s non-stacking fire rate x1.35 & dmg x1.25
+                case 3: // Overgrowth: instant non-stacking fire rate x1.35 & dmg x1.25
                 {
-                    overgrowthTimer = Mathf.Max(overgrowthTimer, OvergrowthDuration);
+                    overgrowthTimer = Mathf.Max(overgrowthTimer, overgrowthDuration);
                     Vector2 corePos = core ? (Vector2)core.transform.position : worldPos;
                     PlayAbilityVfx(3, corePos, 4.5f);
                     PlaySfx(SfxEvent.Overgrowth);
@@ -232,9 +236,9 @@ namespace Genesis
                     return false;
             }
 
-            abilityEnergy = Mathf.Max(0f, abilityEnergy - AbilityCosts[id]);
+            abilityEnergy = Mathf.Max(0f, abilityEnergy - AbilityCost(id));
             float cdScale = Mathf.Clamp(AbilityCooldownScale(), 0.2f, 1.5f);
-            abilityCooldowns[id] = AbilityBaseCooldowns[id] * cdScale;
+            abilityCooldowns[id] = AbilityBaseCooldown(id) * cdScale;
             targetingAbility = -1;
 
             stats.abilitiesUsed++;
@@ -243,8 +247,8 @@ namespace Genesis
             return true;
         }
 
-        float OvergrowthDamageScale() => overgrowthTimer > 0f ? OvergrowthDamageMult : 1f;
-        float OvergrowthSpeedScale() => overgrowthTimer > 0f ? OvergrowthSpeedMult : 1f;
+        float OvergrowthDamageScale() => overgrowthTimer > 0f ? overgrowthDamageMult : 1f;
+        float OvergrowthSpeedScale() => overgrowthTimer > 0f ? overgrowthSpeedMult : 1f;
 
         string AbilityName(int id)
         {
@@ -262,10 +266,10 @@ namespace Genesis
         {
             switch (id)
             {
-                case 0: return L("Alan hasarı (r=2,4) • Sürüye ×1,6 • Boss maks %18", "AoE shockwave (r=2.4) • ×1.6 vs Swarm • Boss cap 18%");
-                case 1: return L("Alan yavaşlatma (r=2,6) • 3,6 sn • Boss direnci ×0,45", "AoE slow (r=2.6) • 3.6 s • Boss resist ×0.45");
-                case 2: return L("Anında +2 çekirdek kalkanı (maks 3)", "Instant +2 core shield (max 3)");
-                case 3: return L("5,5 sn tüm canlılar: +35% hız, +25% hasar", "5.5 s all defenders: ×1.35 speed, ×1.25 dmg");
+                case 0: return L($"Alan hasarı (r={bioPulseRadius:0.#}) • Sürüye ×{bioPulseSwarmMultiplier:0.#} • Boss maks %{Mathf.RoundToInt(bioPulseBossMaxHpRatio * 100f)}", $"AoE shockwave (r={bioPulseRadius:0.#}) • ×{bioPulseSwarmMultiplier:0.#} vs Swarm • Boss cap {Mathf.RoundToInt(bioPulseBossMaxHpRatio * 100f)}%");
+                case 1: return L($"Alan yavaşlatma (r={chronoSporeRadius:0.#}) • {chronoSporeSlowDuration:0.#} sn • Boss direnci ×{chronoSporeBossResist:0.##}", $"AoE slow (r={chronoSporeRadius:0.#}) • {chronoSporeSlowDuration:0.#} s • Boss resist ×{chronoSporeBossResist:0.##}");
+                case 2: return L($"Anında +{coreShieldGrant} çekirdek kalkanı (maks {MaxCoreShield})", $"Instant +{coreShieldGrant} core shield (max {MaxCoreShield})");
+                case 3: return L($"{overgrowthDuration:0.#} sn tüm canlılar: +%{Mathf.RoundToInt((overgrowthSpeedMult - 1f) * 100f)} hız, +%{Mathf.RoundToInt((overgrowthDamageMult - 1f) * 100f)} hasar", $"{overgrowthDuration:0.#} s all defenders: ×{overgrowthSpeedMult:0.##} speed, ×{overgrowthDamageMult:0.##} dmg");
                 default: return "";
             }
         }

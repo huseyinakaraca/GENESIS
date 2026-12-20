@@ -9,11 +9,24 @@ namespace Genesis
         const int TotalHybrids = 6;
         const int HybridMaskAll = 0x3F;
         const int MaxCoreShield = 3;
-        const float DefaultAuraRadius = 3.5f;
-        const float LifeSeedAuraBonus = 0.25f;
-        const int LifeSeedWaveDna = 6;
-        const float FrostBombSplashRadius = 1.65f;
         const float DefaultPoisonDps = 6f;
+
+        [Header("Hybrid & roster tuning")]
+        [SerializeField, Min(0.5f)] float defaultAuraRadius = 3.2f;
+        [SerializeField, Range(0f, 0.15f)] float guardianAuraTierStep = 0.02f;
+        [SerializeField, Range(0f, 0.6f)] float lifeSeedAuraBonus = 0.22f;
+        [SerializeField, Min(0)] int lifeSeedWaveDna = 6;
+        [SerializeField, Min(0.5f)] float frostBombSplashRadius = 1.65f;
+        [SerializeField, Min(0.2f)] float frostBombSlowDuration = 1.8f;
+        [SerializeField, Min(0.2f)] float miraPoisonDuration = 1.8f;
+        [SerializeField, Min(0.5f)] float miraPoisonDps = 6f;
+        [SerializeField, Min(0.2f)] float bioShieldPoisonDuration = 3f;
+        [SerializeField, Min(0.5f)] float bioShieldPoisonDps = 7.5f;
+        [SerializeField, Min(1f)] float asterExecuteBonus = 1.55f;
+        [SerializeField, Range(0f, 1.5f)] float poisonTierStep = 0.45f;
+        [SerializeField, Range(0.1f, 0.95f)] float recycleRefundRatio = 0.65f;
+
+        float PoisonTierScale(Unit u) => u == null ? 1f : 1f + poisonTierStep * (Mathf.Clamp(u.tier, 1, MaxTier) - 1);
 
         // Exact 6-hybrid recipe table (bits 0..2 preserve legacy SaveData compatibility):
         // 0 = Mira      (Spore 1 + Vesper 2)   bit 1<<0 — toxic spores (1.2s DoT)
@@ -122,25 +135,37 @@ namespace Genesis
                 if (species != null && other.type >= 0 && other.type < species.Length && species[other.type])
                 {
                     var sp = species[other.type];
-                    if (sp.allyDamageAura > aura)
+                    if (sp.allyDamageAura > 0f)
                     {
-                        aura = sp.allyDamageAura;
-                        radius = sp.auraRadius > 0f ? sp.auraRadius : DefaultAuraRadius;
+                        float scaled = sp.allyDamageAura + guardianAuraTierStep * (Mathf.Clamp(other.tier, 1, MaxTier) - 1);
+                        if (scaled > aura)
+                        {
+                            aura = scaled;
+                            radius = sp.auraRadius > 0f ? sp.auraRadius : defaultAuraRadius;
+                        }
                     }
                 }
                 if (other.second >= 0 && species != null && other.second < species.Length && species[other.second])
                 {
                     var sp2 = species[other.second];
-                    if (sp2.allyDamageAura > aura)
+                    if (sp2.allyDamageAura > 0f)
                     {
-                        aura = sp2.allyDamageAura;
-                        radius = Mathf.Max(radius, sp2.auraRadius > 0f ? sp2.auraRadius : DefaultAuraRadius);
+                        float scaled2 = sp2.allyDamageAura + guardianAuraTierStep * (Mathf.Clamp(other.tier, 1, MaxTier) - 1);
+                        if (scaled2 > aura)
+                        {
+                            aura = scaled2;
+                            radius = Mathf.Max(radius, sp2.auraRadius > 0f ? sp2.auraRadius : defaultAuraRadius);
+                        }
                     }
                 }
-                if (UnitHybridId(other) == 5 && LifeSeedAuraBonus > aura)
+                if (UnitHybridId(other) == 5)
                 {
-                    aura = LifeSeedAuraBonus;
-                    radius = Mathf.Max(radius, DefaultAuraRadius);
+                    float lsAura = lifeSeedAuraBonus + guardianAuraTierStep * (Mathf.Clamp(other.tier, 1, MaxTier) - 1);
+                    if (lsAura > aura)
+                    {
+                        aura = lsAura;
+                        radius = Mathf.Max(radius, defaultAuraRadius);
+                    }
                 }
 
                 if (aura > best && Vector2.Distance(pos, other.go.transform.position) <= radius)
@@ -179,7 +204,7 @@ namespace Genesis
                 if (isSwarm) mult *= swarmBonus;
 
                 if (UnitHybridId(u) == 2 && target.max > 0f && target.hp < target.max * 0.5f)
-                    mult *= 1.55f;
+                    mult *= asterExecuteBonus;
             }
 
             float aura = AllyAuraBonus(u);
@@ -217,6 +242,7 @@ namespace Genesis
         void ApplySpeciesOnHit(Unit u, Enemy target, ref float slow)
         {
             if (u == null || target == null || !target.alive) return;
+            float poisonScale = PoisonTierScale(u);
 
             if (species != null)
             {
@@ -224,7 +250,7 @@ namespace Genesis
                 {
                     var s = species[u.type];
                     if (s.poisonDps > 0f && s.poisonDuration > 0f)
-                        SetEnemyPoison(target, s.poisonDuration, s.poisonDps);
+                        SetEnemyPoison(target, s.poisonDuration, s.poisonDps * poisonScale);
                     if (s.slow > 0f)
                         slow = Mathf.Max(slow, 1.8f);
                 }
@@ -232,18 +258,18 @@ namespace Genesis
                 {
                     var s2 = species[u.second];
                     if (s2.poisonDps > 0f && s2.poisonDuration > 0f)
-                        SetEnemyPoison(target, s2.poisonDuration, s2.poisonDps);
+                        SetEnemyPoison(target, s2.poisonDuration, s2.poisonDps * poisonScale);
                     if (s2.slow > 0f)
                         slow = Mathf.Max(slow, 1.8f);
                 }
             }
 
             int hid = UnitHybridId(u);
-            if (hid == 0) SetEnemyPoison(target, 1.2f, DefaultPoisonDps);
-            else if (hid == 3) SetEnemyPoison(target, 3f, 9f);
-            else if (hid == 4) slow = Mathf.Max(slow, 1.8f);
+            if (hid == 0) SetEnemyPoison(target, miraPoisonDuration, miraPoisonDps * poisonScale);
+            else if (hid == 3) SetEnemyPoison(target, bioShieldPoisonDuration, bioShieldPoisonDps * poisonScale);
+            else if (hid == 4) slow = Mathf.Max(slow, frostBombSlowDuration);
 
-            if (u.gene == 3) SetEnemyPoison(target, 2f, DefaultPoisonDps);
+            if (u.gene == 3) SetEnemyPoison(target, 2f, DefaultPoisonDps * poisonScale);
         }
 
         float UnitSplashRadius(Unit u)
@@ -254,7 +280,7 @@ namespace Genesis
             if (u.second >= 0 && u.second < species.Length && species[u.second])
                 splash = Mathf.Max(splash, species[u.second].splash * 0.7f);
             if (UnitHybridId(u) == 4)
-                splash = Mathf.Max(splash, FrostBombSplashRadius);
+                splash = Mathf.Max(splash, frostBombSplashRadius);
             return splash;
         }
 
@@ -289,7 +315,7 @@ namespace Genesis
         }
 
         int UnitWaveDna(Unit u) =>
-            u != null && UnitHybridId(u) == 5 ? LifeSeedWaveDna : 0;
+            u != null && UnitHybridId(u) == 5 ? lifeSeedWaveDna : 0;
 
         int UnitInvestedDna(Unit u)
         {
@@ -307,7 +333,7 @@ namespace Genesis
             if (u == null) return 0;
             int invested = UnitInvestedDna(u);
             if (invested <= 1) return 0;
-            int refund = Mathf.FloorToInt(invested * 0.65f);
+            int refund = Mathf.FloorToInt(invested * recycleRefundRatio);
             // Strictly < 100% of cost so buy->recycle can never create infinite DNA
             return Mathf.Clamp(Mathf.Max(5, refund), 0, invested - 1);
         }

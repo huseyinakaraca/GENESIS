@@ -22,9 +22,9 @@ MonoBehaviour:
   splash: 0
   atlasIndex: 3
   accent: {r: 0.28, g: 0.96, b: 0.36, a: 1}
-  poisonDps: 9
+  poisonDps: 6.5
   poisonDuration: 3
-  bonusVsHeavy: 1.45
+  bonusVsHeavy: 1.35
   bonusVsSwarm: 0
   waveShield: 0
   allyDamageAura: 0

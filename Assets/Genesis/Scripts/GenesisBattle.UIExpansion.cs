@@ -777,10 +777,10 @@ namespace Genesis
                 portrait = AbilityIcon(idx);
                 statsLine = L("Maliyet: ", "Cost: ") + AbilityCost(idx) + "  ·  " + L("Bekleme: ", "CD: ") + AbilityBaseCooldown(idx).ToString("0") + "s" + (AbilityRequiresTarget(idx) ? L("  ·  Hedefli", "  ·  Targeted") : L("  ·  Anlık", "  ·  Instant"));
                 lore = AbilityDesc(idx);
-                counterLine = idx == 0 ? L("Sürülere +%60 hasar; bosslarda max %18 can limiti.", "+60% vs Swarm; capped at 18% boss max HP.")
+                counterLine = idx == 0 ? L($"Sürülere +%{Mathf.RoundToInt((bioPulseSwarmMultiplier - 1f) * 100f)} hasar; bosslarda max %{Mathf.RoundToInt(bioPulseBossMaxHpRatio * 100f)} can limiti.", $"+{Mathf.RoundToInt((bioPulseSwarmMultiplier - 1f) * 100f)}% vs Swarm; capped at {Mathf.RoundToInt(bioPulseBossMaxHpRatio * 100f)}% boss max HP.")
                     : idx == 1 ? L("Vesper yavaşlatmasıyla birikmez (en yüksek alınır).", "Non-stacking with Vesper slow (uses strongest).")
-                    : idx == 2 ? L("Kalkan toplamda en fazla 3 olur.", "Globally capped at 3 total shields.")
-                    : L("Ateş hızı ×1.35, hasar ×1.25 (5.5 sn).", "Fire rate x1.35, damage x1.25 (5.5s).");
+                    : idx == 2 ? L($"Kalkan toplamda en fazla {MaxCoreShield} olur.", $"Globally capped at {MaxCoreShield} total shields.")
+                    : L($"Ateş hızı ×{overgrowthSpeedMult:0.##}, hasar ×{overgrowthDamageMult:0.##} ({overgrowthDuration:0.#} sn).", $"Fire rate x{overgrowthSpeedMult:0.##}, damage x{overgrowthDamageMult:0.##} ({overgrowthDuration:0.#}s).");
             }
 
             var card = UiBox("Enc_" + tab + "_" + idx, parent, new Vector2(0f, y), new Vector2(960f, h), discovered ? bioSlate : bioLocked, false, true);
