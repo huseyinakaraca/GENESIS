@@ -280,85 +280,122 @@ namespace Genesis
 
         static AudioClip SynthAttackTesla()
         {
-            int n = (int)(AudioSampleRate * 0.11f);
+            // Silyum: crisp high-voltage FM snap + brief electric crackle transient
+            int n = (int)(AudioSampleRate * 0.12f);
             var d = new float[n];
+            float hp = 0f, prev = 0f;
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float f = Mathf.Lerp(1180f, 340f, t / 0.11f);
-                float env = Mathf.Min(1f, t * 240f) * Mathf.Exp(-t * 34f);
-                float buzz = Mathf.Sin(2f * Mathf.PI * f * t) + 0.4f * Mathf.Sign(Mathf.Sin(2f * Mathf.PI * f * 0.5f * t));
-                d[i] = buzz * env * 0.20f;
+                float u = t / 0.12f;
+                float f = Mathf.Lerp(1850f, 520f, Mathf.Pow(u, 0.48f));
+                float fm = Mathf.Sin(2f * Mathf.PI * 195f * t) * 420f * Mathf.Exp(-t * 32f);
+                float noise = PseudoNoise(i);
+                hp = noise - prev; prev = noise;
+                float env = Mathf.Min(1f, t * 420f) * Mathf.Exp(-t * 32f);
+                float arc = Mathf.Sin(2f * Mathf.PI * (f + fm) * t);
+                float crackle = hp * 0.42f * Mathf.Exp(-t * 58f);
+                d[i] = AudioMath.TanhSafe((arc * 0.68f + crackle) * 1.45f) * env * 0.24f;
             }
             return MakeClip("SFX_Atk_Tesla", d);
         }
 
         static AudioClip SynthAttackSpore()
         {
-            int n = (int)(AudioSampleRate * 0.14f);
+            // Spor Zırhı: hollow organic woody/membrane pop-thump + brief filtered spore puff
+            int n = (int)(AudioSampleRate * 0.15f);
             var d = new float[n];
+            float lp = 0f;
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float f = 220f + 180f * Mathf.Exp(-t * 28f);
-                float env = Mathf.Min(1f, t * 180f) * Mathf.Exp(-t * 24f);
-                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.25f * PseudoNoise(i) * Mathf.Exp(-t * 50f)) * env * 0.26f;
+                float f = t < 0.032f
+                    ? Mathf.Lerp(165f, 340f, t / 0.032f)
+                    : Mathf.Lerp(340f, 115f, (t - 0.032f) / 0.118f);
+                float popEnv = Mathf.Min(1f, t * 280f) * Mathf.Exp(-t * 25f);
+                lp += (PseudoNoise(i) - lp) * 0.14f;
+                float puff = lp * Mathf.Min(1f, t * 140f) * Mathf.Exp(-t * 32f) * 0.45f;
+                float body = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.30f * Mathf.Sin(2f * Mathf.PI * f * 2f * t)) * popEnv;
+                d[i] = (body * 0.72f + puff) * 0.30f;
             }
             return MakeClip("SFX_Atk_Spore", d);
         }
 
         static AudioClip SynthAttackFrost()
         {
-            int n = (int)(AudioSampleRate * 0.18f);
+            // Vesper: crystalline glass-ice chime triad + airy high frost whisper
+            int n = (int)(AudioSampleRate * 0.20f);
             var d = new float[n];
+            float prev = 0f;
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float env = Mathf.Min(1f, t * 220f) * Mathf.Exp(-t * 20f);
-                d[i] = (Mathf.Sin(2f * Mathf.PI * 1046.5f * t) + 0.45f * Mathf.Sin(2f * Mathf.PI * 1568f * t)) * env * 0.16f;
+                float env = Mathf.Min(1f, t * 340f) * Mathf.Exp(-t * 17f);
+                float noise = PseudoNoise(i);
+                float whisper = (noise - prev) * 0.14f * Mathf.Exp(-t * 26f);
+                prev = noise;
+                float chime = Mathf.Sin(2f * Mathf.PI * 1318.5f * t) * 0.45f
+                    + Mathf.Sin(2f * Mathf.PI * 1975.5f * t) * 0.30f
+                    + Mathf.Sin(2f * Mathf.PI * 2637.0f * t) * 0.18f;
+                d[i] = (chime * env + whisper) * 0.22f;
             }
             return MakeClip("SFX_Atk_Frost", d);
         }
 
         static AudioClip SynthAttackVenom()
         {
-            int n = (int)(AudioSampleRate * 0.16f);
+            // Venom: viscous acid-hiss sizzle + wet bubbling FM wobble
+            int n = (int)(AudioSampleRate * 0.18f);
             var d = new float[n];
-            float lp = 0f;
+            float lp = 0f, prevLp = 0f;
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float env = Mathf.Min(1f, t * 160f) * Mathf.Exp(-t * 22f);
-                float f = 310f + 90f * Mathf.Sin(2f * Mathf.PI * 26f * t);
-                lp += (PseudoNoise(i) - lp) * 0.18f;
-                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) * 0.65f + lp * 0.4f) * env * 0.22f;
+                float env = Mathf.Min(1f, t * 180f) * Mathf.Exp(-t * 19f);
+                float bubble = 355f + 85f * Mathf.Sin(2f * Mathf.PI * 28f * t) + 35f * Mathf.Sin(2f * Mathf.PI * 11f * t);
+                lp += (PseudoNoise(i) - lp) * 0.26f;
+                float fizz = (lp - prevLp) * 1.4f;
+                prevLp = lp;
+                float wet = Mathf.Sin(2f * Mathf.PI * bubble * t) * 0.56f + fizz * 0.48f;
+                d[i] = AudioMath.TanhSafe(wet * 1.25f) * env * 0.24f;
             }
             return MakeClip("SFX_Atk_Venom", d);
         }
 
         static AudioClip SynthAttackBurst()
         {
-            int n = (int)(AudioSampleRate * 0.20f);
+            // Burst: deep pressurized magma-pod mortar boom + warm low-passed blast
+            int n = (int)(AudioSampleRate * 0.24f);
             var d = new float[n];
+            float lp = 0f;
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float f = Mathf.Lerp(210f, 58f, Mathf.Pow(t / 0.20f, 0.55f));
-                float env = Mathf.Min(1f, t * 300f) * Mathf.Exp(-t * 18f);
-                d[i] = (Mathf.Sin(2f * Mathf.PI * f * t) + 0.35f * PseudoNoise(i) * Mathf.Exp(-t * 36f)) * env * 0.30f;
+                float u = t / 0.24f;
+                float f = Mathf.Lerp(185f, 44f, Mathf.Pow(u, 0.46f));
+                float env = Mathf.Min(1f, t * 380f) * Mathf.Exp(-t * 14.5f);
+                lp += (PseudoNoise(i) - lp) * 0.12f;
+                float blast = lp * 0.55f * Mathf.Exp(-t * 22f);
+                float sub = Mathf.Sin(2f * Mathf.PI * f * t) * 0.85f + Mathf.Sin(2f * Mathf.PI * f * 0.5f * t) * 0.25f;
+                d[i] = AudioMath.TanhSafe((sub + blast) * 1.35f) * env * 0.34f;
             }
             return MakeClip("SFX_Atk_Burst", d);
         }
 
         static AudioClip SynthAttackGuardian()
         {
-            int n = (int)(AudioSampleRate * 0.22f);
+            // Guardian: warm resonant bio-bell barrier chord with soft attack swell
+            int n = (int)(AudioSampleRate * 0.25f);
             var d = new float[n];
             for (int i = 0; i < n; i++)
             {
                 float t = (float)i / AudioSampleRate;
-                float env = Mathf.Min(1f, t * 140f) * Mathf.Exp(-t * 14f);
-                d[i] = (Mathf.Sin(2f * Mathf.PI * 261.63f * t) + 0.5f * Mathf.Sin(2f * Mathf.PI * 392f * t)) * env * 0.20f;
+                float swell = Mathf.Min(1f, t * 48f);
+                float env = swell * Mathf.Exp(-t * 11.5f);
+                float chord = Mathf.Sin(2f * Mathf.PI * 329.63f * t) * 0.42f
+                    + Mathf.Sin(2f * Mathf.PI * 493.88f * t) * 0.32f
+                    + Mathf.Sin(2f * Mathf.PI * 659.25f * t) * 0.22f;
+                d[i] = chord * env * 0.24f;
             }
             return MakeClip("SFX_Atk_Guardian", d);
         }

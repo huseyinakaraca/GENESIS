@@ -534,7 +534,7 @@ namespace Genesis
                     Vector2 hit=target.go.transform.position;
                     Vector2 aim=hit-(Vector2)u.go.transform.position;
                     u.aimDir=aim.sqrMagnitude>0.0001f?aim.normalized:Vector2.up;
-                    PlayAttackSfx(u.type);Tone(0);u.kick=.26f;AttackFx(u,hit,s.accent);
+                    PlayAttackSfx(u.type);u.kick=.26f;AttackFx(u,hit,s.accent);
                     float hpBefore=target.hp;
                     Hit(target,damage,slow,pierce);
                     RecordDamage(u.type,Mathf.Max(0f,hpBefore-Mathf.Max(0f,target.hp)));
