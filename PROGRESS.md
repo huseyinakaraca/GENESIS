@@ -330,3 +330,9 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 - `MeasurePerf()`: **`BuyTime=0,054 ms, BuyGC=0 B, Sim120 avg=0,011 ms, p95=0,012 ms, SimGC=0,0 B/tick, DrawCalls=15`**.
 - `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
 - *Not:* Tüm ses ve ambiyanslar yerel olarak başlangıçta prosedürel üretilir; harici müzik/ses dosyası indirilmedi. Ayrıca ilk derlemede `GenesisBattle.cs` 1. satırında sehven yorumlanmış `//using System;` düzeltildi.
+
+## İlk Android test APK’sı
+- Unity 6000.6.4f1, Android SDK 36, NDK 27.2.12479018 ve OpenJDK 17.0.18 kullanıldı. İlk denemede açık editör Android paketleme modülünü yüklememişti. Başarı bildirimine rağmen APK çıkmadı. Editör Android hedefiyle yeniden açıldı ve ikinci derleme 0 hata, 1 uyarıyla tamamlandı.
+- Yerel çıktı `Builds/Android/GENESIS-Test.apk` (41.576.386 bayt). Paket `com.DefaultCompany.GENESIS`, sürüm 1.0 (1), minimum API 26, hedef API 36. Manifest dikey, tek ABI arm64-v8a, libil2cpp.so mevcut. apksigner v2 imzası ve zipalign -P 16 kontrolü geçti. APK ve .utmp derleme ara dosyaları yerel tutuldu.
+- Android hedefli Editor Play Mode testlerinde 15/15 ekran, 416 düğüm, 4/4 ekran oranı, VerifyCombat, VerifyBiomes ve VerifyAbilities geçti. Kayıt aynı kaldı. Application.targetFrameRate 60 olarak okundu. Fiziksel cihazda kurulum ve FPS ölçümü bekliyor.
+- Unity, Diagnostics Data çökme raporları için hata ayıklama sembollerini önerdi. Derleme sonrasında UnityEditor.ProjectBrowser.SearchAreaBar içinde NullReferenceException kaydedildi. Geçici Editor derleme betiği kaldırıldı.

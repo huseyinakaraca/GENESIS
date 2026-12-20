@@ -49,3 +49,6 @@ ExportedObj/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Android native build intermediates
+/.utmp/
