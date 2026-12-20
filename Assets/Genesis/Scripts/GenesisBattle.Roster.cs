@@ -383,14 +383,28 @@ namespace Genesis
 
         string SpeciesNote(int id)
         {
+            var sp = species != null && id >= 0 && id < species.Length ? species[id] : null;
             switch (id)
             {
                 case 0: return L("Tek hedefe seri atış", "Rapid single-target pulses");
                 case 1: return L("Zırh delen alan saldırısı", "Armor-piercing spore bursts");
                 case 2: return L("Yavaşlatma ve hızlılara %35 ek hasar", "Slows targets and hits runners 35% harder");
-                case 3: return L("Zehir DoT • Zırhlı ve bosslara %45 ek hasar", "Venom DoT • +45% vs Armored & Bosses");
-                case 4: return L("Geniş patlama • Sürülere %55 ek hasar", "Heavy AoE blast • +55% vs Swarms");
-                case 5: return L("Dalga kalkanı (+1) • Yakına +%18 hasar aurası", "Wave shield (+1) • +18% nearby ally aura");
+                case 3:
+                {
+                    int hvPct = sp && sp.bonusVsHeavy > 1f ? Mathf.RoundToInt((sp.bonusVsHeavy - 1f) * 100f) : 0;
+                    return L($"Zehir DoT • Zırhlı ve bosslara %{hvPct} ek hasar", $"Venom DoT • +{hvPct}% vs Armored & Bosses");
+                }
+                case 4:
+                {
+                    int swPct = sp && sp.bonusVsSwarm > 1f ? Mathf.RoundToInt((sp.bonusVsSwarm - 1f) * 100f) : 0;
+                    return L($"Geniş patlama • Sürülere %{swPct} ek hasar", $"Heavy AoE blast • +{swPct}% vs Swarms");
+                }
+                case 5:
+                {
+                    int sh = sp ? sp.waveShield : 1;
+                    int auraPct = sp ? Mathf.RoundToInt(sp.allyDamageAura * 100f) : 0;
+                    return L($"Dalga kalkanı (+{sh}) • Yakına +%{auraPct} hasar aurası", $"Wave shield (+{sh}) • +{auraPct}% nearby ally aura");
+                }
                 default: return "";
             }
         }
@@ -413,12 +427,20 @@ namespace Genesis
         {
             switch (id)
             {
-                case 0: return L("Zehirli sporlar • 1,2 sn DoT", "Toxic spores • 1.2 s DoT");
+                case 0: return L($"Zehirli sporlar • {miraPoisonDuration:0.#} sn DoT", $"Toxic spores • {miraPoisonDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s DoT");
                 case 1: return L("Atış aralığı %21 daha kısa", "Faster pulses • 21% shorter interval");
-                case 2: return L("Yarı canın altında %55 ek hasar", "+55% damage under 50% HP");
-                case 3: return L("Zehir bariyeri • DoT + dalga kalkanı (maks 3)", "Toxic barrier • DoT + capped wave shield");
-                case 4: return L("Buz patlaması • 1,65 alan + 1,8 sn yavaşlatma", "Slowing AoE blast • 1.65 radius, 1.8 s slow");
-                case 5: return L("Yakına +%25 hasar aurası • dalga +6 DNA", "+25% nearby ally aura • +6 DNA per wave");
+                case 2:
+                {
+                    int exPct = Mathf.RoundToInt((asterExecuteBonus - 1f) * 100f);
+                    return L($"Yarı canın altında %{exPct} ek hasar", $"+{exPct}% damage under 50% HP");
+                }
+                case 3: return L($"Zehir bariyeri • DoT + dalga kalkanı (maks {MaxCoreShield})", $"Toxic barrier • DoT + capped wave shield (max {MaxCoreShield})");
+                case 4: return L($"Buz patlaması • {frostBombSplashRadius:0.##} alan + {frostBombSlowDuration:0.#} sn yavaşlatma", $"Slowing AoE blast • {frostBombSplashRadius.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)} radius, {frostBombSlowDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s slow");
+                case 5:
+                {
+                    int auraPct = Mathf.RoundToInt(lifeSeedAuraBonus * 100f);
+                    return L($"Yakına +%{auraPct} hasar aurası • dalga +{lifeSeedWaveDna} DNA", $"+{auraPct}% nearby ally aura • +{lifeSeedWaveDna} DNA per wave");
+                }
                 default: return "";
             }
         }

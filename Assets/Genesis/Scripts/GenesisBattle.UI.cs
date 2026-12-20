@@ -313,7 +313,7 @@ namespace Genesis
             Picture(content,membrane,0,378,441,441,mint);
             Picture(content,art?art:cells[k],0,378,355,355,known?Color.white:Color.black);
             Picture(content,cells[other],100,421,204,204,known?Color.white:Color.black).gameObject.SetActive(hybrid && !art);
-            string[] notes=save.english?new[]{"Rapid single-target pulses","Armor-piercing spore bursts","Slows targets and hits runners 35% harder","Toxic spores • 1.2 s","Faster pulses • 21% shorter interval","55% bonus damage under half health"}:new[]{"Tek hedefe seri atış","Zırh delen alan saldırısı","Yavaşlatma ve hızlılara %35 ek hasar","Zehirli sporlar • 1,2 sn","Atış aralığı %21 daha kısa","Yarı canın altına %55 ek hasar"};
+            string[] notes=save.english?new[]{"Rapid single-target pulses","Armor-piercing spore bursts","Slows targets and hits runners 35% harder",$"Toxic spores • {miraPoisonDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s","Faster pulses • 21% shorter interval",$"{Mathf.RoundToInt((asterExecuteBonus - 1f) * 100f)}% bonus damage under half health"}:new[]{"Tek hedefe seri atış","Zırh delen alan saldırısı","Yavaşlatma ve hızlılara %35 ek hasar",$"Zehirli sporlar • {miraPoisonDuration:0.#} sn","Atış aralığı %21 daha kısa",$"Yarı canın altına %{Mathf.RoundToInt((asterExecuteBonus - 1f) * 100f)} ek hasar"};
             Title(known?notes[detail]:L("Henüz keşfedilmedi","Undiscovered"),101,37,white);
             var sample=new Unit{type=k,second=hybrid?other:-1,tier=hybrid?2:1};
             Title(L("Hasar       /       Atış/sn       /       Menzil","Damage       /       Hits/s       /       Range"),-34,34,mint);

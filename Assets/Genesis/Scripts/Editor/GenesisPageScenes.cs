@@ -42,20 +42,36 @@ namespace Genesis.Editor
         }
 
         const string PreviousScene = "Genesis.Pages.PreviousStartScene";
+        const string SavedPageScene = "Genesis.Pages.SavedPageScene";
 
         static void OnPlayModeChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool(PreviousScene + ".active", false))
             {
                 var path = SessionState.GetString(PreviousScene, "");
+                var savedPage = SessionState.GetString(SavedPageScene, "");
                 EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(path);
                 SessionState.EraseBool(PreviousScene + ".active");
+                SessionState.EraseString(SavedPageScene);
+                if (!string.IsNullOrEmpty(savedPage))
+                {
+                    EditorApplication.delayCall += () =>
+                    {
+                        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+                        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(savedPage) == null) return;
+                        var active = SceneManager.GetActiveScene();
+                        if (active.path != savedPage && !active.isDirty)
+                            EditorSceneManager.OpenScene(savedPage, OpenSceneMode.Single);
+                        FrameScene(savedPage);
+                    };
+                }
                 return;
             }
             if (state != PlayModeStateChange.ExitingEditMode) return;
             var page = SceneManager.GetActiveScene();
             if (!page.path.StartsWith(PagesFolderPrefix, StringComparison.Ordinal)) return;
             SessionState.SetString(PreviousScene, AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene) ?? "");
+            SessionState.SetString(SavedPageScene, page.path);
             SessionState.SetBool(PreviousScene + ".active", true);
             EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(MainScenePath);
         }

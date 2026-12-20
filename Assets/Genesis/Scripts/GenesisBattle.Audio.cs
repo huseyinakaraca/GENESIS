@@ -1,3 +1,5 @@
+using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Genesis
@@ -50,6 +52,8 @@ namespace Genesis
         const int EventSfxCount = 23;
 
         AudioClip[] biomeAmbienceClips;
+        Task<float[]>[] pendingAmbienceTasks;
+        static readonly string[] BiomeAmbienceNames = { "Ambience_Abyssal", "Ambience_Volcanic", "Ambience_Crystal" };
         AudioClip[] speciesAttackClips;
         AudioClip[] hybridAttackClips;
         AudioClip[] miniBossEntranceClips;
@@ -106,8 +110,9 @@ namespace Genesis
             for (int i = 0; i < lastHybridSfxAt.Length; i++) lastHybridSfxAt[i] = -10f;
             for (int i = 0; i < lastEventSfxAt.Length; i++) lastEventSfxAt[i] = -10f;
 
-            // Lazily synthesized per biome so startup only builds the active biome's 8s loop
+            // Lazily synthesized per biome (off main thread during gameplay)
             biomeAmbienceClips = new AudioClip[BiomeAmbienceCount];
+            pendingAmbienceTasks = new Task<float[]>[BiomeAmbienceCount];
 
             // 6 distinct species attack tones
             speciesAttackClips = new AudioClip[SpeciesSfxCount];
@@ -166,16 +171,53 @@ namespace Genesis
             ApplyBiomeAmbience(region);
         }
 
-        AudioClip GetOrSynthBiomeAmbience(int idx)
+        void ClearPendingAmbienceTasks()
         {
-            if (biomeAmbienceClips == null || idx < 0 || idx >= biomeAmbienceClips.Length) return null;
-            if (!biomeAmbienceClips[idx])
+            if (pendingAmbienceTasks == null) return;
+            for (int i = 0; i < pendingAmbienceTasks.Length; i++)
+                pendingAmbienceTasks[i] = null;
+        }
+
+        bool FinalizePendingAmbience(int idx)
+        {
+            if (pendingAmbienceTasks == null || biomeAmbienceClips == null || idx < 0 || idx >= BiomeAmbienceCount)
+                return false;
+            var task = pendingAmbienceTasks[idx];
+            if (task == null || !task.IsCompleted) return false;
+            pendingAmbienceTasks[idx] = null;
+            if (task.IsFaulted || task.IsCanceled || task.Result == null) return false;
+            var clip = MakeClip(BiomeAmbienceNames[idx], task.Result);
+            biomeAmbienceClips[idx] = clip;
+            if (ambience && currentAmbienceBiome == idx)
             {
-                biomeAmbienceClips[idx] = idx == 1 ? SynthVolcanicAmbience()
-                    : idx == 2 ? SynthCrystalAmbience()
-                    : SynthAbyssalAmbience();
+                ambience.clip = clip;
+                ambience.loop = true;
+                float baseAmbVol = idx == 1 ? volcanicAmbienceVolume : idx == 2 ? crystalAmbienceVolume : abyssalAmbienceVolume;
+                ambience.volume = baseAmbVol * ambienceDuckLevel;
+                ambience.pitch = ambiencePitchScale;
+                if (save != null && !save.muteMusic && !ambience.isPlaying)
+                    ambience.Play();
             }
-            return biomeAmbienceClips[idx];
+            return true;
+        }
+
+        void RequestBiomeAmbience(int idx)
+        {
+            if (biomeAmbienceClips == null || idx < 0 || idx >= BiomeAmbienceCount) return;
+            if (biomeAmbienceClips[idx]) return;
+            if (pendingAmbienceTasks == null) pendingAmbienceTasks = new Task<float[]>[BiomeAmbienceCount];
+            if (pendingAmbienceTasks[idx] != null)
+            {
+                FinalizePendingAmbience(idx);
+                return;
+            }
+            if (testing)
+            {
+                biomeAmbienceClips[idx] = MakeClip(BiomeAmbienceNames[idx], BuildBiomeAmbienceSamples(idx));
+                return;
+            }
+            int captured = idx;
+            pendingAmbienceTasks[idx] = Task.Run(() => BuildBiomeAmbienceSamples(captured));
         }
 
         public void ApplyBiomeAmbience(int biomeRegion)
@@ -184,27 +226,32 @@ namespace Genesis
             if (!ambience || biomeAmbienceClips == null) return;
 
             int idx = Mathf.Clamp(biomeRegion, 0, BiomeAmbienceCount - 1);
-            var targetClip = GetOrSynthBiomeAmbience(idx);
-            if (!targetClip) return;
-
-            if (currentAmbienceBiome != idx || ambience.clip != targetClip)
-            {
-                currentAmbienceBiome = idx;
-                ambience.clip = targetClip;
-                ambience.loop = true;
-            }
+            currentAmbienceBiome = idx;
             float baseAmbVol = idx == 1 ? volcanicAmbienceVolume : idx == 2 ? crystalAmbienceVolume : abyssalAmbienceVolume;
             ambience.volume = baseAmbVol * ambienceDuckLevel;
             ambience.pitch = ambiencePitchScale;
 
-            if (save != null && !save.muteMusic)
+            if (save != null && save.muteMusic)
             {
-                if (!ambience.isPlaying) ambience.Play();
+                if (ambience.isPlaying) ambience.Stop();
+                return;
             }
-            else if (ambience.isPlaying)
+
+            var targetClip = biomeAmbienceClips[idx];
+            if (!targetClip)
             {
-                ambience.Stop();
+                if (ambience.isPlaying) ambience.Stop();
+                RequestBiomeAmbience(idx);
+                targetClip = biomeAmbienceClips[idx];
+                if (!targetClip) return;
             }
+
+            if (ambience.clip != targetClip)
+            {
+                ambience.clip = targetClip;
+                ambience.loop = true;
+            }
+            if (!ambience.isPlaying) ambience.Play();
         }
 
         public void SyncMusicMute()
@@ -216,7 +263,7 @@ namespace Genesis
             }
             else
             {
-                if (!ambience.isPlaying && ambience.clip) ambience.Play();
+                ApplyBiomeAmbience(region);
             }
         }
 
@@ -282,6 +329,8 @@ namespace Genesis
         public void TickAudio(float unscaledDt)
         {
             if (!upgrade2AudioBuilt || !ambience) return;
+            if (currentAmbienceBiome >= 0 && biomeAmbienceClips != null && !biomeAmbienceClips[currentAmbienceBiome])
+                FinalizePendingAmbience(currentAmbienceBiome);
             if (ambienceDuckTimer > 0f)
             {
                 ambienceDuckTimer = Mathf.Max(0f, ambienceDuckTimer - unscaledDt);
@@ -427,79 +476,92 @@ namespace Genesis
             }
         }
 
-        // Biome 0: Deep undulating sub-oceanic organic pad + current wash (8s seamless loop)
-        static AudioClip SynthAbyssalAmbience()
+        // Thread-safe pure C# biome ambience synthesizer (zero UnityEngine calls, no Mathf.Pow)
+        static float[] BuildBiomeAmbienceSamples(int idx)
         {
             const int len = AudioSampleRate * 8;
+            const double twoPi = Math.PI * 2.0;
             var d = new float[len];
-            float lp = 0f, lp2 = 0f;
-            for (int i = 0; i < len; i++)
-            {
-                float t = (float)i / AudioSampleRate;
-                float swell = 0.68f + 0.32f * Mathf.Sin(2f * Mathf.PI * t / 8f);
-                float sub = Mathf.Sin(2f * Mathf.PI * 55f * t + 0.35f * Mathf.Sin(2f * Mathf.PI * t / 4f));
-                float detune = Mathf.Sin(2f * Mathf.PI * 82.25f * t) * 0.25f + Mathf.Sin(2f * Mathf.PI * 82.75f * t) * 0.25f;
-                float pad = Mathf.Sin(2f * Mathf.PI * 110f * t) * 0.22f
-                    + Mathf.Sin(2f * Mathf.PI * 165f * t + 0.25f * Mathf.Sin(2f * Mathf.PI * t / 2f)) * 0.14f
-                    + Mathf.Sin(2f * Mathf.PI * 220f * t) * 0.06f * (0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 8f - 1.1f));
-                float currentMod = 0.45f + 0.55f * Mathf.Sin(2f * Mathf.PI * t / 4f);
-                float n = PseudoNoise(i);
-                lp += (n * 0.10f - lp) * 0.012f;
-                lp2 += (lp - lp2) * 0.04f;
-                d[i] = (sub * 0.11f + detune * 0.09f + pad * 0.08f + lp2 * 0.55f * currentMod) * swell;
-            }
-            ApplyLoopCrossfade(d);
-            return MakeClip("Ambience_Abyssal", d);
-        }
 
-        // Biome 1: Warm subterranean magma rumble + tectonic pulse + ember crackle (8s seamless loop)
-        static AudioClip SynthVolcanicAmbience()
-        {
-            const int len = AudioSampleRate * 8;
-            var d = new float[len];
-            float lp = 0f, prev = 0f;
-            for (int i = 0; i < len; i++)
+            if (idx == 1)
             {
-                float t = (float)i / AudioSampleRate;
-                float pulse = 0.62f + 0.38f * Mathf.Pow(0.5f + 0.5f * Mathf.Sin(2f * Mathf.PI * t / 2f), 1.6f);
-                float rumble = Mathf.Sin(2f * Mathf.PI * 44f * t) * 0.14f + Mathf.Sin(2f * Mathf.PI * 66f * t) * 0.09f;
-                float fifth = Mathf.Sin(2f * Mathf.PI * 88f * t + 0.55f * Mathf.Sin(2f * Mathf.PI * t / 2f)) * 0.06f
-                    + Mathf.Sin(2f * Mathf.PI * 132f * t) * 0.03f * (0.5f + 0.5f * Mathf.Cos(2f * Mathf.PI * t / 4f));
-                float noise = PseudoNoise(i);
-                lp += (noise * 0.16f - lp) * 0.010f;
-                float crackleGate = Mathf.Pow(Mathf.Abs(noise), 14f) * (noise - prev) * 0.28f;
-                prev = noise;
-                d[i] = AudioMath.TanhSafe((rumble + fifth + lp * 0.45f) * 1.15f) * pulse + crackleGate;
+                // Biome 1: Warm subterranean magma rumble + tectonic pulse + ember crackle (8s seamless loop)
+                double lp = 0.0, prev = 0.0;
+                for (int i = 0; i < len; i++)
+                {
+                    double t = (double)i / AudioSampleRate;
+                    double pBase = 0.5 + 0.5 * Math.Sin(twoPi * t / 2.0);
+                    double pulse = 0.62 + 0.38 * (pBase * Math.Sqrt(pBase));
+                    double rumble = Math.Sin(twoPi * 44.0 * t) * 0.14 + Math.Sin(twoPi * 66.0 * t) * 0.09;
+                    double fifth = Math.Sin(twoPi * 88.0 * t + 0.55 * Math.Sin(twoPi * t / 2.0)) * 0.06
+                        + Math.Sin(twoPi * 132.0 * t) * 0.03 * (0.5 + 0.5 * Math.Cos(twoPi * t / 4.0));
+                    double noise = PseudoNoise(i);
+                    lp += (noise * 0.16 - lp) * 0.010;
+                    double a = noise < 0.0 ? -noise : noise;
+                    double a2 = a * a;
+                    double a4 = a2 * a2;
+                    double a8 = a4 * a4;
+                    double a14 = a8 * a4 * a2;
+                    double crackleGate = a14 * (noise - prev) * 0.28;
+                    prev = noise;
+                    double x = (rumble + fifth + lp * 0.45) * 1.15;
+                    if (x > 4.0) x = 4.0; else if (x < -4.0) x = -4.0;
+                    double e = Math.Exp(2.0 * x);
+                    double tanh = (e - 1.0) / (e + 1.0);
+                    d[i] = (float)(tanh * pulse + crackleGate);
+                }
             }
-            ApplyLoopCrossfade(d);
-            return MakeClip("Ambience_Volcanic", d);
-        }
+            else if (idx == 2)
+            {
+                // Biome 2: Airy resonant crystal choir pad + delicate glass-bell shimmer (8s seamless loop)
+                double[] notes = { 523.25, 659.25, 783.99, 987.77, 659.25, 587.33, 739.99, 523.25 };
+                for (int i = 0; i < len; i++)
+                {
+                    double t = (double)i / AudioSampleRate;
+                    int step = (int)t;
+                    if (step >= notes.Length) step = notes.Length - 1;
+                    double u = t - step;
+                    double f = notes[step];
+                    double env = u < 0.045 ? (u / 0.045) : Math.Exp(-(u - 0.045) * 1.75);
+                    double chime = (Math.Sin(twoPi * f * u) * 0.60
+                        + Math.Sin(twoPi * (f * 2.002) * u) * 0.26
+                        + Math.Sin(twoPi * (f * 3.005) * u) * 0.12) * env * 0.11;
+                    double choir = (Math.Sin(twoPi * 261.63 * t) * 0.036
+                        + Math.Sin(twoPi * 262.13 * t) * 0.022
+                        + Math.Sin(twoPi * 392.00 * t) * 0.024
+                        + Math.Sin(twoPi * 493.88 * t) * 0.016)
+                        * (0.72 + 0.28 * Math.Cos(twoPi * t / 8.0));
+                    d[i] = (float)(chime + choir);
+                }
+            }
+            else
+            {
+                // Biome 0: Deep undulating sub-oceanic organic pad + current wash (8s seamless loop)
+                double lp = 0.0, lp2 = 0.0;
+                for (int i = 0; i < len; i++)
+                {
+                    double t = (double)i / AudioSampleRate;
+                    double swell = 0.68 + 0.32 * Math.Sin(twoPi * t / 8.0);
+                    double sub = Math.Sin(twoPi * 55.0 * t + 0.35 * Math.Sin(twoPi * t / 4.0));
+                    double detune = Math.Sin(twoPi * 82.25 * t) * 0.25 + Math.Sin(twoPi * 82.75 * t) * 0.25;
+                    double pad = Math.Sin(twoPi * 110.0 * t) * 0.22
+                        + Math.Sin(twoPi * 165.0 * t + 0.25 * Math.Sin(twoPi * t / 2.0)) * 0.14
+                        + Math.Sin(twoPi * 220.0 * t) * 0.06 * (0.5 + 0.5 * Math.Sin(twoPi * t / 8.0 - 1.1));
+                    double currentMod = 0.45 + 0.55 * Math.Sin(twoPi * t / 4.0);
+                    double n = PseudoNoise(i);
+                    lp += (n * 0.10 - lp) * 0.012;
+                    lp2 += (lp - lp2) * 0.04;
+                    d[i] = (float)((sub * 0.11 + detune * 0.09 + pad * 0.08 + lp2 * 0.55 * currentMod) * swell);
+                }
+            }
 
-        // Biome 2: Airy resonant crystal choir pad + delicate glass-bell shimmer (8s seamless loop)
-        static AudioClip SynthCrystalAmbience()
-        {
-            const int len = AudioSampleRate * 8;
-            var d = new float[len];
-            float[] notes = { 523.25f, 659.25f, 783.99f, 987.77f, 659.25f, 587.33f, 739.99f, 523.25f };
-            for (int i = 0; i < len; i++)
+            int fLen = Math.Min(2048, len / 8);
+            for (int i = 0; i < fLen; i++)
             {
-                float t = (float)i / AudioSampleRate;
-                int step = Mathf.Min(notes.Length - 1, (int)t);
-                float u = t - step;
-                float f = notes[step];
-                float env = u < 0.045f ? (u / 0.045f) : Mathf.Exp(-(u - 0.045f) * 1.75f);
-                float chime = (Mathf.Sin(2f * Mathf.PI * f * u) * 0.60f
-                    + Mathf.Sin(2f * Mathf.PI * (f * 2.002f) * u) * 0.26f
-                    + Mathf.Sin(2f * Mathf.PI * (f * 3.005f) * u) * 0.12f) * env * 0.11f;
-                float choir = (Mathf.Sin(2f * Mathf.PI * 261.63f * t) * 0.036f
-                    + Mathf.Sin(2f * Mathf.PI * 262.13f * t) * 0.022f
-                    + Mathf.Sin(2f * Mathf.PI * 392.00f * t) * 0.024f
-                    + Mathf.Sin(2f * Mathf.PI * 493.88f * t) * 0.016f)
-                    * (0.72f + 0.28f * Mathf.Cos(2f * Mathf.PI * t / 8f));
-                d[i] = chime + choir;
+                float w = (float)i / fLen;
+                d[i] = d[len - fLen + i] * (1f - w) + d[i] * w;
             }
-            ApplyLoopCrossfade(d);
-            return MakeClip("Ambience_Crystal", d);
+            return d;
         }
 
         static AudioClip SynthAttackTesla()

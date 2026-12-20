@@ -343,7 +343,7 @@ namespace Genesis
                 var b = GetOrAdd<Button>(pill.gameObject);
                 b.targetGraphic = pill;
                 b.onClick.AddListener(() => { PlaySfx(SfxEvent.UiClick); difficulty = diff; uiDirty = true; });
-                string multStr = d == 0 ? "×1.0" : d == 1 ? "×1.5" : "×2.2";
+                string multStr = "×" + GetDifficultyDef(d).rewardScale.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
                 UiText("Lbl", pill.transform, DifficultyName(diff) + "  " + multStr, Vector2.zero, new Vector2(246f, 52f), 23, active ? Color.white : new Color(0.68f, 0.78f, 0.84f), TextAnchor.MiddleCenter, active);
             }
 

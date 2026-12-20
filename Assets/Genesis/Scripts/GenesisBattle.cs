@@ -376,6 +376,7 @@ namespace Genesis
         void OnDestroy()
         {
             entranceShakeRemaining=0f;UpdateEntranceShake(0f);
+            ClearPendingAmbienceTasks();
             if (channelMesh) Destroy(channelMesh);
         }
         void EnsureEventSystem()
