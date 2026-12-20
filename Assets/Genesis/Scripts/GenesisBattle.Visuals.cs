@@ -759,6 +759,44 @@ namespace Genesis
             var layer = SpawnVfx(sprite, position, tint, start, end, duration, spin, true, delay);
             if (layer != null) layer.opacity = .64f;
         }
+        [Header("Wave clear VFX")]
+        [SerializeField, Range(0.3f, 1.4f)] float waveClearDuration = 0.68f;
+        [SerializeField, Range(1.5f, 4.5f)] float waveClearScale = 2.9f;
+        [SerializeField, Range(0, 12)] int waveClearSparkCount = 6;
+
+        void PlayWaveClearVfx(Vector2 corePos, int clearedWave, int bonusDna)
+        {
+            if (testing || !world) return;
+            if (free.Count > 1 && membrane)
+            {
+                var ring = Rent(corePos, new Color(mint.r, mint.g, mint.b, 0.85f), 0.75f, false, waveClearDuration);
+                ring.art.sprite = membrane;
+                ring.startScale = 0.75f;
+                ring.endScale = waveClearScale;
+                ring.spin = 48f;
+                if (vfxAddMat) ring.art.sharedMaterial = vfxAddMat;
+            }
+            if (visuals && visuals.vfxSpawn && free.Count > 1)
+                SpawnVfx(visuals.vfxSpawn, corePos, Color.Lerp(mint, gold, 0.45f), 0.6f, waveClearScale * 0.92f, waveClearDuration * 0.9f, -72f, true, 0.05f);
+
+            int sparks = Mathf.Min(waveClearSparkCount, Mathf.Max(0, free.Count - 1));
+            for (int i = 0; i < sparks; i++)
+            {
+                float a = i * (Mathf.PI * 2f / Mathf.Max(1, sparks)) + 0.25f;
+                var dir = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+                Color sc = (i & 1) == 0 ? mint : gold;
+                sc.a = 0.92f;
+                var sp = Rent(corePos + dir * 0.45f, sc, 0.26f, true, waveClearDuration * 0.88f);
+                sp.to = corePos + dir * (1.85f + (i % 2) * 0.35f) + Vector2.up * 0.55f;
+                sp.bend = (i % 2 == 0 ? 1f : -1f) * 0.22f;
+                sp.startScale = 0.26f;
+                sp.endScale = 0.05f;
+                if (vfxAddMat) sp.art.sharedMaterial = vfxAddMat;
+            }
+
+            ShowWaveBanner(L("DALGA " + clearedWave + " TAMAMLANDI!  +" + bonusDna + " DNA", "WAVE " + clearedWave + " CLEARED!  +" + bonusDna + " DNA"), Color.Lerp(mint, gold, 0.35f), 1.25f, compact: true);
+        }
+
         void PlayVictoryVfx(Vector2 p)
         {
             if (!visuals) { Flourish(p, gold, true); Burst(p, gold, 3.2f); return; }

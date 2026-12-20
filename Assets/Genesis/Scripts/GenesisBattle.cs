@@ -555,7 +555,7 @@ namespace Genesis
                         foreach(var cell in units)if(cell!=null){if(cell.gene==2)bonus+=10;bonus+=UnitWaveDna(cell);int ws=(cell.gene==1?1:0)+UnitWaveShield(cell);if(ws>0 && AddCappedShield(ws)>0)gainedShield=true;}
                         int heal=RegenHealForWave(wave);if(heal>0)hp=Mathf.Min(coreHealth+GetUpgradeLevel(0)*2,hp+heal);
                         if(gainedShield){PlayShieldVfx(core.transform.position);PlaySfx(SfxEvent.ShieldForm);}
-                        Credit(bonus);rewardAt=visualTime;PlayDnaGainVfx(core?(Vector2)core.transform.position:Route[Route.Length-1],bonus);CheckBattleAchievements();nextWaveTimer=waveBreak;UpdateHUD();
+                        Credit(bonus);rewardAt=visualTime;Vector2 corePos=core?(Vector2)core.transform.position:Route[Route.Length-1];PlayDnaGainVfx(corePos,bonus);PlayWaveClearVfx(corePos,wave,bonus);CheckBattleAchievements();nextWaveTimer=waveBreak;UpdateHUD();
                     }
                 }
                 saveTimer+=Time.unscaledDeltaTime;
