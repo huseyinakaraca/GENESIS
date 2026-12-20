@@ -437,7 +437,7 @@ namespace Genesis
                     pb.targetGraphic = playBtn;
                     pb.onClick.AddListener(() => { PlaySfx(SfxEvent.UiClick); endlessMode = false; PickRegion(biomeId); });
                     UiIconImg("PlayIcon", playBtn.transform, 1, new Vector2(-128f, 0f), 36f, gold);
-                    var plLbl = UiText("Lbl", playBtn.transform, L("Başla  (", "Play  (") + DifficultyName(difficulty) + ")", new Vector2(18f, 0f), new Vector2(280f, 56f), 24, Color.white, TextAnchor.MiddleCenter, true);
+                    var plLbl = UiText("Lbl", playBtn.transform, L("Başla", "Start"), new Vector2(18f, 0f), new Vector2(280f, 56f), 24, Color.white, TextAnchor.MiddleCenter, true);
                     plLbl.resizeTextForBestFit = true; plLbl.resizeTextMinSize = 17; plLbl.resizeTextMaxSize = 24;
 
                     // Endless mode button

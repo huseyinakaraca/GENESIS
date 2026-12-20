@@ -5678,7 +5678,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "Ba\u015Fla  (Normal)"
+  m_Text: "Ba\u015Fla"
 --- !u!1 &6696940248043156516
 GameObject:
   m_ObjectHideFlags: 0
@@ -7257,7 +7257,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "Ba\u015Fla  (Normal)"
+  m_Text: "Ba\u015Fla"
 --- !u!1 &8724456214165245051
 GameObject:
   m_ObjectHideFlags: 0

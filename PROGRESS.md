@@ -343,3 +343,7 @@ Mevcut premium arayüz, tüm görsel efektler ve oyun mekanikleri korunarak yaln
 - Ana menüde örnek ve en iyi dalga metinleri her açılışta kayıttan yazılıyor. İzole Play Mode zafer testinde sonuç ekranındaki menü düğmesi üzerinden 19 → 44 örnek ve 3 → 8 dalga Türkçe ve İngilizce doğrulandı. Oyuncunun kaydı değişmedi.
 - Play Mode testleri geçti. Üç bildirimde sıra, boşluk ve uyarı sonrası devam, dört sanal ekran boyutunda asimetrik güvenli alan, üç biyomda 40 hareket örneğinde köşe kapsamı, 15 ekran bağı, dört oran, savaş, biyom ve yetenek testleri doğrulandı.
 - Builds/Android/GENESIS-Test-02.apk (41.576.638 bayt), ARM64 IL2CPP, dikey. Derleme 0 hata, 1 Diagnostics Data sembol uyarısı. Önceki APK ile imza eşleşti, 16 KB hizalama geçti. İkinci APK için fiziksel cihaz testi bekliyor.
+
+## Biyom seçiminde Başla düğmeleri
+- Kampanya düğmeleri Türkçede “Başla”, İngilizcede “Start” gösteriyor. Biomes prefabının Edit Mode önizlemesindeki iki açık kartın etiketi de güncellendi.
+- Play Mode’da üç biyom, üç zorluk ve iki dilde 18 etiket doğrulandı. Abisal Akıntı’da altı savaş başlangıcında seçili zorluk korundu. Ekran bağlantıları 15/15 geçti, oyuncu kaydı aynı kaldı.
