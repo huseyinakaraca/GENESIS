@@ -225,6 +225,7 @@ namespace Genesis
         
         float totalLength;
         float saveTimer;
+        float backExitUntil = -10f;
         bool uiDirty;
 
         string L(string tr, string en) => save.english ? en : tr;
@@ -542,6 +543,7 @@ namespace Genesis
         void Update()
         {
             if(Screen.width!=sw || Screen.height!=sh || safe!=Screen.safeArea) FitScreen(); visualTime+=Time.unscaledDeltaTime; AnimateSkin();AnimateResults();
+            if(!testing && BackPressedThisFrame()) HandleBackNavigation();
             if(selectionHalo) {
                 bool visible=phase==Phase.Battle && selected>=0;
                 if(selectionHalo.activeSelf!=visible) selectionHalo.SetActive(visible);
@@ -817,15 +819,92 @@ namespace Genesis
             PlayerPrefs.Save();
             saveDirty = false;
         }
-        void OnApplicationPause(bool paused)
+        bool BackPressedThisFrame()
         {
-            if (!paused || testing || save == null) return;
-            if (phase == Phase.Battle || phase == Phase.Paused)
+#if ENABLE_INPUT_SYSTEM
+            return Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+#else
+            return Input.GetKeyDown(KeyCode.Escape);
+#endif
+        }
+        internal bool HandleBackNavigation()
+        {
+            if (panel == "genes")
+            {
+                panel = ""; branch = -1; uiDirty = true; Sound();
+                return true;
+            }
+            if (panel == "collection" && detail >= 0)
+            {
+                detail = -1; uiDirty = true; Sound();
+                return true;
+            }
+            if (panel != "")
+            {
+                panel = ""; branch = -1; detail = -1; uiDirty = true; Sound();
+                return true;
+            }
+            if (phase == Phase.Battle)
+            {
+                if (targetingAbility >= 0 || buying >= 0 || mergeFrom >= 0 || recycleConfirmSlot >= 0 || selected >= 0)
+                {
+                    targetingAbility = buying = mergeFrom = recycleConfirmSlot = selected = -1;
+                    uiDirty = true; Sound();
+                    return true;
+                }
+                phase = Phase.Paused; uiDirty = true; Sound();
+                return true;
+            }
+            if (phase == Phase.Paused)
+            {
+                phase = Phase.Battle; uiDirty = true; Sound();
+                return true;
+            }
+            if (phase == Phase.Won || phase == Phase.Lost)
+            {
+                endlessMode = false; panel = ""; phase = Phase.Menu; uiDirty = true; Sound();
+                return true;
+            }
+            if (phase == Phase.Menu)
+            {
+                if (visualTime <= backExitUntil)
+                {
+                    if (!Application.isEditor) Application.Quit();
+                    return true;
+                }
+                backExitUntil = visualTime + 2.0f;
+                Notify(L("Çıkmak için tekrar geri tuşuna bas", "Press back again to exit"));
+                Sound();
+                return true;
+            }
+            return false;
+        }
+        internal void PauseBattleForBackground()
+        {
+            if (save == null) return;
+            if (!testing && (phase == Phase.Battle || phase == Phase.Paused))
             {
                 FlushIncrementalRunProgress();
                 CheckBattleAchievements(persist: false);
             }
-            PersistIfDirty();
+            if (phase == Phase.Battle)
+            {
+                targetingAbility = buying = mergeFrom = recycleConfirmSlot = -1;
+                panel = "";
+                phase = Phase.Paused;
+                uiDirty = true;
+            }
+            if (!testing) PersistIfDirty();
+        }
+        void OnApplicationPause(bool paused)
+        {
+            if (!paused || testing || save == null) return;
+            PauseBattleForBackground();
+        }
+        void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus || Application.isEditor || testing || save == null) return;
+            PauseBattleForBackground();
         }
         void OnApplicationQuit()
         {

@@ -127,6 +127,7 @@ namespace Genesis
                 {
                     targetingAbility = -1;
                     uiDirty = true;
+                    Sound();
                     return false;
                 }
                 if (!CanCastAbility(id))
@@ -143,9 +144,9 @@ namespace Genesis
                 return true;
             }
 
-            if (id == 2 && shield >= MaxCoreShield)
+            if (!CanCastAbility(id))
             {
-                Notify(L("Çekirdek kalkanı zaten dolu", "Core shield already full"));
+                NotifyAbilityUnavailable(id);
                 return false;
             }
 
@@ -156,12 +157,13 @@ namespace Genesis
         void NotifyAbilityUnavailable(int id)
         {
             if (id < 0 || id >= AbilityCount) return;
+            PlaySfx(SfxEvent.Denied);
             if (AbilityCooldownRemaining(id) > 0f)
-                Notify(L("Hazırlanıyor: ", "Cooldown: ") + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + " s");
+                Notify(L("Beklemede (" + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + " sn)", "Cooldown (" + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + "s)"));
             else if (abilityEnergy < AbilityCost(id))
-                Notify(L("Yetersiz Biyo-Enerji", "Insufficient Bio-Energy"));
+                Notify(L("Yetersiz enerji (" + AbilityCost(id) + ")", "Need " + AbilityCost(id) + " energy"));
             else if (id == 2 && shield >= MaxCoreShield)
-                Notify(L("Çekirdek kalkanı zaten dolu", "Core shield already full"));
+                Notify(L("Çekirdek kalkanı dolu", "Core shield full"));
         }
 
         bool CastAbilityAt(int id, Vector2 worldPos)

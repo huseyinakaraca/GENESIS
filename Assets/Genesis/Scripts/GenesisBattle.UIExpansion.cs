@@ -139,18 +139,8 @@ namespace Genesis
         {
             if (phase != Phase.Battle || panel != "") return;
             bool acted = BeginOrCastAbility(id);
-            if (!acted)
-            {
-                PlaySfx(SfxEvent.UiClick);
-                if (AbilityCooldownRemaining(id) > 0f)
-                    Notify(L("Beklemede: ", "Cooldown: ") + Mathf.CeilToInt(AbilityCooldownRemaining(id)) + " s");
-                else if (abilityEnergy < AbilityCost(id))
-                    Notify(L("Yetersiz Biyo-Enerji", "Not enough Bio-Energy"));
-            }
-            else if (!AbilityRequiresTarget(id))
-            {
+            if (acted && !AbilityRequiresTarget(id))
                 UpdateHUD();
-            }
             SyncAbilityBar();
         }
 
