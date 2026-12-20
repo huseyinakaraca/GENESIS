@@ -17,9 +17,8 @@ namespace Genesis
         }
         public string VerifyCombat(){
             if(!UnityEngine.Application.isPlaying)throw new Exception("Play Mode required");
-            var original=save;testing=true;save=new SaveData{sound=false};
             string result="";
-            try{
+            using(BeginIsolatedTest(freshSave: true, resetBoardOnExit: true)){
                 StartBattle();lesson=Lesson.Place;Buy(1,0);
                 Check(lesson==Lesson.Inspect,"first placement");SelectSlot(1);
                 Check(lesson==Lesson.None && selected==1,"inspection");
@@ -59,11 +58,13 @@ namespace Genesis
                     result+=" | "+run+" "+phase+" W"+wave+" hp "+hp+" boss "+(boss!=null?boss.hp:0)+" dna "+dna+" peak "+peak+" pulse "+pulseHits;
                 }
                 return result;
-            }finally{save=original;StartBattle();testing=false;phase=Phase.Menu;panel="";uiDirty=true;}
+            }
         }
 
         public string VerifySaveMigration()
         {
+            using (BeginIsolatedTest(freshSave: false, resetBoardOnExit: false))
+            {
             // Legacy v0 save without version or expansion fields (best=7 -> NO legacyBiomeBypass)
             var v0 = LoadAndMigrateJson("{\"hybrids\":5,\"muteMusic\":true,\"haptic\":true,\"english\":true,\"samples\":42,\"best\":7,\"coreLevel\":3,\"sound\":false}", out bool m0);
             Check(m0 && v0.version == CurrentSaveVersion, "v0 migrate flag/version");
@@ -126,6 +127,7 @@ namespace Genesis
 
             Check(StarterSpeciesMask == 0x3F && HybridMaskAll == 0x3F, "6-bit masks");
             return "VerifySaveMigration OK (v0->v2, v1->v2, v2 round-trip, backup recovery, tamper reject, legacy, empty/corrupt, clamp)";
+            }
         }
 
         public string VerifyPortraits()
@@ -153,8 +155,7 @@ namespace Genesis
                 Check(sp != null && sp.name == expectedHybrids[h], "hybrid portrait mismatch: " + expectedHybrids[h] + " got " + (sp ? sp.name : "null"));
             }
             // Verify all 6 buy card portraits stay Lv1 across page 0 and page 1
-            var original = save; testing = true; int prevPage = deckPage;
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true))
             {
                 StartBattle();
                 units[0].tier = 5;
@@ -167,13 +168,11 @@ namespace Genesis
                     Check(portraits[i] && portraits[i].sprite && portraits[i].sprite.name == prefixes[3 + i] + "1", "page 1 buy card must stay Lv1 for " + (3 + i));
                 return "VerifyPortraits OK (30 pure Lv1-5, 6 hybrids, 6 Lv1 buy cards)";
             }
-            finally { deckPage = prevPage; save = original; testing = false; phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyHybrids()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true))
             {
                 // Valid 6 recipes (both orders!)
                 for (int h = 0; h < TotalHybrids; h++)
@@ -209,13 +208,11 @@ namespace Genesis
 
                 return "VerifyHybrids OK (6/6 valid, 0x3F mask, 9 invalid pairs + pure/hybrid + mismatch rejected)";
             }
-            finally { save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyRecycle()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true))
             {
                 // Refund strictly < 100% across all 6 species x Lv1..5
                 for (int sp = 0; sp < 6; sp++)
@@ -253,14 +250,12 @@ namespace Genesis
                 }
                 return $"VerifyRecycle OK (all 30 species/tier <100%, 2-tap confirm, slot reuse, exploit blocked, dna={dna})";
             }
-            finally { save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyTargeting144()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
             int combos = 0;
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: false, resetRegionOnExit: true))
             {
                 for (int r = 0; r < 3; r++)
                 {
@@ -310,14 +305,12 @@ namespace Genesis
                 }
                 return $"VerifyTargeting144 OK ({combos}/144 biome×socket×species exact range circle & inside/outside checks)";
             }
-            finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyMiniBosses()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
             var sb = new System.Text.StringBuilder();
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: false, resetRegionOnExit: true))
             {
                 for (int r = 0; r < 3; r++)
                 {
@@ -362,15 +355,13 @@ namespace Genesis
                 }
                 return "VerifyMiniBosses OK " + sb;
             }
-            finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyAbilities()
         {
-            var original = save; var origDiff = difficulty; testing = true;
-            save = new SaveData { sound = false }; difficulty = Difficulty.Normal;
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true))
             {
+                difficulty = Difficulty.Normal;
                 StartBattle();
                 Check(Math.Abs(abilityEnergy - 40f) < 0.01f, "start energy 40");
                 // Pause freeze: dt==0 changes neither energy nor CD
@@ -425,14 +416,11 @@ namespace Genesis
                 UnityEngine.Object.Destroy(sw.go); UnityEngine.Object.Destroy(b.go); enemies.Clear();
                 return "VerifyAbilities OK (4 abilities, cost/CD, Swarm x1.6, boss 18% cap, ChronoSpore resist, pause freeze, shield cap=3, Overgrowth non-stacking)";
             }
-            finally { difficulty = origDiff; save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyProgressionAndDifficulty()
         {
-            var original = save; var origDiff = difficulty; testing = true;
-            save = new SaveData { sound = false, samples = 2000 };
-            try
+            using (BeginIsolatedTest(freshSave: true, initialSamples: 2000, resetBoardOnExit: true))
             {
                 // Biome unlocks: fresh save unlocks only 0
                 Check(IsBiomeUnlocked(0) && !IsBiomeUnlocked(1) && !IsBiomeUnlocked(2), "fresh biome locks");
@@ -441,7 +429,8 @@ namespace Genesis
                 RecordBiomeVictory(1, Difficulty.Hard, 8);
                 Check(IsBiomeUnlocked(2), "clear 1 unlocks 2");
                 // Legacy bypass unlocks all without retroactive lock
-                save = new SaveData { sound = false, samples = 2000, legacyBiomeBypass = true };
+                save = CreateIsolatedTestSave(2000);
+                save.legacyBiomeBypass = true;
                 Check(IsBiomeUnlocked(0) && IsBiomeUnlocked(1) && IsBiomeUnlocked(2), "legacyBiomeBypass unlocks all");
 
                 // Difficulty scales (Normal MUST be exact 1.00f)
@@ -473,13 +462,11 @@ namespace Genesis
                 Check(!ClaimAchievement(0) && save.samples == smpBefore + rew, "double claim blocked");
                 return $"VerifyProgressionAndDifficulty OK (biome locks + bypass, Normal 1.00f/Hard/Nightmare, 6 upgrades capped, 22 ach + anti-double-claim)";
             }
-            finally { difficulty = origDiff; save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyEndless()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true))
             {
                 StartEndless(0);
                 Check(endlessMode, "endlessMode active");
@@ -503,13 +490,11 @@ namespace Genesis
                 Check(MaxEndlessActiveEnemies == 32 && MaxEndlessPoolSize == 40 && MaxEndlessVfxPool == 64, "pool caps defined");
                 return $"VerifyEndless OK (18 waves, {miniCount} mini-bosses / {bossCount} bosses, caps 32/40/64, reward={r1}/{r2}/{rHuge}, record W16)";
             }
-            finally { endlessMode = false; save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string VerifyTargetPriority()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: true))
             {
                 StartBattle();
                 Place(1, 0, false);
@@ -536,13 +521,11 @@ namespace Genesis
                 enemies.Clear();
                 return "VerifyTargetPriority OK (First/Last/Strongest/Nearest strictly inside range, outside ignored)";
             }
-            finally { save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
         }
 
         public string MeasurePerf()
         {
-            var original = save; testing = true; save = new SaveData { sound = false };
-            try
+            using (BeginIsolatedTest(freshSave: true, resetBoardOnExit: false, resetRegionOnExit: true))
             {
                 PickRegion(1); // Volcanic Rift
                 // Warm-up Buy
@@ -576,7 +559,147 @@ namespace Genesis
                 int drawCalls = UnityEditor.UnityStats.drawCalls;
                 return $"Perf: BuyTime={buyMs:0.000}ms, BuyGC={buyGc}B, Sim120 avg={avg:0.000}ms, p95={p95:0.000}ms, SimGC={simGcTotal / 120.0:0.0}B/tick, DrawCalls={drawCalls}";
             }
-            finally { PickRegion(0); save = original; testing = false; StartBattle(); phase = Phase.Menu; panel = ""; uiDirty = true; }
+        }
+
+        readonly struct SavePrefsSnapshot
+        {
+            readonly bool hasSave, hasSig, hasBak, hasBakSig, hasTut;
+            readonly string save, sig, bak, bakSig;
+            readonly int tut;
+            SavePrefsSnapshot(bool hasSave, string save, bool hasSig, string sig, bool hasBak, string bak, bool hasBakSig, string bakSig, bool hasTut, int tut)
+            {
+                this.hasSave = hasSave; this.save = save;
+                this.hasSig = hasSig; this.sig = sig;
+                this.hasBak = hasBak; this.bak = bak;
+                this.hasBakSig = hasBakSig; this.bakSig = bakSig;
+                this.hasTut = hasTut; this.tut = tut;
+            }
+            public static SavePrefsSnapshot Capture() => new SavePrefsSnapshot(
+                UnityEngine.PlayerPrefs.HasKey(SaveKey), UnityEngine.PlayerPrefs.GetString(SaveKey, ""),
+                UnityEngine.PlayerPrefs.HasKey(SaveChecksumKey), UnityEngine.PlayerPrefs.GetString(SaveChecksumKey, ""),
+                UnityEngine.PlayerPrefs.HasKey(SaveBackupKey), UnityEngine.PlayerPrefs.GetString(SaveBackupKey, ""),
+                UnityEngine.PlayerPrefs.HasKey(SaveBackupChecksumKey), UnityEngine.PlayerPrefs.GetString(SaveBackupChecksumKey, ""),
+                UnityEngine.PlayerPrefs.HasKey(TutorialKey), UnityEngine.PlayerPrefs.GetInt(TutorialKey, 0));
+            public void AssertMatches(string stage)
+            {
+                var cur = Capture();
+                Check(cur.hasSave == hasSave && string.Equals(cur.save, save, StringComparison.Ordinal), "SaveKey changed at " + stage);
+                Check(cur.hasSig == hasSig && string.Equals(cur.sig, sig, StringComparison.Ordinal), "SaveChecksumKey changed at " + stage);
+                Check(cur.hasBak == hasBak && string.Equals(cur.bak, bak, StringComparison.Ordinal), "SaveBackupKey changed at " + stage);
+                Check(cur.hasBakSig == hasBakSig && string.Equals(cur.bakSig, bakSig, StringComparison.Ordinal), "SaveBackupChecksumKey changed at " + stage);
+                Check(cur.hasTut == hasTut && cur.tut == tut, "TutorialKey changed at " + stage);
+            }
+        }
+
+        public string VerifySaveIsolation()
+        {
+            if (!UnityEngine.Application.isPlaying) throw new Exception("Play Mode required");
+            Check(testScopeDepth == 0 && !testing, "must start outside test scope");
+            var before = SavePrefsSnapshot.Capture();
+            var realSaveRef = save;
+            string realSaveJson = UnityEngine.JsonUtility.ToJson(save);
+            bool realDirtyBefore = saveDirty;
+
+            // A. Sequential back-to-back execution
+            Action[] seq = {
+                () => VerifySaveMigration(),
+                () => VerifyPortraits(),
+                () => VerifyHybrids(),
+                () => VerifyRecycle(),
+                () => VerifyAbilities(),
+                () => VerifyProgressionAndDifficulty(),
+                () => VerifyEndless(),
+                () => VerifyTargetPriority(),
+                () => VerifyMiniBosses(),
+                () => VerifyTargeting144(),
+                () => VerifyBiomes(),
+                () => VerifyCombat(),
+                () => VerifyColony(),
+                () => MeasurePerf()
+            };
+            for (int i = 0; i < seq.Length; i++)
+            {
+                seq[i]();
+                Check(testScopeDepth == 0 && !testing, "seq depth leak at " + i);
+                Check(ReferenceEquals(save, realSaveRef), "seq save ref changed at " + i);
+                before.AssertMatches("seq#" + i);
+            }
+
+            // B. Nested execution + active write attempts after inner tests finish
+            using (BeginIsolatedTest(freshSave: true, initialSamples: 777, resetBoardOnExit: true, resetRegionOnExit: true))
+            {
+                Check(testing && testScopeDepth == 1, "outer scope active");
+                Action[] nested = {
+                    () => VerifyBiomes(),
+                    () => VerifyCombat(),
+                    () => VerifyColony(),
+                    () => VerifyProgressionAndDifficulty(),
+                    () => VerifyEndless(),
+                    () => VerifyAbilities(),
+                    () => VerifyHybrids(),
+                    () => VerifyRecycle(),
+                    () => VerifyPortraits(),
+                    () => VerifyTargetPriority(),
+                    () => VerifyMiniBosses(),
+                    () => VerifySaveMigration()
+                };
+                for (int i = 0; i < nested.Length; i++)
+                {
+                    nested[i]();
+                    Check(testing && testScopeDepth == 1, "nested test cleared testing at " + i);
+                    Check(save.samples == 777, "nested test corrupted outer save at " + i);
+                    before.AssertMatches("nested#" + i);
+                }
+
+                // 3-level nesting check
+                using (BeginIsolatedTest(freshSave: true, initialSamples: 999, resetBoardOnExit: false))
+                {
+                    Check(testing && testScopeDepth == 2 && save.samples == 999, "depth 2 active");
+                }
+                Check(testing && testScopeDepth == 1 && save.samples == 777, "depth 2 unwound to depth 1");
+
+                // Attempt all save-write paths AFTER inner tests finished while still inside outer scope
+                save.best = 99;
+                MarkSaveDirty();
+                Check(!saveDirty, "MarkSaveDirty must be blocked during testing");
+                Persist();
+                PersistIfDirty();
+                StartBattle();
+                lesson = Lesson.Inspect;
+                CompleteLesson();
+                save.totalWins = 5;
+                CheckBattleAchievements(persist: true);
+                ClaimAchievement(0);
+                OnApplicationPause(true);
+                OnApplicationQuit();
+                TestApex();
+                Hit(boss, boss.hp + 10f, 0f);
+                Simulate(0.05f);
+                before.AssertMatches("after nested active writes");
+            }
+
+            // C. Exception unwinding safety
+            bool caught = false;
+            try
+            {
+                using (BeginIsolatedTest(freshSave: true, initialSamples: 555, resetBoardOnExit: false))
+                {
+                    Check(testing && testScopeDepth == 1, "exception scope active");
+                    throw new InvalidOperationException("intentional unwind probe");
+                }
+            }
+            catch (InvalidOperationException) { caught = true; }
+            Check(caught && testScopeDepth == 0 && !testing, "exception unwind depth leak");
+            Check(ReferenceEquals(save, realSaveRef), "exception unwind save ref changed");
+
+            // D. Final invariants
+            Check(testScopeDepth == 0 && !testing, "final depth leak");
+            Check(ReferenceEquals(save, realSaveRef), "final save ref mismatch");
+            Check(string.Equals(UnityEngine.JsonUtility.ToJson(save), realSaveJson, StringComparison.Ordinal), "real in-memory save mutated");
+            Check(saveDirty == realDirtyBefore, "real saveDirty mutated");
+            before.AssertMatches("final");
+
+            return $"VerifySaveIsolation OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)";
         }
     }
 }

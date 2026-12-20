@@ -665,10 +665,81 @@ namespace Genesis
             }
         }
         #if UNITY_EDITOR
+        static SaveData CreateIsolatedTestSave(int samples = 0)
+        {
+            var data = CreateDefaultSaveData();
+            data.sound = false;
+            data.samples = samples;
+            return data;
+        }
+        readonly struct TestIsolationScope : IDisposable
+        {
+            readonly GenesisBattle owner;
+            readonly SaveData prevSave;
+            readonly bool prevSaveDirty;
+            readonly int prevRegion;
+            readonly Difficulty prevDifficulty;
+            readonly bool prevEndless;
+            readonly int prevDeckPage;
+            readonly Phase prevPhase;
+            readonly string prevPanel;
+            readonly Lesson prevLesson;
+            readonly bool resetBoardOnExit;
+            readonly bool resetRegionOnExit;
+            public TestIsolationScope(GenesisBattle owner, bool freshSave, int initialSamples, bool resetBoardOnExit, bool resetRegionOnExit)
+            {
+                this.owner = owner;
+                this.resetBoardOnExit = resetBoardOnExit;
+                this.resetRegionOnExit = resetRegionOnExit;
+                owner.testScopeDepth++;
+                prevSave = owner.save;
+                prevSaveDirty = owner.saveDirty;
+                prevRegion = owner.region;
+                prevDifficulty = owner.difficulty;
+                prevEndless = owner.endlessMode;
+                prevDeckPage = owner.deckPage;
+                prevPhase = owner.phase;
+                prevPanel = owner.panel;
+                prevLesson = owner.lesson;
+                owner.saveDirty = false;
+                if (freshSave) owner.save = CreateIsolatedTestSave(initialSamples);
+            }
+            public void Dispose()
+            {
+                if (owner == null) return;
+                try
+                {
+                    owner.endlessMode = prevEndless;
+                    owner.difficulty = prevDifficulty;
+                    owner.deckPage = prevDeckPage;
+                    owner.save = prevSave;
+                    if (resetRegionOnExit) owner.PickRegion(prevRegion);
+                    else if (resetBoardOnExit) owner.StartBattle();
+                    owner.lesson = prevLesson;
+                    if (owner.testScopeDepth == 1)
+                    {
+                        owner.phase = Phase.Menu;
+                        owner.panel = "";
+                    }
+                    else
+                    {
+                        owner.phase = prevPhase;
+                        owner.panel = prevPanel;
+                    }
+                    owner.saveDirty = prevSaveDirty;
+                    owner.uiDirty = true;
+                }
+                finally
+                {
+                    owner.testScopeDepth = Mathf.Max(0, owner.testScopeDepth - 1);
+                }
+            }
+        }
+        TestIsolationScope BeginIsolatedTest(bool freshSave = true, int initialSamples = 0, bool resetBoardOnExit = true, bool resetRegionOnExit = false)
+            => new TestIsolationScope(this, freshSave, initialSamples, resetBoardOnExit, resetRegionOnExit);
         public string VerifyColony(){
-            var original=save;testing=true;save=new SaveData{sound=false};
             string msg="";
-            try{
+            using(BeginIsolatedTest(freshSave: true, resetBoardOnExit: true)){
                 foreach(Rect area in new[]{new Rect(0,0,1080,1920),new Rect(0,60,1080,2260),new Rect(24,30,702,1210),new Rect(0,0,1536,2048)}){
                     Rect r=Viewport(area);
                     if(!area.Contains(r.center)||r.xMin<area.xMin-.01f||r.yMin<area.yMin-.01f||r.xMax>area.xMax+.01f||r.yMax>area.yMax+.01f)throw new Exception("safe area");
@@ -688,7 +759,7 @@ namespace Genesis
                     if(run==1)for(int i=0;i<6;i++)if(units[i]!=null)ApplyGene(units[i],i);
                 }
                 return msg+" atlas="+save.hybrids;
-            }finally{save=original;testing=false;StartBattle();phase=Phase.Menu;uiDirty=true;}
+            }
         }
 #endif
         readonly Stack<Effect> free = new Stack<Effect>();
@@ -731,9 +802,10 @@ namespace Genesis
             Persist();
             uiDirty=true;
         }
-        bool testing;
+        int testScopeDepth;
+        bool testing => testScopeDepth > 0;
         void MarkSaveDirty() { if (!testing) saveDirty = true; }
-        void PersistIfDirty() { if (saveDirty) Persist(); }
+        void PersistIfDirty() { if (!testing && saveDirty) Persist(); }
         void Persist()
         {
             if (testing || save == null) return;

@@ -410,3 +410,23 @@ Mevcut v0/v1/v2 kayıt uyumluluğu, 15 prefab mimarisi ve oyun dengesi korunarak
 - `INCR_FLUSH`: `disc=True`, `afterW1=True`, `noDoubleIdle=True`, `finalExact=True`, `DIRTY_FLAG_WORKS=True`.
 - Gerçek kayıt notu: İlk test koşusunda art arda çağrılan `Verify*` testlerinin kendi `finally` bloklarında `testing=false` yapması sonucu test verisi ana kayda yazıldı; yeni yedek mekanizması gerçek oyuncu kaydını (`samples: 380, best: 8, coreLevel: 5, sound: true`) otomatik olarak `genesis.save.bak` içinde korudu. Gerçek kayıt byte-for-byte geri yüklendi (`REAL_SAVE_SIG_AND_BAK_OK=True`, `ALL_SAVE_KEYS_INTACT=True`).
 - `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
+
+
+## Verify Testlerinde Yeniden Girilebilir Kayıt İzolasyonu (`main` dalı, `0413859` üzeri)
+İç içe veya art arda çalıştırılan `Verify*` / `MeasurePerf` testlerinin `testing = false` atayarak kayıt korumasını erken kapatması ve temizlik (`StartBattle()` / `PickRegion()`) çağrılarının `testing == false` iken çalışması kökünden düzeltildi *(APK/internet/GitHub işlemi yapılmadı)*.
+
+1. **Yeniden girilebilir test kapsamı (`GenesisBattle.cs`):**
+   - `bool testing;` kaldırılarak `int testScopeDepth;` ve salt okunur `bool testing => testScopeDepth > 0;` özelliğine geçirildi; hiçbir metot `testing = false` atayamaz.
+   - `PersistIfDirty()` içine `!testing` koruması eklendi (`MarkSaveDirty`, `Persist`, `OnApplicationPause`, `OnApplicationQuit`, `CompleteLesson` korumaları korundu).
+   - Sıfır-GC `readonly struct TestIsolationScope : IDisposable` ve `BeginIsolatedTest(...)` eklendi; `testScopeDepth` girişte önce artırılır, `save`, `saveDirty`, `region`, `difficulty`, `endlessMode`, `deckPage`, `phase`, `panel`, `lesson` yedeklenir ve çıkışta tüm temizlik çağrıları (`PickRegion` / `StartBattle`) `testing == true` iken tamamlandıktan sonra en son `finally` bloğunda sayaç düşürülür.
+2. **Tüm testlerin taşınması (`GenesisBattle.cs`, `GenesisBattle.RegionTests.cs`, `GenesisBattle.Tests.cs`):**
+   - `VerifyColony`, `VerifyBiomes`, `VerifyCombat`, `VerifySaveMigration`, `VerifyPortraits`, `VerifyHybrids`, `VerifyRecycle`, `VerifyTargeting144`, `VerifyMiniBosses`, `VerifyAbilities`, `VerifyProgressionAndDifficulty`, `VerifyEndless`, `VerifyTargetPriority` ve `MeasurePerf` (toplam 14 test) `using (BeginIsolatedTest(...))` kapsamına taşındı.
+3. **Kayıt izolasyonu doğrulaması (`VerifySaveIsolation` — `GenesisBattle.Tests.cs`):**
+   - 5 `PlayerPrefs` anahtarını (`genesis.save`, `genesis.save.sig`, `genesis.save.bak`, `genesis.save.bak.sig`, `genesis.lesson.defense`) `SavePrefsSnapshot` ile birebir karşılaştırır; 14 ardışık test, dış kapsam içinde 12 iç içe test + 3 seviyeli kapsam, iç testler bittikten sonra tüm yazma yolları (`MarkSaveDirty`, `Persist`, `PersistIfDirty`, `CompleteLesson`, `CheckBattleAchievements(true)`, `ClaimAchievement`, `OnApplicationPause(true)`, `OnApplicationQuit`, `Finish(true)`) ve istisna geri sarma testleri geçildi.
+
+### Doğrulama (`Assets/Genesis/Genesis.unity`, Play Mode, Console 0 hata / 0 uyarı)
+- `VerifySaveIsolation()`: **`VerifySaveIsolation OK (14 seq, 12 nested + depth-2 + all write paths blocked, exception unwind OK, 5/5 PlayerPrefs byte-identical)`**.
+- `ValidateScreensReport()`: **`15/15 screens, 416 nodes verified (3 board parity OK)`**.
+- `MeasurePerf()`: **`BuyTime=0,001 ms, BuyGC=0 B, Sim120 avg=0,005 ms, p95=0,013 ms, SimGC=0,0 B/tick, DrawCalls=14`**.
+- **Gerçek kayıt:** Test öncesi/sonrası ve Play Mode çıkışı sonrası **`ALL_5_KEYS_IDENTICAL=True`**, **`SIG_OK=True BAK_OK=True`** (`ver=2, samples=380, best=8, coreLevel=5, sound=True, totalWins=2, totalKills=1336`).
+- `Build Settings`: yalnızca `Assets/Genesis/Genesis.unity` (`buildIndex 0`).
