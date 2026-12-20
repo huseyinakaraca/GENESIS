@@ -21,6 +21,7 @@ namespace Genesis
             [Min(0)] public int baseCost = 20;
             [Min(0)] public int costStep = 15;
             public float perLevelValue = 1f;
+            public float secondaryPerLevelValue = 0f;
 
             public int CostForNextLevel(int currentLevel)
             {
@@ -49,6 +50,8 @@ namespace Genesis
 
         [Header("Permanent Core Upgrades (6 branches)")]
         public UpgradeBranchDef[] upgrades = CreateDefaultUpgrades();
+        [Min(1)] public int regenWaveInterval = 3;
+        [Range(0.5f, 1f)] public float efficiencyMinCooldownScale = 0.75f;
 
         [Header("Difficulty Modes (Normal / Hard / Nightmare)")]
         public DifficultyDef[] difficulties = CreateDefaultDifficulties();
@@ -76,21 +79,23 @@ namespace Genesis
                     turkishDesc = "Çekirdek maksimum canı +2 / seviye",
                     englishDesc = "Max core HP +2 / level",
                     maxLevel = 5,
-                    baseCost = 20,
-                    costStep = 15,
-                    perLevelValue = 2f
+                    baseCost = 25,
+                    costStep = 20,
+                    perLevelValue = 2f,
+                    secondaryPerLevelValue = 0f
                 },
                 new UpgradeBranchDef
                 {
                     id = "Metabolism",
                     turkishName = "Metabolizma",
                     englishName = "Metabolism",
-                    turkishDesc = "Başlangıç DNA'sı +6 / seviye",
-                    englishDesc = "Starting DNA +6 / level",
+                    turkishDesc = "Başlangıç DNA +4 ve DNA kapasitesi +8 / seviye",
+                    englishDesc = "Starting DNA +4 & DNA cap +8 / level",
                     maxLevel = 5,
-                    baseCost = 25,
+                    baseCost = 30,
                     costStep = 20,
-                    perLevelValue = 6f
+                    perLevelValue = 4f,
+                    secondaryPerLevelValue = 8f
                 },
                 new UpgradeBranchDef
                 {
@@ -100,45 +105,49 @@ namespace Genesis
                     turkishDesc = "Başlangıç kalkanı +1 / seviye (maks. 3)",
                     englishDesc = "Starting shield +1 / level (cap 3)",
                     maxLevel = 3,
-                    baseCost = 35,
-                    costStep = 25,
-                    perLevelValue = 1f
+                    baseCost = 40,
+                    costStep = 30,
+                    perLevelValue = 1f,
+                    secondaryPerLevelValue = 0f
                 },
                 new UpgradeBranchDef
                 {
                     id = "GeneticEfficiency",
                     turkishName = "Genetik Verimlilik",
                     englishName = "Genetic Efficiency",
-                    turkishDesc = "Enerji +%8 ve bekleme -%5 / seviye",
-                    englishDesc = "Energy +8% & cooldown -5% / level",
+                    turkishDesc = "Enerji +%5 ve bekleme -%3,5 / seviye",
+                    englishDesc = "Energy +5% & cooldown -3.5% / level",
                     maxLevel = 5,
-                    baseCost = 30,
+                    baseCost = 35,
                     costStep = 20,
-                    perLevelValue = 0.08f
+                    perLevelValue = 0.05f,
+                    secondaryPerLevelValue = 0.035f
                 },
                 new UpgradeBranchDef
                 {
                     id = "Adaptation",
                     turkishName = "Adaptasyon",
                     englishName = "Adaptation",
-                    turkishDesc = "Hasar +%5 ve menzil +0,06 / seviye",
-                    englishDesc = "Damage +5% & range +0.06 / level",
+                    turkishDesc = "Hasar +%3 ve menzil +0,04 / seviye",
+                    englishDesc = "Damage +3% & range +0.04 / level",
                     maxLevel = 5,
-                    baseCost = 35,
+                    baseCost = 40,
                     costStep = 25,
-                    perLevelValue = 0.05f
+                    perLevelValue = 0.03f,
+                    secondaryPerLevelValue = 0.04f
                 },
                 new UpgradeBranchDef
                 {
                     id = "Regeneration",
                     turkishName = "Rejenerasyon",
                     englishName = "Regeneration",
-                    turkishDesc = "Her 2 dalgada +1 çekirdek canı / seviye",
-                    englishDesc = "+1 core HP every 2 waves / level",
+                    turkishDesc = "Her 3 dalgada +1 çekirdek canı / seviye",
+                    englishDesc = "+1 core HP every 3 waves / level",
                     maxLevel = 3,
-                    baseCost = 40,
+                    baseCost = 45,
                     costStep = 30,
-                    perLevelValue = 1f
+                    perLevelValue = 1f,
+                    secondaryPerLevelValue = 0f
                 }
             };
         }

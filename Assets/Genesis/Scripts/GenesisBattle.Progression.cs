@@ -7,9 +7,6 @@ namespace Genesis
         const int UpgradeBranchCount = 6;
         const int BiomeCount = 3;
         const int AchievementTotal = 22;
-        const float EfficiencyCooldownStep = 0.05f;
-        const float EfficiencyMinCooldownScale = 0.65f;
-        const float AdaptationRangeStep = 0.06f;
 
         enum Difficulty
         {
@@ -379,6 +376,11 @@ namespace Genesis
             return Mathf.RoundToInt(GetUpgradeLevel(1) * GetUpgradeDef(1).perLevelValue);
         }
 
+        int MetabolismCapBonus()
+        {
+            return Mathf.RoundToInt(GetUpgradeLevel(1) * GetUpgradeDef(1).secondaryPerLevelValue);
+        }
+
         int StartingShieldBonus()
         {
             int raw = Mathf.RoundToInt(GetUpgradeLevel(2) * GetUpgradeDef(2).perLevelValue);
@@ -392,7 +394,9 @@ namespace Genesis
 
         float AbilityCooldownScale()
         {
-            return Mathf.Max(EfficiencyMinCooldownScale, 1f - GetUpgradeLevel(3) * EfficiencyCooldownStep);
+            float step = GetUpgradeDef(3).secondaryPerLevelValue;
+            float minScale = progressionConfig ? progressionConfig.efficiencyMinCooldownScale : 0.75f;
+            return Mathf.Max(minScale, 1f - GetUpgradeLevel(3) * step);
         }
 
         float AdaptationDamageScale()
@@ -402,12 +406,18 @@ namespace Genesis
 
         float AdaptationRangeBonus()
         {
-            return GetUpgradeLevel(4) * AdaptationRangeStep;
+            return GetUpgradeLevel(4) * GetUpgradeDef(4).secondaryPerLevelValue;
+        }
+
+        int RegenWaveInterval()
+        {
+            return progressionConfig ? Mathf.Max(1, progressionConfig.regenWaveInterval) : 3;
         }
 
         int RegenHealForWave(int clearedWave)
         {
-            if (clearedWave <= 0 || clearedWave % 2 != 0) return 0;
+            int interval = RegenWaveInterval();
+            if (clearedWave <= 0 || clearedWave % interval != 0) return 0;
             return Mathf.RoundToInt(GetUpgradeLevel(5) * GetUpgradeDef(5).perLevelValue);
         }
 

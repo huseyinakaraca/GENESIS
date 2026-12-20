@@ -20,7 +20,7 @@ namespace Genesis
         LineRenderer reach;
         Lesson lesson;
         const string TutorialKey="genesis.lesson.defense";
-        int Cap=>Mathf.Max(reserveLimit,startingDna);
+        int Cap=>Mathf.Max(reserveLimit+MetabolismCapBonus(),startingDna+StartingDnaBonus());
         void Credit(int value){
             earned+=value;
             stats.dnaEarned+=value;
