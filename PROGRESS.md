@@ -666,3 +666,11 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 - **Derleme:** `Build Finished, Result: Success.` (`39,9 sn`, **0 hata, 0 uyarı**, `Diagnostics Data` uyarısı yok). `Android`, `ARM64`, `IL2CPP`, `Development Build` kapalı, `Debug Symbols: Disabled`, `UnityConnectSettings` / `submitAnalytics` kapalı.
 - **İmza ve hizalama:** `apksigner` **v2 geçerli** (`Android Debug`, SHA-256 `cdfc5487...55ae1cde5`), `zipalign -c -P 16 4` **exit `0`**, `com.DefaultCompany.GENESIS` `1.0 (1)`, `minSdkVersion='26'`, `targetSdkVersion='36'`, tek ABI `arm64-v8a` (`libil2cpp.so` `50.748.064` bayt), adaptif simge `res/Qu.xml`.
 - **Cihaz yüklemesi:** İstenildiği gibi **telefona yüklenmedi**. Derleme sonrası oluşan geçici `UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset` ve `ProjectSettings.asset` farkları geri alındı.
+
+### 4. Proje Temizliği ve VS Code Yerel Düzeni
+- **Kaldırılan eski/geçici çıktılar (17 öğe, `2.679.219.197` bayt / `2.555,1 MB` / `~2,50 GB` kazanıldı):**
+  - `Builds/Android/` içindeki 11 eski test APK'sı (`GENESIS-Test.apk`, `GENESIS-Test-02.apk` … `GENESIS-Test-10.apk` ve `GENESIS-Test-04-PreIconCheck.apk`) — toplam `437.250.706` bayt.
+  - `Builds/Android/` içindeki 4 eski IL2CPP yedek klasörü (`GENESIS-Test*_BackUpThisFolder_ButDontShipItWithYourGame`) — toplam `2.241.289.220` bayt.
+  - Kökteki geçici artıklar: `PlayPreview.png` (`679.233` bayt) ve `build/` (`38` bayt, yalnız `unity---stop-build.log`) — toplam `679.271` bayt.
+- **Korunanlar:** `Builds/Android/GENESIS-v1.0.apk` (`38.003.948` bayt), `Assets/`, `Packages/`, `ProjectSettings/`, `Library/`, `Backups/`, `GENESIS_Visuals/`, `Captures/`, `docs/`, `.git/` ve oyuncu kayıtları (`samples=380`, `version=2`).
+- **VS Code düzeni:** `.gitignore` dosyasına `.vscode/` eklendi. Yerel `.vscode/settings.json` içinde `files.exclude` ile yok sayılan geçici klasörler ve otomatik üretilen `.meta`/`.csproj`/`.sln`/`.slnx` dosyaları gizlendi (`git check-ignore` ile doğrulandı; Git'e eklenmedi).
