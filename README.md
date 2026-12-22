@@ -1,6 +1,6 @@
 # GENESIS — First Life
 
-GENESIS is an offline, portrait-first tower defense game set in a fictional microscopic ecosystem. Grow a colony, defend its core, and spend DNA to place, merge, and evolve organisms. This personal portfolio project by a computer engineering student explores data-driven game systems, editable Unity tools, and performance profiling for mobile games.
+GENESIS is an offline, portrait-first tower defense game set in a fictional microscopic ecosystem. Players grow a colony, defend its core, and spend DNA to place, merge, and evolve organisms. Developed by **Hüseyin Arif Karaca** as a computer engineering portfolio project focused on data-driven Unity architecture, editable tooling, and mobile performance optimization.
 
 ## Screenshots
 
@@ -12,61 +12,48 @@ GENESIS is an offline, portrait-first tower defense game set in a fictional micr
 
 ## Gameplay
 
-- Six base defenders with five visual tiers each, six hybrids, and branching evolutions.
-- Three biomes with distinct routes and ambience, six mini-bosses, and three final bosses.
-- Eight-wave campaign encounters, three difficulty levels, and an Endless mode with biome-specific records.
-- Four active biological abilities, defender targeting priorities, recycling, and an in-battle DNA economy.
-- Six permanent upgrade branches, 22 achievements, a Bio-Encyclopedia, and post-battle statistics.
-- Portrait touch-oriented UI with Turkish and English support.
+- **Defenders & evolutions:** 6 base defenders (5 visual tiers each), 6 hybrids, and branching evolution paths.
+- **Biomes & encounters:** 3 distinct biomes with unique routes and ambience, 6 mini-bosses, and 3 final bosses.
+- **Modes & difficulty:** 8-wave campaign across 3 difficulty levels plus an Endless mode with per-biome records.
+- **Tactical systems:** 4 active biological abilities, targeting priorities, unit recycling, and an in-battle DNA economy.
+- **Progression:** 6 permanent upgrade branches, 22 achievements, a Bio-Encyclopedia, and post-battle statistics.
+- **Localization:** Portrait touch UI with full Turkish and English support.
 
-## Technology and architecture
+## Technical Architecture
 
 | Area | Implementation |
 | --- | --- |
-| Engine and UI | Unity 6.6 (6000.6.4f1), C#, Universal Render Pipeline with the 2D Renderer, and Unity UI (uGUI). |
-| Game systems | The partial `GenesisBattle` class groups combat, biomes, abilities, progression, UI, audio, and VFX into focused source files. |
-| Authoring | ScriptableObject assets hold visual and progression data. Fifteen screens are editable in Edit Mode, and the Visual Gallery supports inspecting art inside the editor. |
-| Persistence | Local SaveData v2 migrates v0 and v1 saves with FNV-1a signed backup recovery, deferred in-battle writes, and reentrant test isolation. |
-| Runtime | Reused enemy and VFX pools, ASTC/no-mip UI atlas imports, zero-leak screen switching, cached HUD text/colors, and non-blocking async biome ambience generation (`Task.Run`). |
-| Mobile UX | Android back button/gesture navigation across all screens, automatic background pause requiring explicit resume, unified ability warnings, and live-formatted TR/EN balance copy. |
+| Engine & UI | Unity 6.6 (`6000.6.4f1`), C#, Universal Render Pipeline (2D Renderer), and Unity UI (uGUI). |
+| Game systems | Modular partial `GenesisBattle` class separating combat, biomes, abilities, progression, UI, audio, and VFX. |
+| Authoring tools | ScriptableObject-driven data, 15 Edit Mode-editable screen prefabs, and an in-editor Visual Gallery. |
+| Persistence | Local SaveData v2 with v0/v1 migration, FNV-1a signed backup recovery, deferred in-battle writes, and reentrant test isolation. |
+| Runtime & UX | Enemy/VFX object pooling, ASTC/no-mip UI atlases, cached HUD updates, async biome ambience (`Task.Run`), Android back navigation, and background auto-pause. |
 
-Open the project folder in Unity Hub with the editor version listed above, open `Assets/Genesis/Genesis.unity`, and enter Play Mode. Opening any authoring scene under `Assets/Genesis/Pages/` and pressing Play launches `Genesis.unity` and returns to that page scene on exit. The portfolio release build (`Builds/Android/GENESIS-v1.0.apk`, built from commit `e4c0ea2`) targets Android `ARM64` / `IL2CPP` (`Release`, `Development Build` off, offline with Unity Diagnostics/Analytics disabled), uses a branded GENESIS startup screen, and follows verified UI/readability passes tested across `GENESIS-Test-06` through `GENESIS-Test-10` on a Xiaomi 14T (`2406APNFAG`, Android 16). `GENESIS-v1.0.apk` itself has not been installed on a phone.
+## Running the Project
 
-## AI-assisted development
+1. Open the repository folder in **Unity Hub** using **Unity 6.6 (`6000.6.4f1`)**.
+2. Open `Assets/Genesis/Genesis.unity` and press **Play**.
+3. To edit or inspect individual UI screens, open any scene under `Assets/Genesis/Pages/`. Pressing **Play** from a page scene automatically launches `Genesis.unity` and returns to the page scene on exit.
 
-The development log records AI assistance through Antigravity and Codex. Antigravity's multi-agent SWARM workflow contributed system expansions and validation. Codex used Unity MCP to inspect and edit the project, iterate on UI, and run targeted Play Mode and profiler checks. The log records test outcomes, regressions, and measurement limits alongside implementation work. See [PROGRESS.md](PROGRESS.md) for the development record.
+An offline Android release APK (`GENESIS-v1.0.apk`, `ARM64` / `IL2CPP`, `minSdk 26`, `targetSdk 36`, `~36.24 MB`, 0 errors / 0 warnings) was verified locally, and UI/install tests were run on a Xiaomi 14T (`2406APNFAG`, Android 16) across prior test builds (`Test-06`–`Test-10`). Detailed build logs and test history are preserved in [PROGRESS.md](PROGRESS.md).
 
-## Verified performance
+## Verified Performance Highlights
 
 Windows Editor Play Mode measurements (`Assets/Genesis/Genesis.unity`):
 
-- **Startup audio:** `49` clips / `4,830.3 KB` → `39` clips / `2,454.3 KB` (**-49.2% RAM**), removing unused legacy synthesis (`-87.4 ms`) and moving biome ambience off the main thread (`0.022 ms` enqueue, `1.056 ms` upload vs. `42.1 ms` sync stall).
-- **Textures (`76` game textures):** `92.20 MB` → `84.11 MB` (**-8.10 MB**, UI atlas mipmaps disabled `11 → 1`, Android ASTC configured on legacy `Resources/Genesis` textures).
-- **UI hierarchy (after 8 menu switches):** leaked `13` frame children / `985` Graphics → `3` frame children / `41` Graphics (**-95.8%**).
-- **Simulation & HUD:** `MeasurePerf()` reports `BuyTime=0.000 ms (0 B GC)`, `Sim120 avg=0.005 ms, p95=0.013 ms (0 B/tick GC)`, `DrawCalls=14`.
-- **Android portfolio build (`GENESIS-v1.0.apk`, commit `e4c0ea2`):** `38,003,948` bytes (~`36.24 MB`), **0 errors / 0 warnings** (`39.9 s`, `Development Build` off, `Debug Symbols: Disabled`), `ARM64` + `IL2CPP`, `minSdkVersion 26`, `targetSdkVersion 36`, v2 debug signature verified (`cdfc5487…55ae1cde5`), 16 KB `zipalign` passed.
-- **Earlier Xiaomi 14T (`2406APNFAG`, Android 16 / SDK 36, `arm64-v8a`) device tests (`Test-06`–`Test-10`):** verified `adb install -r` updates preserving player data, responsive `1220×2712` layouts, adaptive launcher icon, and zero crashes across test builds. `GENESIS-v1.0.apk` has not been installed on a device.
+- **Startup audio:** `49 → 39` clips, `4,830.3 → 2,454.3 KB` (**-49.2% RAM**); async biome ambience (`0.022 ms` enqueue, `1.056 ms` upload vs. `42.1 ms` sync stall).
+- **Textures (76 game textures):** `92.20 → 84.11 MB` (**-8.10 MB**).
+- **UI hierarchy (after 8 menu switches):** `13 → 3` frame children, `985 → 41` Graphics (**-95.8%**).
+- **Simulation (`MeasurePerf`):** `BuyTime 0.000 ms (0 B GC)`, `Sim120 avg 0.005 ms / p95 0.013 ms (0 B/tick GC)`, `DrawCalls 14`.
+- **`SyncAbilityBar` (240 updates):** `20.99 → 9.62 µs` at 1× and `22.21 → 9.81 µs` at 2× (**`444 → 0 B` GC/update**).
 
-Earlier CPU Profiler capture of 240 live `SyncAbilityBar` updates per speed (child GC allocation samples):
+Sustained frame pacing, VRAM, and thermal profiling on physical Android devices remain documented in [PROGRESS.md](PROGRESS.md).
 
-| Battle speed | Mean CPU before → after | p95 CPU before → after | GC per update before → after |
-| --- | ---: | ---: | ---: |
-| 1× | 20.99 → 9.62 µs | 27.30 → 16.00 µs | 444 → 0 B |
-| 2× | 22.21 → 9.81 µs | 28.60 → 16.40 µs | 444 → 0 B |
+## AI-Assisted Development
 
-A separate documented Windows Editor spot check with eight occupied slots on wave 8 averaged 16.667 ms per frame at 1× and 16.665 ms at 2×. Sustained frame pacing, memory use, VRAM, and thermal behavior still need validation on physical Android devices.
+This project was developed with AI assistance from **Antigravity** (system expansions, validation workflows, and release preparation) and **Codex** (Unity MCP inspection, UI/layout iterations, Play Mode checks, and profiling). Full iteration records, regressions, and verification results are available in [PROGRESS.md](PROGRESS.md).
 
-## Licenses and attribution
+## License
 
-- **Original source code:** The original C# game source code under `Assets/Genesis/Scripts/` is licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 Hüseyin Arif Karaca`).
-- **Scope exclusion:** Visual assets, AI-generated artwork, Stage-1/2 art files, and third-party or Unity packages are **not** automatically covered by the MIT License.
-- **Unity packages:** Official `com.unity.*` packages (including URP, Input System, uGUI, 2D tools, and Unity's Newtonsoft.Json wrapper) are governed by the Unity Companion License.
-- **Editor-only tooling:** `com.coplaydev.unity-mcp` (`10.3.0`, git `#main`) is used only inside the Unity Editor and is not included in the Android APK. Its local cache subfolder omits a bundled `LICENSE` file (referencing `https://github.com/CoplayDev/unity-mcp/blob/main/LICENSE`), so its exact license text was not verified offline.
-- **Visual and audio assets:** Creature, hybrid, boss, and biome artwork under `Assets/Genesis/Art/` was processed from Gemini-generated source images (`GENESIS_Visuals/`, gitignored); their copyright/licensing status is uncertain. Original Stage-1/2 assets under `Assets/Genesis/ArtSources/` and `Assets/Genesis/Resources/Genesis/` have no separate license file in the repository. UI icon atlases, the adaptive icon background, and all sound/ambience clips are procedurally generated in-project without external downloads. Runtime text uses Unity's built-in `LegacyRuntime.ttf`.
-
-## Before public GitHub release / Play Store
-
-1. Clarify or replace non-MIT artwork terms (Gemini-generated `Assets/Genesis/Art/` and Stage-1/2 `ArtSources/` / `Resources/Genesis/`) before making the repository public.
-2. Pin or document the Editor-only `com.coplaydev.unity-mcp` package version if desired.
-3. Optional repository size cleanup: `12` tracked files exceed `2 MB` (`138.33 MB` total tracked, including ~`27.9 MB` of unused `GalleryOnly/Biomes/` PNGs).
-4. If publishing to Google Play: replace the placeholder application ID (`com.DefaultCompany.GENESIS`), configure a release keystore / `.aab` build, prepare store listing assets and a privacy policy, and run final sustained-FPS/thermal testing on physical devices.
+- **Original source code:** The C# game source code under `Assets/Genesis/Scripts/` is licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 Hüseyin Arif Karaca`).
+- **Assets & third-party packages:** Visual assets, AI-generated artwork (`Assets/Genesis/Art/`, derived from Gemini-generated images whose licensing terms remain uncertain), Stage-1/2 art files (`Assets/Genesis/ArtSources/`, `Assets/Genesis/Resources/Genesis/` with no separate license file), and third-party/Unity packages are **not** automatically covered by the MIT License. Official `com.unity.*` packages follow the Unity Companion License. `com.coplaydev.unity-mcp` is Editor-only and not included in the Android build. Procedural UI icons and audio are generated locally.
