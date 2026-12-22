@@ -33,6 +33,46 @@ namespace Genesis
             frame.anchoredPosition = (playRect.center - new Vector2(sw, sh) * .5f) / scaler.scaleFactor;
             ApplyMenuHeight();
             ApplyBattleHudHeight();
+            FitStartup();
+        }
+
+        const float StartupDuration = 2f;
+        RectTransform startupPanel;
+        RectTransform startupArtwork;
+        float startupEndsAt;
+
+        void ShowStartup()
+        {
+            var panelImage = UiBox("GENESIS startup", frame, Vector2.zero, Vector2.zero, Color.black);
+            startupPanel = panelImage.rectTransform;
+            startupArtwork = UiRect("Artwork", startupPanel, Vector2.zero, Vector2.zero);
+            var logo = UiBox("GENESIS logo", startupArtwork, new Vector2(0f, 265f), new Vector2(820f, 200f), Color.white, false);
+            logo.sprite = menuView && menuView.nodes.Length > 0 &&
+                menuView.nodes[0].TryGetComponent<Image>(out var source) && source.sprite ? source.sprite : word;
+            logo.preserveAspect = true;
+            var nucleus = UiBox("Golden nucleus", startupArtwork, new Vector2(0f, -100f), new Vector2(670f, 450f), Color.white, false);
+            nucleus.sprite = heart;
+            nucleus.preserveAspect = true;
+            FitStartup();
+            startupEndsAt = Time.realtimeSinceStartup + StartupDuration;
+        }
+
+        void FitStartup()
+        {
+            if (!startupPanel) return;
+            startupPanel.sizeDelta = new Vector2(sw, sh) / scaler.scaleFactor;
+            startupPanel.anchoredPosition = -frame.anchoredPosition;
+            startupArtwork.anchoredPosition = frame.anchoredPosition;
+        }
+
+        bool TickStartup()
+        {
+            if (!startupPanel) return false;
+            if (Time.realtimeSinceStartup < startupEndsAt) return true;
+            startupPanel.gameObject.SetActive(false);
+            Destroy(startupPanel.gameObject);
+            startupPanel = startupArtwork = null;
+            return false;
         }
 
         // Preserve authored groups and sizes while distributing vertical space inside the safe area.

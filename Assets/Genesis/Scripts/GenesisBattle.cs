@@ -312,7 +312,7 @@ namespace Genesis
             BuildUpgrade2Audio();ApplyBiomeAmbience(region);
             BuildPlankton();BuildAtmosphere();
             for(int j=0;j<40;j++)Rent(Vector2.zero,Color.clear,0,false,.01f); for(int i=0;i<14;i++){var e=CreateEnemy();e.go.SetActive(false);pool.Push(e);}
-            EnsureEventSystem(); PrepareRange();PrepareEnhancedRange();BuildUI(); WarmViews(); phase=Phase.Menu; RefreshUI(); uiDirty=false;
+            EnsureEventSystem(); PrepareRange();PrepareEnhancedRange();BuildUI(); WarmViews(); phase=Phase.Menu; RefreshUI(); uiDirty=false; ShowStartup();
         }
         int sw,sh; Rect safe;
         Rect playRect;
@@ -543,7 +543,9 @@ namespace Genesis
         }
         void Update()
         {
-            if(Screen.width!=sw || Screen.height!=sh || safe!=Screen.safeArea) FitScreen(); visualTime+=Time.unscaledDeltaTime; AnimateSkin();AnimateResults();
+            if(Screen.width!=sw || Screen.height!=sh || safe!=Screen.safeArea) FitScreen();
+            if (TickStartup()) return;
+            visualTime+=Time.unscaledDeltaTime; AnimateSkin();AnimateResults();
             if(!testing && BackPressedThisFrame()) HandleBackNavigation();
             if(selectionHalo) {
                 bool visible=phase==Phase.Battle && selected>=0;

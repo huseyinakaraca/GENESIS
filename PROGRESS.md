@@ -636,3 +636,8 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 - Biyom başlığı ve açıklaması yukarı alınıp büyütüldü. Zorluk seçicisinin ve kart düğmelerinin dokunma alanı genişletildi. Tehdit açıklamalarındaki parantezli yüzdeler doğal TR/EN ifadelerle değiştirildi.
 - Biyoansiklopedi başlığı korunarak altı kategori düğmesi ve bilgi kartlarının yazıları büyütüldü. Yerleşimler mevcut prefablar üzerinden düzenlenebilir.
 - Play Mode’da iki ekranın 9:16 ve Xiaomi 1220×2712 oranlarında TR/EN sekiz görünümü doğrulandı. Altı kategori düğmesi çalıştı ve sekmeler kaydırma alanına taşmadı.
+
+## GENESIS açılış ekranı ve Test-10
+- Unity açılış ekranı ve logosu kapatıldı. Mevcut GENESIS logosu ve altın çekirdek siyah zemin üzerinde, Safe Area merkezinde iki saniye gösteriliyor. Ardından ana menü açılıyor.
+- Unity Play Mode testinde arka plan, mevcut görseller, zamanlayıcı, ana menüye geçiş ve oyuncu kaydının korunması doğrulandı.
+- Builds/Android/GENESIS-Test-10.apk (38.003.680 bayt) çevrim dışı derlendi. Derleme 0 hata ve 0 uyarıyla bitti. APK imzası doğrulandı ve Xiaomi 14T üzerinde mevcut kurulumun üstüne ADB ile yüklendi.
