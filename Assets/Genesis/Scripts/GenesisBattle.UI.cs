@@ -32,6 +32,7 @@ namespace Genesis
             scaler.scaleFactor = playRect.width / 1080f;
             frame.anchoredPosition = (playRect.center - new Vector2(sw, sh) * .5f) / scaler.scaleFactor;
             ApplyMenuHeight();
+            ApplyBattleHudHeight();
         }
 
         // Preserve authored groups and sizes while distributing vertical space inside the safe area.
@@ -39,7 +40,7 @@ namespace Genesis
         MenuLayoutMode menuLayoutMode;
 
         enum MenuZone { Center, Top, Bottom, Hero, Viewport, FullscreenScrim }
-        enum MenuLayoutMode { Standard, MainMenu, Scroll, Results, Pause, Adaptation }
+        enum MenuLayoutMode { Standard, MainMenu, Compact, Scroll, Results, Pause, Adaptation }
 
         struct MenuElement
         {
@@ -73,6 +74,7 @@ namespace Genesis
                 : isPause ? MenuLayoutMode.Pause
                 : isAdaptation ? MenuLayoutMode.Adaptation
                 : isResults ? MenuLayoutMode.Results
+                : panel == "biomes" || panel == "settings" ? MenuLayoutMode.Compact
                 : isScroll ? MenuLayoutMode.Scroll
                 : MenuLayoutMode.Standard;
 
@@ -129,6 +131,7 @@ namespace Genesis
                 });
             }
             ApplyMenuHeight();
+            ApplyBattleHudHeight();
         }
 
         void ApplyMenuHeight()
@@ -142,9 +145,13 @@ namespace Genesis
             float topShift, botShift, heroShift = 0f, viewportGrow = 0f;
             if (menuLayoutMode == MenuLayoutMode.MainMenu)
             {
-                topShift = Mathf.Min(halfExtra * 0.65f, 150f);
-                heroShift = Mathf.Min(halfExtra * 0.10f, 24f);
-                botShift = Mathf.Min(halfExtra * 0.65f, 150f);
+                topShift = halfExtra * .9f;
+                heroShift = halfExtra * .35f;
+                botShift = halfExtra * .45f;
+            }
+            else if (menuLayoutMode == MenuLayoutMode.Compact)
+            {
+                topShift = botShift = 0f;
             }
             else if (menuLayoutMode == MenuLayoutMode.Scroll)
             {
@@ -296,6 +303,7 @@ namespace Genesis
             else BattleUI();
             FinishPremiumPage();
             CaptureMenuLayout();
+            RestoreAchievementScroll();
             premiumPage = null;
             if(binding && binding.nodes!=null && cursor!=binding.nodes.Length)
                 Debug.LogWarning("[GenesisScreen] Node count mismatch on '"+binding.name+"': consumed "+cursor+" / "+binding.nodes.Length);

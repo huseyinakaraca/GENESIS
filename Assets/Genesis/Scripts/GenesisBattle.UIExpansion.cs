@@ -524,6 +524,20 @@ namespace Genesis
 
         // ---- 6. Achievements Panel (Scrollable 22 GENESIS achievements + one-time claim) ----
 
+        float? achievementScrollAfterClaim;
+
+        void RestoreAchievementScroll()
+        {
+            if (!achievementScrollAfterClaim.HasValue) return;
+            float position = achievementScrollAfterClaim.Value;
+            achievementScrollAfterClaim = null;
+            if (panel != "achievements" || !premiumPageRoot) return;
+            var viewport = premiumPageRoot.Find("AchScroll");
+            if (!viewport || !viewport.TryGetComponent<ScrollRect>(out var scroll)) return;
+            Canvas.ForceUpdateCanvases();
+            scroll.verticalNormalizedPosition = position;
+        }
+
         public void BuildAchievementsUI()
         {
             if (!content) return;
@@ -620,6 +634,7 @@ namespace Genesis
                     {
                         if (ClaimAchievement(achId))
                         {
+                            achievementScrollAfterClaim = Mathf.Clamp01(sr.verticalNormalizedPosition);
                             PlaySfx(SfxEvent.Achievement);
                             uiDirty = true;
                         }

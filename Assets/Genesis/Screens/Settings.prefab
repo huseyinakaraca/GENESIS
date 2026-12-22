@@ -494,11 +494,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 31
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -623,7 +623,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -550}
+  m_AnchoredPosition: {x: 0, y: -424}
   m_SizeDelta: {x: 560, y: 122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1572356456773846973
@@ -760,8 +760,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -240}
-  m_SizeDelta: {x: 984, y: 192}
+  m_AnchoredPosition: {x: 0, y: -172}
+  m_SizeDelta: {x: 1016, y: 204}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1926080867550825566
 CanvasRenderer:
@@ -897,8 +897,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 465}
-  m_SizeDelta: {x: 984, y: 192}
+  m_AnchoredPosition: {x: 0, y: 518}
+  m_SizeDelta: {x: 1016, y: 204}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1399517950475578661
 CanvasRenderer:
@@ -1034,8 +1034,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 230}
-  m_SizeDelta: {x: 984, y: 192}
+  m_AnchoredPosition: {x: 0, y: 288}
+  m_SizeDelta: {x: 1016, y: 204}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &256112155871543839
 CanvasRenderer:
@@ -1277,11 +1277,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 31
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1821,11 +1821,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 31
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2565,8 +2565,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -5}
-  m_SizeDelta: {x: 984, y: 192}
+  m_AnchoredPosition: {x: 0, y: 58}
+  m_SizeDelta: {x: 1016, y: 204}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3662147390687574849
 CanvasRenderer:
@@ -3029,7 +3029,7 @@ MonoBehaviour:
     color: {r: 0.62, g: 0.74, b: 0.78, a: 1}
     sprite: {fileID: 0}
     text: Ortam melodisi
-    fontSize: 29
+    fontSize: 31
   - graphic: {fileID: 6108568022277080629}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3064,7 +3064,7 @@ MonoBehaviour:
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
     text: "T\xFCrk\xE7e"
-    fontSize: 29
+    fontSize: 31
   - graphic: {fileID: 3697233102001095321}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3099,7 +3099,7 @@ MonoBehaviour:
     color: {r: 0.62, g: 0.74, b: 0.78, a: 1}
     sprite: {fileID: 0}
     text: Dalga ve hasar bildirimi
-    fontSize: 29
+    fontSize: 31
   - graphic: {fileID: 4402288442532596814}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: ac922c3f38fc9894886a3c266e75a51e, type: 2}
@@ -3244,7 +3244,7 @@ MonoBehaviour:
     color: {r: 0.62, g: 0.74, b: 0.78, a: 1}
     sprite: {fileID: 0}
     text: "Sava\u015F ve aray\xFCz sesleri"
-    fontSize: 29
+    fontSize: 31
   - graphic: {fileID: 6202953840491999397}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 21300000, guid: e33b256140f113e4482408eb0e506af5, type: 2}
@@ -3379,7 +3379,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 681}
+  m_AnchoredPosition: {x: 0, y: 665}
   m_SizeDelta: {x: 980, y: 2}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3716698469340563690
@@ -4780,11 +4780,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 31
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1

@@ -926,7 +926,7 @@ namespace Genesis
 #else
             if(Input.GetMouseButtonDown(0)) { pressed=true; pos=Input.mousePosition; }
 #endif
-            if(!pressed || panel!="" || pos.y<playRect.y+playRect.height*.216f || pos.y>playRect.y+playRect.height*.85f) return;
+            if(!pressed || panel!="" || pos.y<playRect.y+playRect.height*.216f-BattleHudInsetPixels || pos.y>playRect.y+playRect.height*.85f+BattleHudInsetPixels) return;
             if(!playRect.Contains(pos) || IsAbilityHudPress(pos)) return;
             Vector3 p=cam.ScreenToWorldPoint(new Vector3(pos.x,pos.y,10));
             if(targetingAbility>=0){CastAbilityAt(targetingAbility,p);return;}

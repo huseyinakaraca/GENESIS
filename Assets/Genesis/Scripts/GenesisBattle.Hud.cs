@@ -242,7 +242,55 @@ namespace Genesis {
         }
         ResetHudCaches();
         SyncBattle();
+        CaptureBattleHud();
     }
+    readonly System.Collections.Generic.List<(RectTransform rect, Vector2 min, Vector2 max, float direction)> battleHudEdges = new();
+
+    float BattleHudInsetPixels => Mathf.Max(0f, ((safe.height > 0f ? safe.height : sh) - playRect.height) * .45f);
+
+    void CaptureBattleHud()
+    {
+        battleHudEdges.Clear();
+        foreach (Transform child in content)
+        {
+            if (child.name == "Ability HUD")
+            {
+                foreach (Transform item in child)
+                    AddBattleHudEdge(item as RectTransform);
+                continue;
+            }
+            var rect = child as RectTransform;
+            if (!rect || rect == ghost.rectTransform ||
+                System.Array.Exists(badges, badge => badge && badge.rectTransform == rect) ||
+                System.Array.Exists(levels, level => level && level.rectTransform == rect)) continue;
+            AddBattleHudEdge(rect);
+        }
+        ApplyBattleHudHeight();
+    }
+
+    void AddBattleHudEdge(RectTransform rect)
+    {
+        if (!rect || rect.anchorMin != rect.anchorMax) return;
+        float y = rect.anchoredPosition.y;
+        if (y >= 690f || y <= -500f)
+            battleHudEdges.Add((rect, rect.anchorMin, rect.anchorMax, Mathf.Sign(y)));
+    }
+
+    void ApplyBattleHudHeight()
+    {
+        if (!scaler || scaler.scaleFactor <= 0f) return;
+        float shift = BattleHudInsetPixels / scaler.scaleFactor;
+        foreach (var edge in battleHudEdges)
+        {
+            if (!edge.rect || !edge.rect.parent) continue;
+            float height = ((RectTransform)edge.rect.parent).rect.height;
+            if (height <= 0f) continue;
+            var offset = new Vector2(0f, edge.direction * shift / height);
+            edge.rect.anchorMin = edge.min + offset;
+            edge.rect.anchorMax = edge.max + offset;
+        }
+    }
+
     static void Visible(Component c,bool v){if(c.gameObject.activeSelf!=v)c.gameObject.SetActive(v);}
     void SyncBattle(){
         var u=selected<0?null:units[selected];

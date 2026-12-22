@@ -618,3 +618,9 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 - Ayarlar kartları genişletildi, satır içi ikon, başlık, açıklama ve durum etiketleri dengelendi. Geri düğmesi ayar grubuna yaklaştırıldı.
 - Biyoarşiv kartları eşit aralıklarla genişletildi. Biyom kartları ve zorluk şeridi aynı genişliğe getirildi, açıklamalara daha fazla yer ayrıldı. Konum ve yazı değerleri mevcut düzenlenebilir prefablar üzerinden uygulanıyor.
 - Unity Play Mode’da 1220×2712 ve asimetrik Safe Area ile yalnızca bu üç ekranın TR/EN görünümleri doğrulandı. Kart ölçüleri, Safe Area sınırları, ilgili etiketler ve oyuncu kaydının değişmediği kontrol edildi. Altı görünüm geçti. Console sorgusunda hata veya uyarı yoktu.
+
+## Android son mobil yerleşim ve Test-08
+- Savaş HUD’u uzun ekranlarda güvenli alanın üst ve alt kenarlarına yaklaşarak görünür savaş alanını genişletiyor. Dünya ölçeği, rota ve menzil değerleri aynı. Dokunma sınırları HUD konumlarını izliyor.
+- Ana menüde logo ve çekirdeğin uzun ekran yerleşimi, duraklatma düğmeleri ve Ayarlar ile Biyomlar prefablarının kart boşlukları düzenlendi. Adaptive Icon arka planı siyah. Altın çekirdek ön planı mevcut görseli kullanıyor.
+- Başarım ödülü sonrası liste yeniden oluşturulurken kaydırma konumu korunuyor. 1080×1920 ve Xiaomi 1220×2712 ölçülerinde üç biyom HUD’u, ilgili menüler, TR/EN, dokunmatik koordinat dönüşümü ve çift ödül engeli Play Mode’da geçti.
+- Builds/Android/GENESIS-Test-08.apk (38.082.158 bayt) tek çevrim dışı derlemede 0 hata ve 0 uyarıyla oluşturuldu. İmza ve 16 KB hizalama geçti. ADB ile mevcut Xiaomi 14T kurulumuna veriyi koruyan güncelleme yapıldı ve oyun ön planda doğrulandı.
