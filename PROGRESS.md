@@ -645,3 +645,24 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 ## Savaşta kart yerleştirme ipucu
 - Genel sürükleme/dokunma yazısı üç savaş prefabından ve TR/EN çalışma zamanı metinlerinden kaldırıldı. Eğitimde kart seçme ve seçilen kartı boş yuvaya yerleştirme adımları korunuyor.
 - Unity Play Mode’da üç biyom ve iki dilde kart düğmesi, yuva ekran koordinatları ve yerleştirme çağrısı doğrulandı. Altı senaryoda canlı yerleşti ve DNA düşüldü. Yapay fare olayıyla uçtan uca giriş doğrulanamadı.
+
+## Nihai Portföy Sürümü, Lisans/Hijyen Denetimi ve `GENESIS-v1.0.apk` (`main` dalı, `e4c0ea2` üzeri)
+Özellik geliştirme tamamlandı; yeni özellik eklenmeden, oyun tasarımı, paket kimliği (`com.DefaultCompany.GENESIS`) ve imzalama ayarları korunarak portföy sürümü denetimi ve tekil APK derlemesi tamamlandı *(telefona yüklenmedi, internet ve GitHub push/pull/fetch yapılmadı)*.
+
+### 1. Git ve Depo Hijyeni Denetimi
+- **Aktif commit:** `e4c0ea2` (`fix(ui): remove the idle battle placement prompt`) — `d8dfa36` (`GENESIS-Test-10.apk`) commit'inin 1 adım ilerisi. `GenesisPagePresentation.cs` yalnızca LF/CRLF durum farkı gösteriyor (blob SHA `3086e26bcca0ff43c2dd71715bd31de8a5ae77b4` HEAD ile birebir aynı).
+- **Gizli anahtar / kimlik bilgisi taraması:** İzlenen metin dosyalarında **0 eşleşme** (yalnız Unity `com.unity.learn.iet-framework/Settings.json` içinde 2 adet yanlış pozitif `PublicKeyToken`).
+- **`.gitignore`:** `Library/`, `Temp/`, `Obj/`, `Builds/`, `Logs/`, `UserSettings/`, `Backups/`, `Captures/`, `GENESIS_Visuals/`, `.utmp/`, `*.apk`, `*.aab`, `*.keystore`, `*.jks`, `*.zip` dışlanıyor. İzlenen `.apk`, `.aab`, `.keystore`, `.jks`, `.zip`, `.log`, `.csproj` veya `.sln` dosyası yok.
+- **Büyük dosyalar (`> 2 MB`):** `676` izlenen dosya (`138,33 MB`, `.git` = `131,38 MB`). `12` dosya `> 2 MB` (`GalleryOnly/Biomes/BG_*.png` ~`27,92 MB`, `Runtime/Biomes/BG_*.png` ~`12,74 MB`, `Lit2DSceneTemplate.scenetemplate` `3,76 MB`, `Resources/Genesis/Nucleus.png` `2,40 MB`, `ArtSources/Cells.png` `2,17 MB`). Yerel `Builds/Android/` altında eski `GENESIS-Test*.apk` ve `*_BackUpThisFolder_ButDontShipItWithYourGame` klasörleri var (gitignored).
+
+### 2. Lisans Denetimi
+- **Kök `LICENSE` dosyası:** **Yok** (yayın öncesi proje sahibi tarafından seçilip eklenmeli).
+- **Unity paketleri (`com.unity.*`):** `Library/PackageCache` içindeki resmi paketler **Unity Companion License** kapsamında.
+- **Üçüncü parti editör paketi (`com.coplaydev.unity-mcp` `10.3.0`, git `#main`):** Yalnız Editor aracıdır, APK'ya girmez. Alt klasör önbelleğinde gömülü `LICENSE` dosyası yok (`package.json` `https://github.com/CoplayDev/unity-mcp/blob/main/LICENSE` adresini gösteriyor; çevrim dışı doğrulanamadı).
+- **Görsel ve ses varlıkları:** `Assets/Genesis/Art/` görselleri Gemini ile üretilmiş `GENESIS_Visuals/` (78 dosya, gitignored) kaynağından türetildi (yapay zekâ üretimi görsellerde lisans/telif koşulları **belirsiz**; `README.md` içinde açıkça belirtildi). `ArtSources/` ve `Resources/Genesis/` dosyaları için depoda ayrı lisans/kaynak beyanı yok (**belirsiz**). Prosedürel UI ikonları, adaptif simge arka planı ve sesler yerelde üretildi; yazı tipi Unity yerleşik `LegacyRuntime.ttf`.
+
+### 3. `GENESIS-v1.0.apk` Derleme ve Doğrulama
+- **Çıktı:** `Builds/Android/GENESIS-v1.0.apk` (`38.003.948` bayt / ~`36,24 MB`; `GENESIS-Test-10.apk` `38.003.680` bayta göre `+268` bayt).
+- **Derleme:** `Build Finished, Result: Success.` (`39,9 sn`, **0 hata, 0 uyarı**, `Diagnostics Data` uyarısı yok). `Android`, `ARM64`, `IL2CPP`, `Development Build` kapalı, `Debug Symbols: Disabled`, `UnityConnectSettings` / `submitAnalytics` kapalı.
+- **İmza ve hizalama:** `apksigner` **v2 geçerli** (`Android Debug`, SHA-256 `cdfc5487...55ae1cde5`), `zipalign -c -P 16 4` **exit `0`**, `com.DefaultCompany.GENESIS` `1.0 (1)`, `minSdkVersion='26'`, `targetSdkVersion='36'`, tek ABI `arm64-v8a` (`libil2cpp.so` `50.748.064` bayt), adaptif simge `res/Qu.xml`.
+- **Cihaz yüklemesi:** İstenildiği gibi **telefona yüklenmedi**. Derleme sonrası oluşan geçici `UniversalRP.asset`, `UniversalRenderPipelineGlobalSettings.asset` ve `ProjectSettings.asset` farkları geri alındı.

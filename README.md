@@ -30,7 +30,7 @@ GENESIS is an offline, portrait-first tower defense game set in a fictional micr
 | Runtime | Reused enemy and VFX pools, ASTC/no-mip UI atlas imports, zero-leak screen switching, cached HUD text/colors, and non-blocking async biome ambience generation (`Task.Run`). |
 | Mobile UX | Android back button/gesture navigation across all screens, automatic background pause requiring explicit resume, unified ability warnings, and live-formatted TR/EN balance copy. |
 
-Open the project folder in Unity Hub with the editor version listed above, open `Assets/Genesis/Genesis.unity`, and enter Play Mode. Opening any authoring scene under `Assets/Genesis/Pages/` and pressing Play launches `Genesis.unity` and returns to that page scene on exit. A clean, zero-warning Android Release/IL2CPP/ARM64 test APK (`Builds/Android/GENESIS-Test-05.apk`) has been built and smoke-tested on a physical Android 16 device (`2406APNFAG`); unlocked interactive UI, audio, and sustained thermal/FPS validation are still pending.
+Open the project folder in Unity Hub with the editor version listed above, open `Assets/Genesis/Genesis.unity`, and enter Play Mode. Opening any authoring scene under `Assets/Genesis/Pages/` and pressing Play launches `Genesis.unity` and returns to that page scene on exit. The portfolio release build (`Builds/Android/GENESIS-v1.0.apk`, built from commit `e4c0ea2`) targets Android `ARM64` / `IL2CPP` (`Release`, `Development Build` off, offline with Unity Diagnostics/Analytics disabled), uses a branded GENESIS startup screen, and follows verified UI/readability passes tested across `GENESIS-Test-06` through `GENESIS-Test-10` on a Xiaomi 14T (`2406APNFAG`, Android 16). `GENESIS-v1.0.apk` itself has not been installed on a phone.
 
 ## AI-assisted development
 
@@ -44,8 +44,8 @@ Windows Editor Play Mode measurements (`Assets/Genesis/Genesis.unity`):
 - **Textures (`76` game textures):** `92.20 MB` → `84.11 MB` (**-8.10 MB**, UI atlas mipmaps disabled `11 → 1`, Android ASTC configured on legacy `Resources/Genesis` textures).
 - **UI hierarchy (after 8 menu switches):** leaked `13` frame children / `985` Graphics → `3` frame children / `41` Graphics (**-95.8%**).
 - **Simulation & HUD:** `MeasurePerf()` reports `BuyTime=0.000 ms (0 B GC)`, `Sim120 avg=0.005 ms, p95=0.013 ms (0 B/tick GC)`, `DrawCalls=14`.
-- **Android test APK (`GENESIS-Test-05.apk`):** `38,067,302` bytes (**-3.89 MB / -9.3%** vs. `GENESIS-Test-04.apk`'s `41,953,504` bytes), **0 errors / 0 warnings** (Diagnostics Data & Analytics disabled in memory), `ARM64` + `IL2CPP`, `minSdkVersion 26`, `targetSdkVersion 36`, v2 debug signature verified, 16 KB `zipalign` passed.
-- **Physical device smoke check (`Xiaomi 2406APNFAG`, Android 16 / SDK 36, `arm64-v8a`):** `adb install -r` succeeded (preserving data); cold launch initialized Unity 6 GameActivity (`Release`, `il2cpp`, `Stripping Enabled`) with `0` crashes (`TOTAL PSS: 320,004 KB` paused/backgrounded). Screen was locked (`isKeyguardShowing=true`), so interactive UI/audio/FPS tests remain pending.
+- **Android portfolio build (`GENESIS-v1.0.apk`, commit `e4c0ea2`):** `38,003,948` bytes (~`36.24 MB`), **0 errors / 0 warnings** (`39.9 s`, `Development Build` off, `Debug Symbols: Disabled`), `ARM64` + `IL2CPP`, `minSdkVersion 26`, `targetSdkVersion 36`, v2 debug signature verified (`cdfc5487…55ae1cde5`), 16 KB `zipalign` passed.
+- **Earlier Xiaomi 14T (`2406APNFAG`, Android 16 / SDK 36, `arm64-v8a`) device tests (`Test-06`–`Test-10`):** verified `adb install -r` updates preserving player data, responsive `1220×2712` layouts, adaptive launcher icon, and zero crashes across test builds. `GENESIS-v1.0.apk` has not been installed on a device.
 
 Earlier CPU Profiler capture of 240 live `SyncAbilityBar` updates per speed (child GC allocation samples):
 
@@ -56,9 +56,16 @@ Earlier CPU Profiler capture of 240 live `SyncAbilityBar` updates per speed (chi
 
 A separate documented Windows Editor spot check with eight occupied slots on wave 8 averaged 16.667 ms per frame at 1× and 16.665 ms at 2×. Sustained frame pacing, memory use, VRAM, and thermal behavior still need validation on physical Android devices.
 
-## Pre-release checklist
+## Licenses and attribution
 
-1. Unlock physical Android devices to complete interactive touch, Safe Area screenshot, audio mix, back-button, 1×/2× frame pacing, and thermal tests.
-2. Replace the placeholder application ID (`com.DefaultCompany.GENESIS`) and configure a release keystore / Google Play App Bundle (`.aab`) with user approval.
-3. Add a `LICENSE` file, store listing assets, and privacy policy before public distribution or GitHub release.
-4. Tune campaign, difficulty, and Endless progression through real playtesting before final release.
+- **Project license:** No root `LICENSE` file is included yet; choose and add one before public open-source distribution.
+- **Unity packages:** Official `com.unity.*` packages (including URP, Input System, uGUI, 2D tools, and Unity's Newtonsoft.Json wrapper) are governed by the Unity Companion License.
+- **Editor-only tooling:** `com.coplaydev.unity-mcp` (`10.3.0`, git `#main`) is used only inside the Unity Editor and is not included in the Android APK. Its local cache subfolder omits a bundled `LICENSE` file (referencing `https://github.com/CoplayDev/unity-mcp/blob/main/LICENSE`), so its exact license text was not verified offline.
+- **Visual and audio assets:** Creature, hybrid, boss, and biome artwork under `Assets/Genesis/Art/` was processed from Gemini-generated source images (`GENESIS_Visuals/`, gitignored). Original Stage-1/2 assets under `Assets/Genesis/ArtSources/` and `Assets/Genesis/Resources/Genesis/` have no separate license file in the repository. UI icon atlases, the adaptive icon background, and all sound/ambience clips are procedurally generated in-project without external downloads. Runtime text uses Unity's built-in `LegacyRuntime.ttf`.
+
+## Before public GitHub release / Play Store
+
+1. Add a root `LICENSE` file clarifying terms for code and AI-generated/original art assets.
+2. Confirm provenance/attribution notes for Stage-1/2 assets (`ArtSources/`, `Resources/Genesis/`) and pin or document the Editor-only `com.coplaydev.unity-mcp` package version if desired.
+3. Optional repository size cleanup: `12` tracked files exceed `2 MB` (`138.33 MB` total tracked, including ~`27.9 MB` of unused `GalleryOnly/Biomes/` PNGs).
+4. If publishing to Google Play: replace the placeholder application ID (`com.DefaultCompany.GENESIS`), configure a release keystore / `.aab` build, prepare store listing assets and a privacy policy, and run final sustained-FPS/thermal testing on physical devices.
