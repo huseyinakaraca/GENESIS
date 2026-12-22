@@ -242,12 +242,12 @@ namespace Genesis
                         "Standard, Swift, Swarm, and Balanced Abyssal Mini-Bosses");
                 case 1:
                     return L(
-                        "Hızlandırılmış akınlar (+%15), Zırhlı ve Magma Mini-Bossları",
-                        "Accelerated surges (+15%), Armored, and Magma Mini-Bosses");
+                        "Hızlı akınlar, Zırhlı ve Magma Mini-Bossları",
+                        "Fast-moving waves, Armored, and Magma Mini-Bosses");
                 case 2:
                     return L(
-                        "Güçlendirilmiş Zırhlılar (+%30 can), Ağır ve Kristal Mini-Bosslar",
-                        "Reinforced Armored (+30% HP), Heavy, and Crystal Mini-Bosses");
+                        "Daha dayanıklı zırhlılar, Ağır ve Kristal Mini-Bosslar",
+                        "Tougher armored enemies, Heavy, and Crystal Mini-Bosses");
                 default:
                     return "";
             }

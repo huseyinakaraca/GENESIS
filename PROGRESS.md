@@ -631,3 +631,8 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 - Üç savaş ekranında HUD ile harita aralığı ayarlandı. Biyo-enerji ve dört düzenlenebilir yetenek etiketi büyütüldü. Rota, menzil, maliyet ve dünya-dokunma dönüşümü korundu.
 - Unity Play Mode’da 9:16 ve Xiaomi 1220×2712 oranlarında TR/EN, 12 detay, altı ansiklopedi kategorisi, üç savaş HUD’u, çift ödül engeli ve başarım kaydırma konumu doğrulandı. 15 ekranın 416 bağı geçti. Oyuncu kaydı değişmedi.
 - Builds/Android/GENESIS-Test-09.apk (38.082.446 bayt) tek çevrim dışı derlemede 0 hata ve 0 uyarıyla hazırlandı.
+
+## Biyomlar ve Biyoansiklopedi mobil yerleşimi
+- Biyom başlığı ve açıklaması yukarı alınıp büyütüldü. Zorluk seçicisinin ve kart düğmelerinin dokunma alanı genişletildi. Tehdit açıklamalarındaki parantezli yüzdeler doğal TR/EN ifadelerle değiştirildi.
+- Biyoansiklopedi başlığı korunarak altı kategori düğmesi ve bilgi kartlarının yazıları büyütüldü. Yerleşimler mevcut prefablar üzerinden düzenlenebilir.
+- Play Mode’da iki ekranın 9:16 ve Xiaomi 1220×2712 oranlarında TR/EN sekiz görünümü doğrulandı. Altı kategori düğmesi çalıştı ve sekmeler kaydırma alanına taşmadı.

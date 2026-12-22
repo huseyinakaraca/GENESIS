@@ -202,11 +202,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 30
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -718,8 +718,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -66, y: -110}
-  m_SizeDelta: {x: 372, y: 76}
+  m_AnchoredPosition: {x: -66, y: -118}
+  m_SizeDelta: {x: 372, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3982475002064554928
 CanvasRenderer:
@@ -849,8 +849,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 856}
-  m_SizeDelta: {x: 1000, y: 74}
+  m_AnchoredPosition: {x: 0, y: 889}
+  m_SizeDelta: {x: 1000, y: 82}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7489170079124781612
 CanvasRenderer:
@@ -882,11 +882,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 64
+    m_FontSize: 70
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 64
+    m_MaxSize: 70
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1008,7 +1008,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 246, y: 52}
+  m_SizeDelta: {x: 246, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3766303691946802336
 CanvasRenderer:
@@ -1040,11 +1040,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 32
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1165,8 +1165,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -66, y: -110}
-  m_SizeDelta: {x: 372, y: 76}
+  m_AnchoredPosition: {x: -66, y: -118}
+  m_SizeDelta: {x: 372, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1567473104235222674
 CanvasRenderer:
@@ -1297,7 +1297,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 111, y: -16}
-  m_SizeDelta: {x: 718, y: 68}
+  m_SizeDelta: {x: 718, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7041297255162272627
 CanvasRenderer:
@@ -1329,11 +1329,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 15
-    m_MaxSize: 28
+    m_MaxSize: 29
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1581,7 +1581,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 318, y: 0}
-  m_SizeDelta: {x: 258, y: 76}
+  m_SizeDelta: {x: 265, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2302217786882564716
 CanvasRenderer:
@@ -2027,7 +2027,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -242, y: 0}
-  m_SizeDelta: {x: 258, y: 76}
+  m_SizeDelta: {x: 265, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6379907051722238702
 CanvasRenderer:
@@ -2389,7 +2389,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 246, y: 52}
+  m_SizeDelta: {x: 246, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4416455393116538408
 CanvasRenderer:
@@ -2421,11 +2421,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2705,8 +2705,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -66, y: -110}
-  m_SizeDelta: {x: 372, y: 76}
+  m_AnchoredPosition: {x: -66, y: -118}
+  m_SizeDelta: {x: 372, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8956717797381658348
 CanvasRenderer:
@@ -2840,8 +2840,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 303, y: -110}
-  m_SizeDelta: {x: 332, y: 76}
+  m_AnchoredPosition: {x: 303, y: -118}
+  m_SizeDelta: {x: 332, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9137582380777605466
 CanvasRenderer:
@@ -3059,8 +3059,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 22}
-  m_SizeDelta: {x: 1016, y: 376}
+  m_AnchoredPosition: {x: 0, y: 23}
+  m_SizeDelta: {x: 1024, y: 386}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6245612698962469424
 CanvasRenderer:
@@ -3450,7 +3450,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 38, y: 0}
-  m_SizeDelta: {x: 258, y: 76}
+  m_SizeDelta: {x: 265, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4641280231007887436
 CanvasRenderer:
@@ -3589,8 +3589,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 416}
-  m_SizeDelta: {x: 1016, y: 376}
+  m_AnchoredPosition: {x: 0, y: 427}
+  m_SizeDelta: {x: 1024, y: 386}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1775309563303744949
 CanvasRenderer:
@@ -3705,7 +3705,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Sonsuz Mod
-    fontSize: 30
+    fontSize: 32
   - graphic: {fileID: 1536916550116934530}
     color: {r: 0.72, g: 0.49, b: 1, a: 0.33}
     sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
@@ -3735,7 +3735,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Biyomlar
-    fontSize: 64
+    fontSize: 70
   - graphic: {fileID: 8175172929227216851}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3745,7 +3745,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Normal  \xD71.0"
-    fontSize: 29
+    fontSize: 32
   - graphic: {fileID: 1467806740988135412}
     color: {r: 0.20335, g: 0.46847, b: 0.44026, a: 0.99298}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -3800,7 +3800,7 @@ MonoBehaviour:
     color: {r: 0.68, g: 0.78, b: 0.84, a: 1}
     sprite: {fileID: 0}
     text: "K\xE2bus  \xD72.2"
-    fontSize: 29
+    fontSize: 32
   - graphic: {fileID: 2975284233012937485}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
     sprite: {fileID: 0}
@@ -3880,7 +3880,7 @@ MonoBehaviour:
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
     text: "\u0130pucu: Silyum ve Spor ile ba\u015Fla; s\xFCr\xFCler i\xE7in Burst, a\u011F\u0131rlar i\xE7in Venom ekle."
-    fontSize: 28
+    fontSize: 29
   - graphic: {fileID: 1115696925485929147}
     color: {r: 1, g: 0.34, b: 0.08, a: 0.33}
     sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
@@ -3890,7 +3890,7 @@ MonoBehaviour:
     color: {r: 0.84, g: 0.92, b: 0.94, a: 1}
     sprite: {fileID: 0}
     text: "Tehditler: Standart, H\u0131zl\u0131, S\xFCr\xFC ve Dengeli Abisal Mini-Bosslar"
-    fontSize: 28
+    fontSize: 29
   - graphic: {fileID: 7207671641316600415}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3900,17 +3900,17 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Sonsuz Mod
-    fontSize: 30
+    fontSize: 32
   - graphic: {fileID: 5236701896688491542}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
     text: "Zorluk se\xE7, biyom fethet veya Sonsuz Moda gir"
-    fontSize: 31
+    fontSize: 34
   - graphic: {fileID: 992077184341004356}
     color: {r: 0.68, g: 0.78, b: 0.84, a: 1}
     sprite: {fileID: 0}
     text: "Zor  \xD71.5"
-    fontSize: 29
+    fontSize: 32
   - graphic: {fileID: 2557790404122309924}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3965,7 +3965,7 @@ MonoBehaviour:
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
     text: "\u0130pucu: Spor hasar\u0131 +%25! Vesper yava\u015Flatmas\u0131 ve ChronoSpore ile h\u0131zl\u0131 ak\u0131nlar\u0131 tut."
-    fontSize: 28
+    fontSize: 29
   - graphic: {fileID: 717633140096060881}
     color: {r: 0.1756, g: 0.25640002, b: 0.30719998, a: 0.95}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -3995,7 +3995,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Ba\u015Fla"
-    fontSize: 30
+    fontSize: 32
   - graphic: {fileID: 6169975545251611596}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
@@ -4004,8 +4004,8 @@ MonoBehaviour:
   - graphic: {fileID: 3614130324406737814}
     color: {r: 0.84, g: 0.92, b: 0.94, a: 1}
     sprite: {fileID: 0}
-    text: "Tehditler: H\u0131zland\u0131r\u0131lm\u0131\u015F ak\u0131nlar (+%15), Z\u0131rhl\u0131 ve Magma Mini-Bosslar\u0131"
-    fontSize: 28
+    text: "Tehditler: H\u0131zland\u0131r\u0131lm\u0131\u015F ak\u0131nlar, Z\u0131rhl\u0131 ve Magma Mini-Bosslar\u0131"
+    fontSize: 29
   - graphic: {fileID: 817424996297688573}
     color: {r: 0.1756, g: 0.1646, b: 0.31260002, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -4090,7 +4090,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Ba\u015Fla"
-    fontSize: 30
+    fontSize: 32
   - graphic: {fileID: 1867303072042098950}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 300980551, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
@@ -4144,13 +4144,13 @@ MonoBehaviour:
   - graphic: {fileID: 9043628752817029758}
     color: {r: 0.84, g: 0.92, b: 0.94, a: 1}
     sprite: {fileID: 0}
-    text: "Tehditler: G\xFC\xE7lendirilmi\u015F Z\u0131rhl\u0131lar (+%30 can), A\u011F\u0131r ve Kristal Mini-Bosslar"
-    fontSize: 28
+    text: "Tehditler: G\xFC\xE7lendirilmi\u015F Z\u0131rhl\u0131lar, A\u011F\u0131r ve Kristal Mini-Bosslar"
+    fontSize: 29
   - graphic: {fileID: 3483020259240859652}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
     text: "\u0130pucu: Menzil +0,4 avantaj\u0131n\u0131 kullan; z\u0131rh delmek i\xE7in Venom ve BioShield kur."
-    fontSize: 28
+    fontSize: 29
   - graphic: {fileID: 1157394381711053928}
     color: {r: 0.23863, g: 0.45839, b: 0.46357, a: 0.99298}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -4165,7 +4165,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Ba\u015Fla"
-    fontSize: 30
+    fontSize: 32
   - graphic: {fileID: 3730421058984624052}
     color: {r: 0.1756, g: 0.1646, b: 0.31260002, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -4180,7 +4180,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Sonsuz Mod
-    fontSize: 30
+    fontSize: 32
   hudTemplates: {fileID: 0}
   layout: {fileID: 7037146234261119055}
   background: {fileID: 7210184109841161190}
@@ -4529,7 +4529,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 111, y: -16}
-  m_SizeDelta: {x: 718, y: 68}
+  m_SizeDelta: {x: 718, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1711469821744458654
 CanvasRenderer:
@@ -4561,11 +4561,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 15
-    m_MaxSize: 28
+    m_MaxSize: 29
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4683,7 +4683,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 111, y: 60}
-  m_SizeDelta: {x: 718, y: 71}
+  m_SizeDelta: {x: 718, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3752072442437529027
 CanvasRenderer:
@@ -4715,11 +4715,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 15
-    m_MaxSize: 28
+    m_MaxSize: 29
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4873,11 +4873,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 30
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4919,8 +4919,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 790}
-  m_SizeDelta: {x: 980, y: 48}
+  m_AnchoredPosition: {x: 0, y: 809}
+  m_SizeDelta: {x: 980, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2160324586587203683
 CanvasRenderer:
@@ -4952,11 +4952,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 31
+    m_FontSize: 34
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 31
+    m_MaxSize: 34
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4999,7 +4999,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 111, y: 60}
-  m_SizeDelta: {x: 718, y: 71}
+  m_SizeDelta: {x: 718, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &633993098690018232
 CanvasRenderer:
@@ -5031,18 +5031,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 15
-    m_MaxSize: 28
+    m_MaxSize: 29
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "Tehditler: G\xFC\xE7lendirilmi\u015F Z\u0131rhl\u0131lar (+%30 can), A\u011F\u0131r ve Kristal Mini-Bosslar"
+  m_Text: "Tehditler: G\xFC\xE7lendirilmi\u015F Z\u0131rhl\u0131lar, A\u011F\u0131r ve Kristal Mini-Bosslar"
 --- !u!1 &4664270827304348871
 GameObject:
   m_ObjectHideFlags: 0
@@ -5078,7 +5078,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 246, y: 52}
+  m_SizeDelta: {x: 246, y: 62}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8223945682417405649
 CanvasRenderer:
@@ -5110,11 +5110,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 29
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5239,8 +5239,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 303, y: -110}
-  m_SizeDelta: {x: 332, y: 76}
+  m_AnchoredPosition: {x: 303, y: -118}
+  m_SizeDelta: {x: 332, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3037589148133589881
 CanvasRenderer:
@@ -5975,7 +5975,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -704}
+  m_AnchoredPosition: {x: 0, y: -720}
   m_SizeDelta: {x: 560, y: 122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2457170888390291224
@@ -6182,7 +6182,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 111, y: -16}
-  m_SizeDelta: {x: 718, y: 68}
+  m_SizeDelta: {x: 718, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3843285515488687188
 CanvasRenderer:
@@ -6214,11 +6214,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 15
-    m_MaxSize: 28
+    m_MaxSize: 29
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -6730,11 +6730,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 32
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 30
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -6809,11 +6809,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 32
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 30
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -6991,7 +6991,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 111, y: 60}
-  m_SizeDelta: {x: 718, y: 71}
+  m_SizeDelta: {x: 718, y: 70}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6216551381254571293
 CanvasRenderer:
@@ -7023,18 +7023,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 15
-    m_MaxSize: 28
+    m_MaxSize: 29
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "Tehditler: H\u0131zland\u0131r\u0131lm\u0131\u015F ak\u0131nlar (+%15), Z\u0131rhl\u0131 ve Magma Mini-Bosslar\u0131"
+  m_Text: "Tehditler: H\u0131zland\u0131r\u0131lm\u0131\u015F ak\u0131nlar, Z\u0131rhl\u0131 ve Magma Mini-Bosslar\u0131"
 --- !u!1 &7041156578498047097
 GameObject:
   m_ObjectHideFlags: 0
@@ -7073,8 +7073,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 303, y: -110}
-  m_SizeDelta: {x: 332, y: 76}
+  m_AnchoredPosition: {x: 303, y: -118}
+  m_SizeDelta: {x: 332, y: 88}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7911945725991910739
 CanvasRenderer:
@@ -7929,11 +7929,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 32
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 30
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -8467,11 +8467,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 30
+    m_FontSize: 32
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 30
+    m_MaxSize: 32
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -8675,8 +8675,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -372}
-  m_SizeDelta: {x: 1016, y: 376}
+  m_AnchoredPosition: {x: 0, y: -381}
+  m_SizeDelta: {x: 1024, y: 386}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9193188875916013770
 CanvasRenderer:
@@ -8908,8 +8908,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 665}
-  m_SizeDelta: {x: 1016, y: 92}
+  m_AnchoredPosition: {x: 0, y: 697}
+  m_SizeDelta: {x: 1016, y: 108}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8866348782646851830
 CanvasRenderer:
