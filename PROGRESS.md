@@ -674,3 +674,7 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
   - Kökteki geçici artıklar: `PlayPreview.png` (`679.233` bayt) ve `build/` (`38` bayt, yalnız `unity---stop-build.log`) — toplam `679.271` bayt.
 - **Korunanlar:** `Builds/Android/GENESIS-v1.0.apk` (`38.003.948` bayt), `Assets/`, `Packages/`, `ProjectSettings/`, `Library/`, `Backups/`, `GENESIS_Visuals/`, `Captures/`, `docs/`, `.git/` ve oyuncu kayıtları (`samples=380`, `version=2`).
 - **VS Code düzeni:** `.gitignore` dosyasına `.vscode/` eklendi. Yerel `.vscode/settings.json` içinde `files.exclude` ile yok sayılan geçici klasörler ve otomatik üretilen `.meta`/`.csproj`/`.sln`/`.slnx` dosyaları gizlendi (`git check-ignore` ile doğrulandı; Git'e eklenmedi).
+
+## Nihai GitHub Portföy Sürümü (`v1.0`, `b154bd4` üzeri)
+- **MIT Lisansı (`LICENSE`):** `Copyright (c) 2026 Hüseyin Arif Karaca` başlığıyla yalnız özgün oyun kaynak kodları (`Assets/Genesis/Scripts/`) için eklendi. Görseller, yapay zekâ üretimi varlıklar, Aşama 1/2 çizimleri ve üçüncü parti / Unity paketleri otomatik olarak MIT kapsamına alınmadı; `README.md` içinde açıkça ayrıştırıldı.
+- **GitHub yayını ve sürüm etiketi:** Mevcut gizli (Private) `origin` (`https://github.com/huseyinakaraca/GENESIS.git`) üzerine `main` dalı ve açıklamalı `v1.0` etiketi gönderilecek (`Builds/Android/GENESIS-v1.0.apk` Git geçmişine eklenmez; `gh` CLI kurulu olmadığından Release eki web arayüzünden yüklenebilir).

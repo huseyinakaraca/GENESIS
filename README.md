@@ -58,14 +58,15 @@ A separate documented Windows Editor spot check with eight occupied slots on wav
 
 ## Licenses and attribution
 
-- **Project license:** No root `LICENSE` file is included yet; choose and add one before public open-source distribution.
+- **Original source code:** The original C# game source code under `Assets/Genesis/Scripts/` is licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 Hüseyin Arif Karaca`).
+- **Scope exclusion:** Visual assets, AI-generated artwork, Stage-1/2 art files, and third-party or Unity packages are **not** automatically covered by the MIT License.
 - **Unity packages:** Official `com.unity.*` packages (including URP, Input System, uGUI, 2D tools, and Unity's Newtonsoft.Json wrapper) are governed by the Unity Companion License.
 - **Editor-only tooling:** `com.coplaydev.unity-mcp` (`10.3.0`, git `#main`) is used only inside the Unity Editor and is not included in the Android APK. Its local cache subfolder omits a bundled `LICENSE` file (referencing `https://github.com/CoplayDev/unity-mcp/blob/main/LICENSE`), so its exact license text was not verified offline.
-- **Visual and audio assets:** Creature, hybrid, boss, and biome artwork under `Assets/Genesis/Art/` was processed from Gemini-generated source images (`GENESIS_Visuals/`, gitignored). Original Stage-1/2 assets under `Assets/Genesis/ArtSources/` and `Assets/Genesis/Resources/Genesis/` have no separate license file in the repository. UI icon atlases, the adaptive icon background, and all sound/ambience clips are procedurally generated in-project without external downloads. Runtime text uses Unity's built-in `LegacyRuntime.ttf`.
+- **Visual and audio assets:** Creature, hybrid, boss, and biome artwork under `Assets/Genesis/Art/` was processed from Gemini-generated source images (`GENESIS_Visuals/`, gitignored); their copyright/licensing status is uncertain. Original Stage-1/2 assets under `Assets/Genesis/ArtSources/` and `Assets/Genesis/Resources/Genesis/` have no separate license file in the repository. UI icon atlases, the adaptive icon background, and all sound/ambience clips are procedurally generated in-project without external downloads. Runtime text uses Unity's built-in `LegacyRuntime.ttf`.
 
 ## Before public GitHub release / Play Store
 
-1. Add a root `LICENSE` file clarifying terms for code and AI-generated/original art assets.
-2. Confirm provenance/attribution notes for Stage-1/2 assets (`ArtSources/`, `Resources/Genesis/`) and pin or document the Editor-only `com.coplaydev.unity-mcp` package version if desired.
+1. Clarify or replace non-MIT artwork terms (Gemini-generated `Assets/Genesis/Art/` and Stage-1/2 `ArtSources/` / `Resources/Genesis/`) before making the repository public.
+2. Pin or document the Editor-only `com.coplaydev.unity-mcp` package version if desired.
 3. Optional repository size cleanup: `12` tracked files exceed `2 MB` (`138.33 MB` total tracked, including ~`27.9 MB` of unused `GalleryOnly/Biomes/` PNGs).
 4. If publishing to Google Play: replace the placeholder application ID (`com.DefaultCompany.GENESIS`), configure a release keystore / `.aab` build, prepare store listing assets and a privacy policy, and run final sustained-FPS/thermal testing on physical devices.
