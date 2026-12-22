@@ -49,11 +49,7 @@ Windows Editor Play Mode measurements (`Assets/Genesis/Genesis.unity`):
 
 Sustained frame pacing, VRAM, and thermal profiling on physical Android devices remain documented in [PROGRESS.md](PROGRESS.md).
 
-## AI-Assisted Development
-
-This project was developed with AI assistance from **Antigravity** (system expansions, validation workflows, and release preparation) and **Codex** (Unity MCP inspection, UI/layout iterations, Play Mode checks, and profiling). Full iteration records, regressions, and verification results are available in [PROGRESS.md](PROGRESS.md).
-
 ## License
 
 - **Original source code:** The C# game source code under `Assets/Genesis/Scripts/` is licensed under the [MIT License](LICENSE) (`Copyright (c) 2026 Hüseyin Arif Karaca`).
-- **Assets & third-party packages:** Visual assets, AI-generated artwork (`Assets/Genesis/Art/`, derived from Gemini-generated images whose licensing terms remain uncertain), Stage-1/2 art files (`Assets/Genesis/ArtSources/`, `Assets/Genesis/Resources/Genesis/` with no separate license file), and third-party/Unity packages are **not** automatically covered by the MIT License. Official `com.unity.*` packages follow the Unity Companion License. `com.coplaydev.unity-mcp` is Editor-only and not included in the Android build. Procedural UI icons and audio are generated locally.
+- **Assets & third-party packages:** Visual assets (`Assets/Genesis/Art/`, `Assets/Genesis/ArtSources/`, `Assets/Genesis/Resources/Genesis/`) and third-party/Unity packages are **not** covered by the MIT License. Official `com.unity.*` packages follow the Unity Companion License. `com.coplaydev.unity-mcp` is Editor-only and not included in the Android build. Procedural UI icons and audio are generated locally.
