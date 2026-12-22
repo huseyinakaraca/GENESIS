@@ -624,3 +624,10 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 - Ana menüde logo ve çekirdeğin uzun ekran yerleşimi, duraklatma düğmeleri ve Ayarlar ile Biyomlar prefablarının kart boşlukları düzenlendi. Adaptive Icon arka planı siyah. Altın çekirdek ön planı mevcut görseli kullanıyor.
 - Başarım ödülü sonrası liste yeniden oluşturulurken kaydırma konumu korunuyor. 1080×1920 ve Xiaomi 1220×2712 ölçülerinde üç biyom HUD’u, ilgili menüler, TR/EN, dokunmatik koordinat dönüşümü ve çift ödül engeli Play Mode’da geçti.
 - Builds/Android/GENESIS-Test-08.apk (38.082.158 bayt) tek çevrim dışı derlemede 0 hata ve 0 uyarıyla oluşturuldu. İmza ve 16 KB hizalama geçti. ADB ile mevcut Xiaomi 14T kurulumuna veriyi koruyan güncelleme yapıldı ve oyun ön planda doğrulandı.
+
+## Son okunabilirlik düzenlemeleri ve Test-09
+- Dekoratif başlık çizgileri kaldırıldı. Biyoarşiv alt metni kaldırıldı ve Melezler bölümü sadeleştirildi. 12 canlıya sade TR/EN açıklamalar, oluşturma bilgisi ve daha büyük detay öğeleri eklendi. Eski detay eşlemesinin dördüncü canlıda verdiği dizi hatası düzeltildi.
+- Çekirdek gelişimi kartları ve dinamik örnek/seviye bilgisi büyütüldü. Başarımlar başlığı, altı ansiklopedi kategorisi, Ayarlar ve Biyomlar okunabilirlik için düzenlendi. Biyom numaraları ve rozetler görünümden kaldırıldı.
+- Üç savaş ekranında HUD ile harita aralığı ayarlandı. Biyo-enerji ve dört düzenlenebilir yetenek etiketi büyütüldü. Rota, menzil, maliyet ve dünya-dokunma dönüşümü korundu.
+- Unity Play Mode’da 9:16 ve Xiaomi 1220×2712 oranlarında TR/EN, 12 detay, altı ansiklopedi kategorisi, üç savaş HUD’u, çift ödül engeli ve başarım kaydırma konumu doğrulandı. 15 ekranın 416 bağı geçti. Oyuncu kaydı değişmedi.
+- Builds/Android/GENESIS-Test-09.apk (38.082.446 bayt) tek çevrim dışı derlemede 0 hata ve 0 uyarıyla hazırlandı.

@@ -202,11 +202,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 27
+    m_MaxSize: 30
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -323,8 +323,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 18, y: 126}
-  m_SizeDelta: {x: 532, y: 48}
+  m_AnchoredPosition: {x: 111, y: 126}
+  m_SizeDelta: {x: 718, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8851991884538683931
 CanvasRenderer:
@@ -356,18 +356,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 37
+    m_FontSize: 40
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 22
-    m_MaxSize: 37
+    m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "03  \xB7  Kristal Koloni"
+  m_Text: "Kristal Koloni"
 --- !u!1 &715507130726184517
 GameObject:
   m_ObjectHideFlags: 0
@@ -481,8 +481,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 18, y: 126}
-  m_SizeDelta: {x: 532, y: 48}
+  m_AnchoredPosition: {x: 111, y: 126}
+  m_SizeDelta: {x: 718, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5504209188815420645
 CanvasRenderer:
@@ -514,18 +514,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 37
+    m_FontSize: 40
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 22
-    m_MaxSize: 37
+    m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "01  \xB7  Abisal Ak\u0131nt\u0131"
+  m_Text: "Abisal Ak\u0131nt\u0131"
 --- !u!1 &807285962241063423
 GameObject:
   m_ObjectHideFlags: 0
@@ -849,7 +849,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 836}
+  m_AnchoredPosition: {x: 0, y: 856}
   m_SizeDelta: {x: 1000, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7489170079124781612
@@ -882,11 +882,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 60
+    m_FontSize: 64
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 60
+    m_MaxSize: 64
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1040,11 +1040,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 26
+    m_FontSize: 29
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 26
+    m_MaxSize: 29
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1581,7 +1581,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 318, y: 0}
-  m_SizeDelta: {x: 258, y: 68}
+  m_SizeDelta: {x: 258, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2302217786882564716
 CanvasRenderer:
@@ -2027,7 +2027,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -242, y: 0}
-  m_SizeDelta: {x: 258, y: 68}
+  m_SizeDelta: {x: 258, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6379907051722238702
 CanvasRenderer:
@@ -2140,7 +2140,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5864260780024831065
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2295,7 +2295,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4787580680878453386
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2421,11 +2421,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 26
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 26
+    m_MaxSize: 29
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2608,7 +2608,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7703027208583325939
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2954,7 +2954,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6104765553568368161
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3450,7 +3450,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 38, y: 0}
-  m_SizeDelta: {x: 258, y: 68}
+  m_SizeDelta: {x: 258, y: 76}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4641280231007887436
 CanvasRenderer:
@@ -3705,7 +3705,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Sonsuz Mod
-    fontSize: 27
+    fontSize: 30
   - graphic: {fileID: 1536916550116934530}
     color: {r: 0.72, g: 0.49, b: 1, a: 0.33}
     sprite: {fileID: 21300000, guid: f603f752794e8ec4b908399a286abe42, type: 2}
@@ -3714,8 +3714,8 @@ MonoBehaviour:
   - graphic: {fileID: 6153044416470639507}
     color: {r: 0.62, g: 0.7, b: 0.76, a: 1}
     sprite: {fileID: 0}
-    text: "03  \xB7  Kristal Koloni"
-    fontSize: 37
+    text: "Kristal Koloni"
+    fontSize: 40
   - graphic: {fileID: 8038369609166635338}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3724,8 +3724,8 @@ MonoBehaviour:
   - graphic: {fileID: 1815451448940247055}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
-    text: "01  \xB7  Abisal Ak\u0131nt\u0131"
-    fontSize: 37
+    text: "Abisal Ak\u0131nt\u0131"
+    fontSize: 40
   - graphic: {fileID: 2206904837437559618}
     color: {r: 0.16, g: 0.65, b: 0.63, a: 1}
     sprite: {fileID: 0}
@@ -3735,7 +3735,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Biyomlar
-    fontSize: 60
+    fontSize: 64
   - graphic: {fileID: 8175172929227216851}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3745,7 +3745,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Normal  \xD71.0"
-    fontSize: 26
+    fontSize: 29
   - graphic: {fileID: 1467806740988135412}
     color: {r: 0.20335, g: 0.46847, b: 0.44026, a: 0.99298}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -3800,7 +3800,7 @@ MonoBehaviour:
     color: {r: 0.68, g: 0.78, b: 0.84, a: 1}
     sprite: {fileID: 0}
     text: "K\xE2bus  \xD72.2"
-    fontSize: 26
+    fontSize: 29
   - graphic: {fileID: 2975284233012937485}
     color: {r: 0.89, g: 0.96, b: 0.95, a: 1}
     sprite: {fileID: 0}
@@ -3900,17 +3900,17 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Sonsuz Mod
-    fontSize: 27
+    fontSize: 30
   - graphic: {fileID: 5236701896688491542}
     color: {r: 0.37, g: 0.95, b: 0.82, a: 1}
     sprite: {fileID: 0}
     text: "Zorluk se\xE7, biyom fethet veya Sonsuz Moda gir"
-    fontSize: 28
+    fontSize: 31
   - graphic: {fileID: 992077184341004356}
     color: {r: 0.68, g: 0.78, b: 0.84, a: 1}
     sprite: {fileID: 0}
     text: "Zor  \xD71.5"
-    fontSize: 26
+    fontSize: 29
   - graphic: {fileID: 2557790404122309924}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
@@ -3949,8 +3949,8 @@ MonoBehaviour:
   - graphic: {fileID: 3639612523543811683}
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
-    text: "02  \xB7  Volkanik Yar\u0131k"
-    fontSize: 37
+    text: "Volkanik Yar\u0131k"
+    fontSize: 40
   - graphic: {fileID: 6281655402137903057}
     color: {r: 0.2056, g: 0.4466, b: 0.4246, a: 0.9928}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -3995,7 +3995,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Ba\u015Fla"
-    fontSize: 27
+    fontSize: 30
   - graphic: {fileID: 6169975545251611596}
     color: {r: 1, g: 1, b: 1, a: 1}
     sprite: {fileID: 21300000, guid: 9fc656e0d62b92342b24d51b9b18f7e6, type: 2}
@@ -4090,7 +4090,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Ba\u015Fla"
-    fontSize: 27
+    fontSize: 30
   - graphic: {fileID: 1867303072042098950}
     color: {r: 1, g: 0.77, b: 0.39, a: 1}
     sprite: {fileID: 300980551, guid: 4c616399e07dd204d88ccd42de45dc41, type: 3}
@@ -4165,7 +4165,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: "Ba\u015Fla"
-    fontSize: 27
+    fontSize: 30
   - graphic: {fileID: 3730421058984624052}
     color: {r: 0.1756, g: 0.1646, b: 0.31260002, a: 0.96}
     sprite: {fileID: 21300000, guid: a92512d4c1f12544dbb3230ba1f0a058, type: 3}
@@ -4180,7 +4180,7 @@ MonoBehaviour:
     color: {r: 0.88, g: 0.94, b: 0.93, a: 1}
     sprite: {fileID: 0}
     text: Sonsuz Mod
-    fontSize: 27
+    fontSize: 30
   hudTemplates: {fileID: 0}
   layout: {fileID: 7037146234261119055}
   background: {fileID: 7210184109841161190}
@@ -4873,11 +4873,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 27
+    m_MaxSize: 30
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4919,7 +4919,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 774}
+  m_AnchoredPosition: {x: 0, y: 790}
   m_SizeDelta: {x: 980, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2160324586587203683
@@ -4952,11 +4952,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 28
+    m_FontSize: 31
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 28
+    m_MaxSize: 31
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5110,11 +5110,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 26
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 26
+    m_MaxSize: 29
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -5661,7 +5661,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &5005990489395944581
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5737,7 +5737,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2581201174353516901
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5829,8 +5829,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 18, y: 126}
-  m_SizeDelta: {x: 532, y: 48}
+  m_AnchoredPosition: {x: 111, y: 126}
+  m_SizeDelta: {x: 718, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7212810305838879448
 CanvasRenderer:
@@ -5862,18 +5862,18 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 37
+    m_FontSize: 40
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 22
-    m_MaxSize: 37
+    m_MaxSize: 40
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1.1
-  m_Text: "02  \xB7  Volkanik Yar\u0131k"
+  m_Text: "Volkanik Yar\u0131k"
 --- !u!1 &5968523854923215503
 GameObject:
   m_ObjectHideFlags: 0
@@ -5975,7 +5975,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -662}
+  m_AnchoredPosition: {x: 0, y: -704}
   m_SizeDelta: {x: 560, y: 122}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2457170888390291224
@@ -6243,7 +6243,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1109712684823730382
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6319,7 +6319,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4121193157131551843
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6730,11 +6730,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
+    m_FontSize: 30
     m_FontStyle: 0
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 27
+    m_MaxSize: 30
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -6809,11 +6809,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
+    m_FontSize: 30
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 27
+    m_MaxSize: 30
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -7728,7 +7728,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2666547004394212878
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7929,11 +7929,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
+    m_FontSize: 30
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 27
+    m_MaxSize: 30
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -8037,7 +8037,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6393954258223275376
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8467,11 +8467,11 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 27
+    m_FontSize: 30
     m_FontStyle: 1
     m_BestFit: 1
     m_MinSize: 17
-    m_MaxSize: 27
+    m_MaxSize: 30
     m_Alignment: 4
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -8909,7 +8909,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 665}
-  m_SizeDelta: {x: 1016, y: 86}
+  m_SizeDelta: {x: 1016, y: 92}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8866348782646851830
 CanvasRenderer:

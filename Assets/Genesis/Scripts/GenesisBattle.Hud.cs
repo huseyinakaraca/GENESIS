@@ -285,7 +285,7 @@ namespace Genesis {
             if (!edge.rect || !edge.rect.parent) continue;
             float height = ((RectTransform)edge.rect.parent).rect.height;
             if (height <= 0f) continue;
-            var offset = new Vector2(0f, edge.direction * shift / height);
+            var offset = new Vector2(0f, edge.direction * Mathf.Max(0f, shift - (edge.direction > 0 ? 40f : 34f)) / height);
             edge.rect.anchorMin = edge.min + offset;
             edge.rect.anchorMax = edge.max + offset;
         }

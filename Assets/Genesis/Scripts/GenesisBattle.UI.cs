@@ -285,7 +285,6 @@ namespace Genesis
                     }
                 }
             }
-            UiBox("Header accent", premiumPageRoot, new Vector2(0f, 910f), new Vector2(130f, 3f), premiumPage.Accent, false);
         }
 
 
@@ -418,24 +417,28 @@ namespace Genesis
                 Title(L("Melezler","Hybrids"),0,36,mint);
                 Title(L("Farklı türleri birleştirerek keşfet","Merge different species to discover hybrids"),-636,31,mint);return;
             }
-            bool hybrid=detail>=3, known=!hybrid || (save.hybrids&(1<<(detail-3)))!=0;
-            int k=hybrid?(detail+1)%3:detail, other=(detail+2)%3;
-            var s=species[k];var art=hybrid?MixedArt(detail-3):null;
-            Title((known?NameAt(detail):"???")+"   /   "+Rarity(detail),653,43,gold);
+            bool hybrid = detail >= BaseSpeciesCount;
+            int hybridId = detail - BaseSpeciesCount;
+            bool known = !hybrid || IsHybridDiscovered(hybridId);
+            int k = detail, other = 0;
+            if (hybrid && !HybridRecipePair(hybridId, out k, out other)) return;
+            var s = species[k];
+            var art = hybrid ? MixedArt(hybridId) : null;
+            Title((known ? (hybrid ? HybridName(hybridId) : SpeciesNameById(k)) : "???") +
+                "   /   " + (hybrid ? L("Melez", "Hybrid") : L("Temel Tür", "Base Species")), 653, 43, gold);
             Picture(content,membrane,0,378,441,441,mint);
-            Picture(content,art?art:cells[k],0,378,355,355,known?Color.white:Color.black);
-            Picture(content,cells[other],100,421,204,204,known?Color.white:Color.black).gameObject.SetActive(hybrid && !art);
-            string[] notes=save.english?new[]{"Rapid single-target pulses","Armor-piercing spore bursts","Slows targets and hits runners 35% harder",$"Toxic spores • {miraPoisonDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s","Faster pulses • 21% shorter interval",$"{Mathf.RoundToInt((asterExecuteBonus - 1f) * 100f)}% bonus damage under half health"}:new[]{"Tek hedefe seri atış","Zırh delen alan saldırısı","Yavaşlatma ve hızlılara %35 ek hasar",$"Zehirli sporlar • {miraPoisonDuration:0.#} sn","Atış aralığı %21 daha kısa",$"Yarı canın altına %{Mathf.RoundToInt((asterExecuteBonus - 1f) * 100f)} ek hasar"};
-            Title(known?notes[detail]:L("Henüz keşfedilmedi","Undiscovered"),101,37,white);
+            Picture(content,art?art:cells[k % cells.Length],0,378,355,355,known?Color.white:Color.black);
+            Picture(content,cells[other % cells.Length],100,421,204,204,known?Color.white:Color.black).gameObject.SetActive(hybrid && !art);
+            Title(known ? (hybrid ? HybridNote(hybridId) : SpeciesTraitLine(k, s)) : L("Henüz keşfedilmedi","Undiscovered"),101,37,white);
             var sample=new Unit{type=k,second=hybrid?other:-1,tier=hybrid?2:1};
             Title(L("Hasar       /       Atış/sn       /       Menzil","Damage       /       Hits/s       /       Range"),-34,34,mint);
             float damage=s.damage*power[sample.tier]+(hybrid?species[other].damage*.35f:0);
             Title(known?damage.ToString("0.#")+"             "+(1/Interval(sample)).ToString("0.00")+"             "+(s.range+.11f*(sample.tier-1)).ToString("0.##"):"—          —          —",-115,43,white);
             Title(known?L("Keşfedildi","Discovered"):L("Keşif koşulu","Discovery condition"),-264,34,gold);
-            Title(hybrid?NameAt(other)+" + "+NameAt(k):L("Başlangıç türü","Starter species"),-346,39,white);
+            Title(hybrid?HybridRecipe(hybridId):L("Başlangıç türü","Starter species"),-346,39,white);
             Title(hybrid?L("Eş seviyede birleştir. Hedef tür ana gövde olur.","Merge equal tiers. The target is the base."):L("Tüm biyomlarda kullanılabilir","Available in all biomes"),-435,29,mint);
             Title(L("Önerilen evrim","Suggested evolution"),-565,30,gold);
-            Title(known?Gene(k)+"   ·   "+Gene(k+3):"—",-646,36,white);
+            Title(known?Gene(k % 3)+"   ·   "+Gene(k % 3 + 3):"—",-646,36,white);
         }
     }
 }

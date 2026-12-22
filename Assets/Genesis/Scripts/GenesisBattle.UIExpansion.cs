@@ -122,6 +122,8 @@ namespace Genesis
                 abilityCostText[i] = slot.cost;
                 abilityCostObjects[i] = slot.cost.gameObject;
                 slot.cost.text = AbilityCost(i).ToString();
+                if (slot.button.transform.Find("Purpose") is RectTransform label && label.TryGetComponent<Text>(out var purpose))
+                    purpose.text = hudDesign.Caption(purpose, ShortAbilityPurpose(i));
                 abilityReadyGlow[i] = slot.readyGlow;
                 abilityGlowObjects[i] = slot.readyGlow.gameObject;
                 abilityCooldownRects[i] = slot.cooldown.rectTransform;
@@ -140,9 +142,41 @@ namespace Genesis
             if (phase != Phase.Battle || panel != "") return;
             bool acted = BeginOrCastAbility(id);
             if (acted && !AbilityRequiresTarget(id))
+            {
                 UpdateHUD();
+                Notify(AbilityName(id) + " · " + AbilityPurpose(id));
+            }
             SyncAbilityBar();
         }
+
+        string ShortAbilityPurpose(int id) => id switch
+        {
+            0 => L("Hasar", "Damage"),
+            1 => L("Yavaşlat", "Slow"),
+            2 => L("Kalkan", "Shield"),
+            3 => L("Güçlendir", "Boost"),
+            _ => ""
+        };
+
+        string AbilityPurpose(int id) => id switch
+        {
+            0 => L("Bölgedeki düşmanlara hasar ver", "Damage enemies in an area"),
+            1 => L("Bölgedeki düşmanları yavaşlat", "Slow enemies in an area"),
+            2 => L("Çekirdeğe kalkan ekle", "Add a shield to the core"),
+            3 => L("Savunmacıların atış hızını ve hasarını artır", "Boost defender fire rate and damage"),
+            _ => ""
+        };
+
+        string HybridRole(int id) => id switch
+        {
+            0 => L("Zehir", "Poison"),
+            1 => L("Hızlı atış", "Rapid fire"),
+            2 => L("Yaralı düşmanlara ek hasar", "Extra damage to wounded enemies"),
+            3 => L("Zehir ve çekirdek kalkanı", "Poison and core shield"),
+            4 => L("Grup hasarı ve yavaşlatma", "Group damage and slowing"),
+            5 => L("Yakın destek ve DNA", "Nearby support and DNA"),
+            _ => ""
+        };
 
         bool IsAbilityHudPress(Vector2 position)
         {
@@ -247,7 +281,7 @@ namespace Genesis
             string hint = "  ·  " + L("Hedef için sahaya dokun", "Tap the arena to cast");
             for (int i = 0; i < AbilityCount; i++)
             {
-                abilityTargetLabels[i] = AbilityName(i) + hint;
+                abilityTargetLabels[i] = AbilityPurpose(i) + hint;
                 displayedCooldowns[i] = -1;
             }
             displayedEnergy = displayedTargetHint = -1;
@@ -375,22 +409,12 @@ namespace Genesis
                 }
 
                 // Biome title
-                var bNameTxt = UiText("Name", card.transform, "0" + (i + 1) + "  ·  " + RegionName(i), new Vector2(68f, 126f), new Vector2(560f, 48f), 34, unlocked ? white : new Color(0.62f, 0.70f, 0.76f), TextAnchor.MiddleLeft, unlocked);
+                var bNameTxt = UiText("Name", card.transform, RegionName(i), new Vector2(68f, 126f), new Vector2(560f, 48f), 34, unlocked ? white : new Color(0.62f, 0.70f, 0.76f), TextAnchor.MiddleLeft, unlocked);
                 bNameTxt.resizeTextForBestFit = true;
                 bNameTxt.resizeTextMinSize = 22;
                 bNameTxt.resizeTextMaxSize = 34;
 
-                // Completed difficulty badges (N / Z / K)
-                for (int d = 0; d < 3; d++)
-                {
-                    bool cleared = IsBiomeClearedOn(i, (Difficulty)d);
-                    string shortLbl = d == 0 ? "N" : d == 1 ? (save.english ? "H" : "Z") : (save.english ? "NM" : "K");
-                    Color badgeCol = cleared ? (d == 0 ? mint : d == 1 ? bioAmberBright : bioDanger) : bioOff;
-                    var badge = UiBox("Cleared_" + d, card.transform, new Vector2(318f + d * 56f, 126f), new Vector2(46f, 36f), badgeCol, false, true);
-                    UiText("T", badge.transform, shortLbl, Vector2.zero, new Vector2(44f, 32f), 19, cleared ? new Color(0.02f, 0.06f, 0.08f) : Color.white, TextAnchor.MiddleCenter, false);
-                }
-
-                if (unlocked)
+                 if (unlocked)
                 {
                     var enmTxt = UiText("Enemies", card.transform, L("Tehditler: ", "Threats: ") + BiomeEnemiesHint(i), new Vector2(118f, 57f), new Vector2(660f, 66f), 24, new Color(0.84f, 0.92f, 0.94f), TextAnchor.MiddleLeft, false);
                     enmTxt.resizeTextForBestFit = true; enmTxt.resizeTextMinSize = 15; enmTxt.resizeTextMaxSize = 24;
@@ -446,7 +470,7 @@ namespace Genesis
             var uTitle = UiText("Title", root, L("Çekirdek gelişimi", "Core evolution"),
                 new Vector2(0f, 832f), new Vector2(980f, 74f), 48, white, TextAnchor.MiddleCenter, true);
             uTitle.resizeTextForBestFit = true; uTitle.resizeTextMinSize = 32; uTitle.resizeTextMaxSize = 48;
-            var uSamples = UiText("Samples", root, save.samples + L(" örnek", " samples") + "   ·   " + L("Toplam seviye: ", "Total Lv: ") + TotalUpgradeLevels() + " / 26",
+            var uSamples = UiText("Samples", root, save.samples + L(" örnek", " samples") + " / " + L("Toplam seviye: ", "Total level: ") + TotalUpgradeLevels() + "/26",
                 new Vector2(0f, 766f), new Vector2(920f, 42f), 28, gold, TextAnchor.MiddleCenter, false);
             uSamples.resizeTextForBestFit = true; uSamples.resizeTextMinSize = 18; uSamples.resizeTextMaxSize = 28;
 
@@ -735,19 +759,19 @@ namespace Genesis
                 statsLine = ok ? sp.cost + " DNA  ·  " + L("Hasar ", "DMG ") + sp.damage.ToString("0.#") + "  ·  " + L("Menzil ", "RNG ") + sp.range.ToString("0.#") : "";
                 lore = SpeciesTraitLine(idx, sp);
                 counterLine = idx == 0 ? L("Güçlü: Tek hedef  ·  Zayıf: Kalabalık sürü", "Strong: Single target  ·  Weak: Dense swarms")
-                    : idx == 1 ? L("Güçlü: Zırhlı & Alan  ·  Zayıf: Yavaş atış", "Strong: Armored & AoE  ·  Weak: Slow fire rate")
+                    : idx == 1 ? L("Güçlü: Zırhlı & Alan  ·  Zayıf: Yavaş atış", "Strong: Armored and groups  ·  Weak: Slow fire rate")
                     : idx == 2 ? L("Güçlü: Hızlılar & Yavaşlatma  ·  Zayıf: Düşük hasar", "Strong: Swift & Slow  ·  Weak: Lower raw damage")
-                    : idx == 3 ? L("Güçlü: Zırhlı & Boss DoT  ·  Zayıf: Tek hedef", "Strong: Armored/Boss DoT  ·  Weak: Single target")
+                    : idx == 3 ? L("Güçlü: Zırhlı ve bosslara zehir  ·  Zayıf: Tek hedef", "Strong: Poison vs armored and bosses  ·  Weak: Single target")
                     : idx == 4 ? L("Güçlü: Sürü imha  ·  Zayıf: Zırhlı tanklar", "Strong: Swarm clear  ·  Weak: Armored tanks")
-                    : L("Güçlü: Kalkan & Aura  ·  Zayıf: Düşük saldırı", "Strong: Shield & Aura  ·  Weak: Low personal DPS");
+                    : L("Güçlü: Kalkan ve yakın destek  ·  Zayıf: Düşük saldırı", "Strong: Shield and nearby support  ·  Weak: Low attack damage");
             }
             else if (tab == 1)
             {
                 discovered = (save.hybrids & (1 << idx)) != 0;
                 title = discovered ? HybridName(idx) : "???";
                 portrait = visuals ? visuals.GetHybrid(idx) : (idx < 3 ? MixedArt(idx) : null);
-                statsLine = L("Tarif: ", "Recipe: ") + HybridRecipe(idx);
-                lore = discovered ? HybridNote(idx) : L("Bu melezi açmak için tarifi savaşta birleştir.", "Merge the recipe in battle to unlock.");
+                statsLine = discovered ? HybridRole(idx) : L("Biyoarşivde oluşturma yolunu gör.", "See how to create it in the Bioarchive.");
+                lore = discovered ? HybridNote(idx) : L("Bu canlıyı henüz keşfetmedin.", "You have not discovered this defender yet.");
                 counterLine = discovered ? L("Eş seviyede iki aynı melez birleşebilir.", "Two equal-tier matching hybrids can merge further.") : L("Keşfedilmedi", "Undiscovered");
             }
             else if (tab == 2)
@@ -765,7 +789,7 @@ namespace Genesis
                     ? new[] { "Balanced cellular threat drifting along the current.", "Fast runner slipping past slow un-chilled defenses.", "Hard outer membrane reducing non-piercing hits.", "Dense apex-class carrier causing heavy core damage.", "Fragile colony swarm meant to overwhelm single shots." }
                     : new[] { "Akıntıda ilerleyen dengeli hücresel tehdit.", "Yavaşlatılmamış savunmalardan hızla sıyrılır.", "Zırh delmeyen atışları azaltan sert kabuk.", "Çekirdeğe yüksek hasar veren ağır taşıyıcı.", "Tek hedefli savunmaları bunaltan hızlı sürü." };
                 string[] ct = save.english
-                    ? new[] { "Counter: Any balanced colony.", "Counter: Vesper / ChronoSpore slow.", "Counter: Spor Zırhı / Venom pierce.", "Counter: Venom DoT + Aster.", "Counter: Burst AoE / BioPulse." }
+                    ? new[] { "Counter: Any balanced colony.", "Counter: Vesper / ChronoSpore slow.", "Counter: Spor Zırhı / Venom pierce.", "Counter: Venom poison and Aster.", "Counter: Burst blasts or Bio-Pulse." }
                     : new[] { "Karşı: Dengeli koloni.", "Karşı: Vesper / KronoSpor yavaşlatma.", "Karşı: Spor Zırhı / Venom delme.", "Karşı: Venom zehir + Aster.", "Karşı: Burst alan / BiyoDarbe." };
                 statsLine = st[idx]; lore = lr[idx]; counterLine = ct[idx];
             }
@@ -782,7 +806,7 @@ namespace Genesis
                     : L("Kristal Kalkan üretir ve yenilenir (kırılabilir).", "Generates a regenerating crystal shield.");
                 counterLine = mbBiome == 0 ? L("Karşı: Vesper/ChronoSpore ile durdur.", "Counter: Slow with Vesper/ChronoSpore.")
                     : mbBiome == 1 ? L("Karşı: Spor Zırhı & Venom delici hasar.", "Counter: Spor & Venom armor pierce.")
-                    : L("Karşı: Yüksek DPS & BiyoDarbe ile kalkan kır.", "Counter: Burst DPS & BioPulse to shatter shield.");
+                    : L("Karşı: Yüksek DPS & BiyoDarbe ile kalkan kır.", "Counter: Use rapid damage or Bio-Pulse to break the shield.");
             }
             else if (tab == 4)
             {

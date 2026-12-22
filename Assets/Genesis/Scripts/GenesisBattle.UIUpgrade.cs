@@ -561,7 +561,7 @@ namespace Genesis
             }
 
             // Bottom 3x2: 6 Hybrids
-            UiText("HybridHeader", root, L("Melezler  ·  Keşfetmek için birleştir", "Hybrids  ·  Merge to discover"),
+            UiText("HybridHeader", root, L("Melezler", "Hybrids"),
                 new Vector2(0f, 52f), new Vector2(980f, 44f), 32, gold, TextAnchor.MiddleCenter, false);
             for (int h = 0; h < 6; h++)
             {
@@ -605,9 +605,6 @@ namespace Genesis
                 rText.resizeTextMaxSize = 21;
             }
 
-            var ah = UiText("Hint", root, L("Detay, istatistik ve Lv1–Lv5 görünüm için bir karta dokun", "Tap any card for stats, recipe and Lv1–Lv5 preview"),
-                new Vector2(0f, -634f), new Vector2(960f, 40f), 24, new Color(0.66f, 0.88f, 0.86f, 0.88f), TextAnchor.MiddleCenter, false);
-            ah.resizeTextForBestFit = true; ah.resizeTextMinSize = 17; ah.resizeTextMaxSize = 24;
         }
 
         void BuildArchiveDetail(Transform root, int id)
@@ -672,7 +669,7 @@ namespace Genesis
 
                 // Matching hybrid recipes
                 string hybHint = BuildMatchingHybridLine(id);
-                UiText("HybHeader", root, L("İlgili melez tarifleri", "Hybrid recipes using this species"),
+                UiText("HybHeader", root, L("Oluşturabileceğin melezler", "Hybrids you can create"),
                     new Vector2(0f, -432f), new Vector2(920f, 40f), 26, mint, TextAnchor.MiddleCenter, false);
                 var hlTxt = UiText("HybList", root, hybHint, new Vector2(0f, -514f), new Vector2(940f, 96f), 26, white, TextAnchor.MiddleCenter, false);
                 hlTxt.resizeTextForBestFit = true; hlTxt.resizeTextMinSize = 18; hlTxt.resizeTextMaxSize = 26;
@@ -707,10 +704,10 @@ namespace Genesis
                 var infoCard = UiBox("InfoCard", root, new Vector2(0f, -72f), new Vector2(940f, 340f), bioSlate, false, true);
                 UiText("Status", infoCard.transform, unlocked ? L("KEŞFEDİLDİ", "DISCOVERED") : L("KİLİTLİ", "LOCKED"),
                     new Vector2(0f, 114f), new Vector2(860f, 42f), 28, unlocked ? mint : gold, TextAnchor.MiddleCenter, true);
-                var noteTxt = UiText("Note", infoCard.transform, unlocked ? HybridNote(h) : L("Bu melezi görmek için aşağıdaki tarifi birleştir.", "Merge the recipe below to unlock this hybrid."),
+                var noteTxt = UiText("Note", infoCard.transform, unlocked ? HybridNote(h) : L("Bu melezi açmak için aşağıdaki iki canlıyı savaşta birleştir.", "Merge the two defenders below in battle to discover this hybrid."),
                     new Vector2(0f, 40f), new Vector2(860f, 84f), 30, white, TextAnchor.MiddleCenter, false);
                 noteTxt.resizeTextForBestFit = true; noteTxt.resizeTextMinSize = 20; noteTxt.resizeTextMaxSize = 30;
-                UiText("RecipeLbl", infoCard.transform, L("Tarif", "Recipe"), new Vector2(0f, -44f), new Vector2(860f, 34f), 24, mint, TextAnchor.MiddleCenter, false);
+                UiText("RecipeLbl", infoCard.transform, L("Oluşturma", "How to create"), new Vector2(0f, -44f), new Vector2(860f, 34f), 24, mint, TextAnchor.MiddleCenter, false);
                 var recTxt = UiText("RecipeVal", infoCard.transform, HybridRecipe(h), new Vector2(0f, -96f), new Vector2(860f, 48f), 32, gold, TextAnchor.MiddleCenter, false);
                 recTxt.resizeTextForBestFit = true; recTxt.resizeTextMinSize = 20; recTxt.resizeTextMaxSize = 32;
 
@@ -722,24 +719,24 @@ namespace Genesis
 
         string SpeciesTraitLine(int id, GenesisSpecies sp)
         {
-            if (id == 0) return L("Hızlı tek hedef biyoelektrik atışı.", "Rapid single-target bioelectric pulses.");
-            if (id == 1) return L("Zırh delen alan hasarlı spor saldırısı.", "Armor-piercing splash spore bursts.");
-            if (id == 2) return L("Hedefleri yavaşlatır, hızlılara +%35 hasar verir.", "Slows targets and deals +35% damage vs Swift.");
+            if (id == 0) return L("Tek bir düşmana hızlı elektrik atışları yapar. Kalabalık sürülerde alan hasarı veren bir destek kullan.", "Fires quick electric shots at one enemy. Pair it with a defender that can hit crowds.");
+            if (id == 1) return L("Sporları hedefin çevresindeki düşmanlara da vurur ve zırhı deler. Zırhlılar ve kümelenen düşmanlar için uygundur.", "Spores hit enemies near the target and pierce armor. Useful against armored enemies and clusters.");
+            if (id == 2) return L("Hedefleri yavaşlatır ve hızlı düşmanlara %35 daha fazla hasar verir. Savunmana daha çok atış için zaman kazandırır.", "Slows enemies and deals 35% extra damage to Swift enemies, giving your defenders more time to fire.");
             if (id == 3)
             {
                 int hvPct = sp && sp.bonusVsHeavy > 1f ? Mathf.RoundToInt((sp.bonusVsHeavy - 1f) * 100f) : 0;
-                return L($"Zehir DoT ve zırhlı/boss düşmanlara +%{hvPct} hasar.", $"Venom DoT and +{hvPct}% bonus damage vs Armored/Boss.");
+                return L($"Zehri isabetten sonra da hasar verir. Zırhlı, ağır ve boss türlerine %{hvPct} ek hasar verir.", $"Poison keeps damaging enemies after impact. Deals {hvPct}% extra damage to armored, heavy and boss enemies.");
             }
             if (id == 4)
             {
                 int swPct = sp && sp.bonusVsSwarm > 1f ? Mathf.RoundToInt((sp.bonusVsSwarm - 1f) * 100f) : 0;
-                return L($"Geniş patlayıcı alan ve sürülere +%{swPct} hasar.", $"Wide explosive splash and +{swPct}% bonus vs Swarm.");
+                return L($"Patlama hedefin çevresine yayılır ve sürülere %{swPct} ek hasar verir.", $"The blast hits nearby enemies and deals {swPct}% extra damage to Swarms.");
             }
             if (id == 5)
             {
                 int sh = sp ? sp.waveShield : 1;
                 int auraPct = sp ? Mathf.RoundToInt(sp.allyDamageAura * 100f) : 0;
-                return L($"Dalga başına +{sh} kalkan ve yakındaki dostlara +%{auraPct} hasar.", $"+{sh} capped shield per wave and +{auraPct}% nearby ally aura.");
+                return L($"Dalga sonunda çekirdeğe +{sh} kalkan verir. Yakınındaki savunmacılar %{auraPct} daha fazla hasar verir.", $"Adds {sh} core shield at wave end. Nearby defenders deal {auraPct}% more damage.");
             }
             return sp.slow > 0 ? L("Yavaşlatma etkisi", "Slow effect") : sp.splash > 0 ? L("Alan etkisi", "Splash effect") : L("Dengeli savunma", "Balanced defender");
         }

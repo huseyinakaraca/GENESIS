@@ -427,19 +427,19 @@ namespace Genesis
         {
             switch (id)
             {
-                case 0: return L($"Zehirli sporlar • {miraPoisonDuration:0.#} sn DoT", $"Toxic spores • {miraPoisonDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s DoT");
-                case 1: return L("Atış aralığı %21 daha kısa", "Faster pulses • 21% shorter interval");
+                case 0: return L($"Sporları düşmanı zehirler ve isabetten sonra {miraPoisonDuration:0.#} sn hasar verir.", $"Spores poison enemies and keep dealing damage for {miraPoisonDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s.");
+                case 1: return L("İki atış arasındaki süre %21 daha kısadır. Menzilde kalan düşmanlara sık sık vurur.", "Time between shots is 21% shorter, so it hits enemies in range more often.");
                 case 2:
                 {
                     int exPct = Mathf.RoundToInt((asterExecuteBonus - 1f) * 100f);
-                    return L($"Yarı canın altında %{exPct} ek hasar", $"+{exPct}% damage under 50% HP");
+                    return L($"Canı yarının altına düşen düşmanlara %{exPct} ek hasar verir. Yaralı ağır düşmanları bitirmek için uygundur.", $"Deals {exPct}% extra damage to enemies below half health. Useful for finishing wounded heavy enemies.");
                 }
-                case 3: return L($"Zehir bariyeri • DoT + dalga kalkanı (maks {MaxCoreShield})", $"Toxic barrier • DoT + capped wave shield (max {MaxCoreShield})");
-                case 4: return L($"Buz patlaması • {frostBombSplashRadius:0.##} alan + {frostBombSlowDuration:0.#} sn yavaşlatma", $"Slowing AoE blast • {frostBombSplashRadius.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)} radius, {frostBombSlowDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s slow");
+                case 3: return L($"Düşmanları zehirler ve dalga sonunda çekirdeğe kalkan verir. Toplam kalkan sınırı {MaxCoreShield}.", $"Poisons enemies and adds a core shield at wave end. The core holds up to {MaxCoreShield} shields.");
+                case 4: return L($"Patlama hedefin çevresindeki düşmanlara da vurur ve onları {frostBombSlowDuration:0.#} sn yavaşlatır.", $"The blast hits enemies near the target and slows them for {frostBombSlowDuration.ToString("0.#", System.Globalization.CultureInfo.InvariantCulture)} s.");
                 case 5:
                 {
                     int auraPct = Mathf.RoundToInt(lifeSeedAuraBonus * 100f);
-                    return L($"Yakına +%{auraPct} hasar aurası • dalga +{lifeSeedWaveDna} DNA", $"+{auraPct}% nearby ally aura • +{lifeSeedWaveDna} DNA per wave");
+                    return L($"Yakındaki savunmacılar %{auraPct} daha fazla hasar verir. Her dalga sonunda +{lifeSeedWaveDna} DNA kazandırır.", $"Nearby defenders deal {auraPct}% more damage. Grants {lifeSeedWaveDna} DNA at wave end.");
                 }
                 default: return "";
             }
