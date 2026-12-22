@@ -470,7 +470,7 @@ GameObject:
   - component: {fileID: 1032580178007241225}
   - component: {fileID: 7873468012206226261}
   m_Layer: 0
-  m_Name: "34 Text Kart\u0131 bo\u015F yuvaya s\xFCr\xFCkle veya dokun"
+  m_Name: 34 Placement hint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -536,7 +536,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "Kart\u0131 bo\u015F yuvaya s\xFCr\xFCkle veya dokun"
+  m_Text: ""
 --- !u!1 &658110383554433225
 GameObject:
   m_ObjectHideFlags: 0
@@ -10390,7 +10390,7 @@ MonoBehaviour:
   - graphic: {fileID: 7873468012206226261}
     color: {r: 0.64, g: 0.77, b: 0.79, a: 1}
     sprite: {fileID: 0}
-    text: "Kart\u0131 bo\u015F yuvaya s\xFCr\xFCkle veya dokun"
+    text: ""
     fontSize: 32
   - graphic: {fileID: 7800403798289851460}
     color: {r: 0.13, g: 0.25, b: 0.31, a: 1}
@@ -10884,7 +10884,7 @@ MonoBehaviour:
   - 1
   - 
   - 
-  - "Kart\u0131 bo\u015F yuvaya s\xFCr\xFCkle veya dokun"
+  - ""
   - 
   - 
   - "Birle\u015Ftir"

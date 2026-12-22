@@ -475,7 +475,7 @@ namespace Genesis
             {
                 case 0: return buying >= 0
                     ? L("1/5  Boş bir yuvaya dokun", "1/5  Tap a free niche")
-                    : L("1/5  Kartı boş yuvaya sürükle veya dokun", "1/5  Drag or tap a card to place");
+                    : L("1/5  Bir kart seç", "1/5  Choose a card");
                 case 1: return L("2/5  Canlıya dokun ve menzilini gör", "2/5  Tap a defender to inspect range");
                 case 2: return L("3/5  Aynı seviyede iki canlıyı birleştir", "3/5  Merge two equal-tier defenders");
                 case 3: return L("4/5  Canlıyı seçip Evrim dalı aç", "4/5  Select a defender to Evolve");

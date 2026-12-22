@@ -641,3 +641,7 @@ Gerçek Xiaomi (`1220×2712`) cihaz testinde tespit edilen kayma, boşluk, koyu 
 - Unity açılış ekranı ve logosu kapatıldı. Mevcut GENESIS logosu ve altın çekirdek siyah zemin üzerinde, Safe Area merkezinde iki saniye gösteriliyor. Ardından ana menü açılıyor.
 - Unity Play Mode testinde arka plan, mevcut görseller, zamanlayıcı, ana menüye geçiş ve oyuncu kaydının korunması doğrulandı.
 - Builds/Android/GENESIS-Test-10.apk (38.003.680 bayt) çevrim dışı derlendi. Derleme 0 hata ve 0 uyarıyla bitti. APK imzası doğrulandı ve Xiaomi 14T üzerinde mevcut kurulumun üstüne ADB ile yüklendi.
+
+## Savaşta kart yerleştirme ipucu
+- Genel sürükleme/dokunma yazısı üç savaş prefabından ve TR/EN çalışma zamanı metinlerinden kaldırıldı. Eğitimde kart seçme ve seçilen kartı boş yuvaya yerleştirme adımları korunuyor.
+- Unity Play Mode’da üç biyom ve iki dilde kart düğmesi, yuva ekran koordinatları ve yerleştirme çağrısı doğrulandı. Altı senaryoda canlı yerleşti ve DNA düşüldü. Yapay fare olayıyla uçtan uca giriş doğrulanamadı.

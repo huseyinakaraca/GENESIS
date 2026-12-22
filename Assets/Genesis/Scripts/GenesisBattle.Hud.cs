@@ -294,7 +294,7 @@ namespace Genesis {
     static void Visible(Component c,bool v){if(c.gameObject.activeSelf!=v)c.gameObject.SetActive(v);}
     void SyncBattle(){
         var u=selected<0?null:units[selected];
-        string hint=mergeFrom>=0?L("Aynı seviyede ikinci canlıyı seç","Choose an equal-tier partner"):u!=null?Inspect(u):buying>=0?L("Boş yuvaya dokun","Tap a free niche"):selected>=0?L("Bu yuva için canlı seç","Choose a cell for this niche"):L("Kartı boş yuvaya sürükle veya dokun","Drag a card to a niche or tap it");
+        string hint=mergeFrom>=0?L("Aynı seviyede ikinci canlıyı seç","Choose an equal-tier partner"):u!=null?Inspect(u):buying>=0?L("Boş yuvaya dokun","Tap a free niche"):selected>=0?L("Bu yuva için canlı seç","Choose a cell for this niche"):"";
 
         if(lesson!=Lesson.None)hint=LessonHint();
         reach.gameObject.SetActive(u!=null);
